@@ -201,3 +201,9 @@ Frontend lint, formatting, type checking, build, 71 Vitest cases and 39 Playwrig
 The separate connected Chrome run used a local PostgreSQL database and Nest API with fixture identities. It verified owner onboarding, product and customer persistence after reload, authenticated workspace reads, dashboard widths from 375 to 1440 px and Super Admin business navigation. Fixed organization matching and duplicate API prefixes. See TESTING.md for reproduction.
 
 Clerk development sign-in, real MFA and hosted Supabase are unverified. Clerk MCP required authentication and Supabase MCP could not reconnect during OAuth discovery. No hosted database changes were made. Live AI generation and Telegram checkout remain unavailable.
+
+## 2026-12-22 — Authenticated shop workflows
+
+Passed 75 frontend tests, 18 targeted Chrome regressions, typecheck, lint, formatting and build. A separate connected Chrome run with test identities and local PostgreSQL created a product and customer, ordered two units at 25,000 MMK with zero delivery fee, confirmed, packed and delivered the order, verified 8 units remaining and a 50,000 MMK sales increase. It also checked staff checkout without history access, read-only stock, restricted navigation and administrator access.
+
+The optional development browser test writes an order and requires an isolated test shop with no concurrent sales. ORDEXA_STAFF_STATE can point to a separate Clerk storage state for staff in that same business. Keep all storage state files outside Git. Hosted authentication, real MFA and Supabase persistence remain unverified.

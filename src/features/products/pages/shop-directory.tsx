@@ -21,11 +21,13 @@ const fields = {
 }
 export function ShopDirectory({
   businessId: id,
+  readOnly = false,
   kind,
   title,
   menuButton,
 }: {
   businessId: string
+  readOnly?: boolean
   kind: 'products' | 'customers'
   title: string
   menuButton: ReactNode
@@ -76,29 +78,31 @@ export function ShopDirectory({
         title={title}
         menuButton={menuButton}
         actions={
-          <div className="flex flex-wrap gap-2">
-            {kind === 'customers' && (
+          !readOnly && (
+            <div className="flex flex-wrap gap-2">
+              {kind === 'customers' && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setNotice('')
+                    void downloadCustomerExport(id).catch(() =>
+                      setNotice(my ? 'ဖိုင်ထုတ်မရပါ။' : 'Could not export customers.'),
+                    )
+                  }}
+                >
+                  {my ? 'CSV ထုတ်ရန်' : 'Export CSV'}
+                </Button>
+              )}
               <Button
-                variant="outline"
                 onClick={() => {
-                  setNotice('')
-                  void downloadCustomerExport(id).catch(() =>
-                    setNotice(my ? 'ဖိုင်ထုတ်မရပါ။' : 'Could not export customers.'),
-                  )
+                  save.reset()
+                  setOpen('')
                 }}
               >
-                {my ? 'CSV ထုတ်ရန်' : 'Export CSV'}
+                {my ? 'အသစ်ထည့်မယ်' : 'Add new'}
               </Button>
-            )}
-            <Button
-              onClick={() => {
-                save.reset()
-                setOpen('')
-              }}
-            >
-              {my ? 'အသစ်ထည့်မယ်' : 'Add new'}
-            </Button>
-          </div>
+            </div>
+          )
         }
       />
       <div className="mx-auto max-w-6xl space-y-4 p-panel md:p-6">
@@ -114,7 +118,7 @@ export function ShopDirectory({
           />
         )}
         {notice && <p role="status">{notice}</p>}
-        {open !== undefined && (
+        {!readOnly && open !== undefined && (
           <form
             key={open}
             className="grid gap-4 rounded-ds-lg border bg-surface p-panel sm:grid-cols-2"
@@ -201,15 +205,17 @@ export function ShopDirectory({
                           {r.warehouses.length} {my ? 'ဂိုဒေါင်' : 'warehouses'}
                         </span>
                       )}
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          save.reset()
-                          setOpen(r.id)
-                        }}
-                      >
-                        {my ? 'လက်ကျန်ပြင်မယ်' : 'Adjust stock'}
-                      </Button>
+                      {!readOnly && (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            save.reset()
+                            setOpen(r.id)
+                          }}
+                        >
+                          {my ? 'လက်ကျန်ပြင်မယ်' : 'Adjust stock'}
+                        </Button>
+                      )}
                     </>
                   ) : (
                     <>

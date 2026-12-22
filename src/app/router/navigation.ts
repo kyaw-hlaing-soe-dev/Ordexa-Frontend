@@ -96,3 +96,10 @@ export function findDestination(modulePath?: string): WorkspaceDestination | und
 export function getDestinationTitle(destination: WorkspaceDestination, lang: Language): string {
   return destination[lang]
 }
+
+/** Backend guards remain authoritative. The demo has no Clerk membership. */
+export function canOpenModule(path: string, role?: import('@/features/auth').BusinessRole) {
+  if (!role || role === 'OWNER') return true
+  if (['members', 'sales-assistant', 'marketing-planner'].includes(path)) return false
+  return role === 'MANAGER' || ['dashboard', 'orders', 'products', 'profile'].includes(path)
+}
