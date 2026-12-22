@@ -1,3 +1,4 @@
+import { verifyOrder } from './order.mjs'
 import { chromium, expect } from '@playwright/test'
 
 import { randomUUID } from 'node:crypto'
@@ -51,6 +52,7 @@ try {
     await page.reload()
     await expect(page.getByText(fields.name, { exact: false }).first()).toBeVisible()
   }
+  await verifyOrder(page, prefix, sku)
   for (const name of [
     'dashboard',
     'orders',
@@ -88,6 +90,34 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       'Dashboard width ' + width,
     ).toBe(true)
+  }
+  if (local || process.env.ORDEXA_STAFF_STATE) {
+    const staff = await browser.newPage({ storageState: process.env.ORDEXA_STAFF_STATE })
+    staff.setDefaultTimeout(8000)
+    const deniedReads = []
+    staff.on('request', (request) => {
+      if (request.method() === 'GET' && new URL(request.url()).pathname === scope + 'orders')
+        deniedReads.push('orders')
+    })
+    await staff.addInitScript(
+      (identity) => {
+        localStorage.setItem('landing-language', 'en')
+        if (identity) window.testIdentity = identity
+      },
+      local
+        ? { userId: 'staff', orgId: process.env.ORDEXA_ORG, token: process.env.ORDEXA_STAFF_TOKEN }
+        : null,
+    )
+    await staff.goto(prefix + 'orders')
+    await staff.getByRole('button', { name: 'Create Manual Order' }).click()
+    await expect(staff.getByRole('dialog')).toBeVisible()
+    expect(deniedReads).toEqual([])
+    await staff.goto(prefix + 'products')
+    await expect(staff.getByText(new RegExp('တီရှပ် ' + sku)).first()).toBeVisible()
+    await expect(staff.getByRole('button', { name: /Add new|Adjust stock/ })).toHaveCount(0)
+    await staff.goto(prefix + 'members')
+    await staff.waitForURL(prefix + 'dashboard')
+    await expect(staff.locator('a[href$="/members"]')).toHaveCount(0)
   }
   if (local || process.env.ORDEXA_ADMIN_STATE) {
     const admin = await browser.newPage({ storageState: process.env.ORDEXA_ADMIN_STATE })
