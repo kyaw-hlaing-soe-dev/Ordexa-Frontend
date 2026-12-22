@@ -193,3 +193,11 @@ Live workspaces no longer render local Analyst or Planner research. Planner read
 Focused feature tests passed (18), as did ESLint. The backend route and migration foundation are implemented but have not been applied to a database; no provider data or live connection was verified. The current backend returns explicit unavailable performance data until a snapshot is imported.
 
 The complete frontend suite passed (68 tests), as did ESLint and Prettier checks. Typecheck and production build passed earlier in this run; the latest typecheck/build after concurrent workspace edits now fail in unrelated Admin files (`admin/hooks/use-admin.ts` `usageFeatures` typing and an unused `live` in `admin/pages/directory.tsx`). The successful build warned about the large main/performance-chart chunks and a products dynamic import. The workspace has no `pnpm` executable, so validation used installed package-local scripts through `npm`. Real authenticated browser/API tests, physical devices, Telegram delivery and provider data verification remain outstanding.
+
+## 2026-12-22 — Full-stack verification
+
+Frontend lint, formatting, type checking, build, 71 Vitest cases and 39 Playwright tests passed in Chrome. The standalone browser suite logged refused auth/me requests during unauthenticated fallback navigation without a backend. Vite still warns about large bundles.
+
+The separate connected Chrome run used a local PostgreSQL database and Nest API with fixture identities. It verified owner onboarding, product and customer persistence after reload, authenticated workspace reads, dashboard widths from 375 to 1440 px and Super Admin business navigation. Fixed organization matching and duplicate API prefixes. See TESTING.md for reproduction.
+
+Clerk development sign-in, real MFA and hosted Supabase are unverified. Clerk MCP required authentication and Supabase MCP could not reconnect during OAuth discovery. No hosted database changes were made. Live AI generation and Telegram checkout remain unavailable.

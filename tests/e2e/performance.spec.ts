@@ -7,8 +7,8 @@ for (const lang of ['my', 'en']) {
     await expect(
       page.getByText(
         lang === 'en'
-          ? 'TikTok performance data isn’t connected yet'
-          : 'TikTok အချက်အလက်တွေ မချိတ်ဆက်ရသေးပါ',
+          ? 'TikTok performance data is unavailable'
+          : 'TikTok စွမ်းဆောင်ရည်အချက်အလက် မရရှိသေးပါ',
       ),
     ).toBeVisible()
     await expect(page.locator('main dd')).toHaveCount(0)

@@ -99,9 +99,9 @@ function Access({ children }: { children: ReactNode }) {
         />
       </>
     )
-  const shop = getBusinessForOrganization(q.data.businesses, orgSlug)
+  const shop = getBusinessForOrganization(q.data.businesses, orgId)
   if (!pathname.startsWith('/admin')) {
-    if (!orgId || !orgSlug) {
+    if (!orgId) {
       if (pathname !== APP_PATHS.onboarding) return <Navigate replace to={APP_PATHS.onboarding} />
       return (
         <>
@@ -118,7 +118,10 @@ function Access({ children }: { children: ReactNode }) {
       return (
         <>
           {controls}
-          <OnboardingPage organizationName={orgSlug} onRetry={() => void q.refetch()} />
+          <OnboardingPage
+            organizationName={orgSlug ?? undefined}
+            onRetry={() => void q.refetch()}
+          />
         </>
       )
     }

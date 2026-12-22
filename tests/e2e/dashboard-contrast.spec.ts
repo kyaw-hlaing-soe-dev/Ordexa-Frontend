@@ -48,8 +48,8 @@ for (const lang of ['en', 'my']) {
       await expect(sidebar).toHaveCSS('width', '272px')
       const groups =
         lang === 'en'
-          ? ['Overview', 'Sales & Operations', 'Telegram', 'Marketing', 'Management']
-          : ['အနှစ်ချုပ်', 'အရောင်းနှင့် လုပ်ငန်းများ', 'Telegram', 'စျေးကွက်ရှာဖွေရေး', 'စီမံခန့်ခွဲရေး']
+          ? ['Overview', 'Sales & Operations', 'Marketing', 'Management']
+          : ['အနှစ်ချုပ်', 'အရောင်းနှင့် လုပ်ငန်းများ', 'စျေးကွက်ရှာဖွေရေး', 'စီမံခန့်ခွဲရေး']
       for (const name of groups) {
         await expect(sidebar.getByRole('heading', { name, exact: true })).toHaveCSS(
           'font-weight',

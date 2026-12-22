@@ -47,7 +47,7 @@ export async function getPerformance(
   signal?: AbortSignal,
 ): Promise<PerformanceData> {
   const response = await apiClient.get<{ data: unknown }>(
-    `/api/v1/businesses/${encodeURIComponent(businessId)}/performance?period=${period}`,
+    `/businesses/${encodeURIComponent(businessId)}/performance?period=${period}`,
     { signal },
   )
   const result = performanceSchema.parse(response.data)

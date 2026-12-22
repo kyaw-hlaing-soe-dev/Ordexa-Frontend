@@ -17,7 +17,7 @@ test('opens evidence, filters bookmarks and manages a saved report', async ({ pa
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
   await page.goto('/businesses/demo/dashboard')
-  await page.getByRole('complementary').getByRole('link', { name: 'AI Marketing Analyst' }).click()
+  await page.getByRole('complementary').getByRole('link', { name: 'Marketing Analyst' }).click()
   await expect(page.getByText('Demo Mode')).toBeVisible()
   await page.mouse.move(700, 150)
   await expect(page.getByRole('complementary').filter({ hasText: 'Ordexa' })).toHaveCSS(
