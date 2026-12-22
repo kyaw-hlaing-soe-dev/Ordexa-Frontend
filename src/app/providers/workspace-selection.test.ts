@@ -3,13 +3,14 @@ import { demoSessionFixture } from '../../../tests/mocks/fixtures/session.fixtur
 import { getBusinessForOrganization } from './workspace-selection'
 
 describe('getBusinessForOrganization', () => {
-  it('selects only the business associated with the active organization slug', () => {
-    expect(getBusinessForOrganization(demoSessionFixture.businesses, 'yangon-apparel')).toEqual(
-      demoSessionFixture.businesses[0],
-    )
-    expect(
-      getBusinessForOrganization(demoSessionFixture.businesses, 'another-shop'),
-    ).toBeUndefined()
-    expect(getBusinessForOrganization(demoSessionFixture.businesses, null)).toBeUndefined()
+  const business = { ...demoSessionFixture.businesses[0], organizationId: 'org_a' }
+  it('selects the verified organization even if the shop slug is its UUID', () => {
+    expect(getBusinessForOrganization([business], 'org_a')).toEqual(business)
+  })
+  it('never falls back to the first shop or to a matching slug', () => {
+    for (const id of ['org_b', business.slug, null]) {
+      expect(getBusinessForOrganization([business], id)).toBeUndefined()
+    }
+    expect(getBusinessForOrganization(demoSessionFixture.businesses, 'org_a')).toBeUndefined()
   })
 })

@@ -119,7 +119,15 @@ describe('Clerk workspace', () => {
     server.use(
       http.post('/api/v1/auth/sync', ({ request }) => {
         authorizationHeaders.push(request.headers.get('authorization') ?? '')
-        return HttpResponse.json({ data: demoSessionFixture })
+        return HttpResponse.json({
+          data: {
+            ...demoSessionFixture,
+            businesses: demoSessionFixture.businesses.map((b) => ({
+              ...b,
+              organizationId: 'org_1',
+            })),
+          },
+        })
       }),
       http.get('/api/v1/businesses/:businessId/dashboard', ({ request }) => {
         authorizationHeaders.push(request.headers.get('authorization') ?? '')
