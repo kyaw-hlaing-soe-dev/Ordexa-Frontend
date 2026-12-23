@@ -41,3 +41,9 @@ Run `node tests/stack/permissions.mjs` with ORDEXA_TEST_ENV=development, ORDEXA_
 The browser checks six routes with each identity. Anonymous requests must return 401. The second shop owner must receive 403 throughout. The platform administrator must have access only to the admin route in this set. This checks existing sessions. Verify MFA separately by requesting admin access before and after second-factor verification.
 
 For hosted verification, first confirm an isolated development target, then deploy the backend Prisma migrations with the migration connection. Run the backend hosted preflight with separate restricted runtime credentials. Start Nest with the hosted runtime connection, then repeat the permissions and owner tests. Match the emitted SKU against the hosted order, stock and customer records using Supabase MCP. Verify protected tables deny direct client reads and record the result before considering release.
+
+### Core release checks
+
+Set ORDEXA_CHROME_CHANNEL=chrome to use installed Chrome and ORDEXA_E2E_ORIGIN to a running application origin. Run the dashboard, business-profile, admin, inventory, orders, performance and smoke specs both with the development Clerk publishable key and with it empty. An unauthenticated protected page shows Clerk sign-in or the local unavailable state. It must never expose protected records.
+
+Run `node tests/stack/commerce.mjs` using the development owner state and shop UUID from the permission suite. Use only a dedicated fixture shop. This issues browser API calls, creates, edits, exports and removes a new test customer, and leaves an identifiable test product, variant, stock history, order customer and cancelled order. It checks replay with the same command key and restoration of reserved inventory.
