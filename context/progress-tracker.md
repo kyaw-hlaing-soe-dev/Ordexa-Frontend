@@ -215,3 +215,9 @@ Chrome used real Clerk development sessions with local Nest and PostgreSQL. All 
 The owner and staff workflow passed, including checkout, persistence after reload and dashboard widths from 375 to 1440 px. SQL confirmed a delivered 50,000 MMK order and eight units remaining. The frontend passed 75 tests, typecheck, lint, formatting and production build with a chunk size warning.
 
 Supabase MCP recovered after project wake-up. It returned zero public tables and no migrations. Hosted schema deployment, runtime grants and the browser-to-hosted-database check remain pending.
+
+## 2026-12-23 — Hosted checkout and permissions
+
+The same-origin Vite proxy and local Nest API used real development Clerk sessions and hosted Supabase PostgreSQL. All 36 route checks passed. The full owner, staff and admin Chrome run passed, including persistence after reload, delivery, stock, sales, restricted navigation, the admin business table and dashboard widths 375, 390, 768, 1024 and 1440 px. Supabase MCP matched the emitted SKU to the customer and delivered order. A separate admin sign-in required and completed TOTP. The first run left a test product when the original five-second assertion expired. The test now waits for the corresponding API read before checking rendered rows.
+
+Passed 75 frontend tests, lint, formatting, typecheck and production build. The build still warns about large chunks. Browser sessions used Clerk development tickets, so public registration and recovery remain outside this check.
