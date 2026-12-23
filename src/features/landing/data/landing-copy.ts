@@ -9,8 +9,6 @@ export interface LandingCopy {
     features: readonly string[]
     exclusion?: string
   }[]
-  switchToLight: string
-  switchToDark: string
   telegramPhotoAlt: string
   paymentsPhotoAlt: string
   story: readonly [string, string, string]
@@ -85,8 +83,6 @@ export const landingCopy: Record<Language, LandingCopy> = {
         ],
       },
     ],
-    switchToLight: 'Switch to light mode',
-    switchToDark: 'Switch to dark mode',
     telegramPhotoAlt:
       'ShopAssist Bot on Telegram showing earbud availability, price, and ordering options',
     paymentsPhotoAlt:
@@ -205,8 +201,6 @@ export const landingCopy: Record<Language, LandingCopy> = {
         ],
       },
     ],
-    switchToLight: 'အလင်းနောက်ခံသို့ ပြောင်းရန်',
-    switchToDark: 'အမှောင်နောက်ခံသို့ ပြောင်းရန်',
     telegramPhotoAlt:
       'Telegram ရှိ ShopAssist Bot က နားကြပ်လက်ကျန်၊ ဈေးနှုန်းနှင့် မှာယူနိုင်သည့်နည်းလမ်းများကို ပြသထားပုံ',
     paymentsPhotoAlt: 'KBZPay နှင့် WavePay အပါအဝင် မိုဘိုင်းပိုက်ဆံအိတ်များ။ ငွေပေးချေမှုနည်းလမ်းများ ပုံအပြည့်ကို ဖွင့်ကြည့်ပါ။',
