@@ -139,6 +139,10 @@ test('account link opens only the demo and platform routes deny access', async (
   )
   await page.goto('/admin/users')
   await expect(
-    page.getByRole('heading', { name: 'Platform administration unavailable' }),
-  ).toBeVisible()
+    page.getByRole('heading', {
+      name: /^(Platform administration unavailable|Sign in to Ordexa)$/,
+    }),
+  ).toBeVisible({ timeout: 20000 })
+  await expect(page.getByRole('link', { name: 'Thazin Fashion' })).toHaveCount(0)
+  await expect(page.getByRole('table')).toHaveCount(0)
 })

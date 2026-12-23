@@ -1,3 +1,4 @@
+import { clerkMyanmar } from './clerk-myanmar'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
   ClerkProvider,
@@ -37,6 +38,7 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
   return (
     <ClerkProvider
       publishableKey={key}
+      localization={lang === 'my' ? clerkMyanmar : undefined}
       signInUrl="/login"
       signUpUrl="/register"
       signInFallbackRedirectUrl="/onboarding"
