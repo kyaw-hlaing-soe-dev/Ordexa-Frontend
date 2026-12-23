@@ -1,5 +1,5 @@
 import { verifyOrder } from './order.mjs'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect as baseExpect } from '@playwright/test'
 
 import { randomUUID } from 'node:crypto'
 const live = process.env.ORDEXA_TEST_URL
@@ -9,6 +9,7 @@ if (
   (!live || !process.env.ORDEXA_OWNER_STATE || process.env.ORDEXA_TEST_ENV !== 'development')
 )
   throw Error('Provide a development URL, test environment and Clerk owner state')
+const expect = baseExpect.configure({ timeout: local ? 5000 : 25000 })
 const base = live || 'http://127.0.0.1:5195'
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ storageState: process.env.ORDEXA_OWNER_STATE })
@@ -53,7 +54,13 @@ try {
     )
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     expect((await saved).status()).toBe(201)
+    const reloaded = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'GET' &&
+        new URL(r.url()).pathname === '/api/v1' + new URL(prefix).pathname + kind,
+    )
     await page.reload()
+    expect((await reloaded).ok()).toBe(true)
     await expect(page.getByText(fields.name, { exact: false }).first()).toBeVisible()
   }
   await verifyOrder(page, prefix, sku)
