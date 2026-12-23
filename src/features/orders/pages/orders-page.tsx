@@ -79,7 +79,11 @@ export function OrdersPage({ businessId, menuButton, checkoutOnly = false }: Ord
         menuButton={menuButton}
         title={t('title')}
         actions={
-          <Button type="button" onClick={() => setCreateOpen(true)}>
+          <Button
+            type="button"
+            disabled={productsQuery.isPending}
+            onClick={() => setCreateOpen(true)}
+          >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t('actions.createManualOrder')}
           </Button>
@@ -142,7 +146,12 @@ export function OrdersPage({ businessId, menuButton, checkoutOnly = false }: Ord
                         {t('filters.clear')}
                       </Button>
                     ) : (
-                      <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={productsQuery.isPending}
+                        onClick={() => setCreateOpen(true)}
+                      >
                         {t('actions.createManualOrder')}
                       </Button>
                     )
