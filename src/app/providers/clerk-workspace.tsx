@@ -7,6 +7,8 @@ import {
   OrganizationSwitcher,
   UserButton,
   useAuth,
+  useClerk,
+  TaskChooseOrganization,
 } from '@clerk/react'
 import { Navigate, useLocation } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -47,6 +49,7 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
 }
 function Access({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn, orgId, orgSlug, userId, getToken } = useAuth()
+  const { session } = useClerk()
   const { pathname } = useLocation()
   const { lang } = useLanguage()
   const my = lang === 'my'
@@ -70,6 +73,12 @@ function Access({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: true,
   })
   if (!isLoaded) return <LoadingState label="Ordexa" />
+  if (session?.status === 'pending' && session.currentTask?.key === 'choose-organization')
+    return (
+      <AuthLayout>
+        <TaskChooseOrganization redirectUrlComplete="/onboarding" />
+      </AuthLayout>
+    )
   if (!isSignedIn)
     return (
       <AuthLayout>
@@ -133,6 +142,7 @@ function Access({ children }: { children: ReactNode }) {
   }
   return (
     <SessionContext.Provider
+      key={account}
       value={{
         session: q.data,
         isLoading: false,
