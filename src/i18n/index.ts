@@ -53,6 +53,10 @@ export function persistLanguage(language: AppLanguage): void {
 
 const initialLanguage = readStoredLanguage()
 
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = initialLanguage
+}
+
 if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({
     resources: {
@@ -86,7 +90,8 @@ if (!i18n.isInitialized) {
       },
     },
     lng: initialLanguage,
-    fallbackLng: 'my',
+    fallbackLng: ['my', 'en'],
+    supportedLngs: ['my', 'en'],
     defaultNS: 'common',
     interpolation: {
       escapeValue: false,

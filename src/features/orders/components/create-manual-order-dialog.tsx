@@ -136,7 +136,10 @@ export function CreateManualOrderDialog({
               <span className="text-xs font-medium text-[var(--color-label)]">
                 {t('table.customerName')} *
               </span>
-              <Input {...form.register('customerName')} placeholder="e.g. Su Myat Noe" />
+              <Input
+                {...form.register('customerName')}
+                placeholder={t('create.customerNamePlaceholder')}
+              />
               {form.formState.errors.customerName ? (
                 <p className="text-xs text-[var(--color-danger)]">
                   {form.formState.errors.customerName.message}
@@ -161,7 +164,10 @@ export function CreateManualOrderDialog({
             <span className="text-xs font-medium text-[var(--color-label)]">
               {t('details.address')} *
             </span>
-            <Input {...form.register('deliveryAddress')} placeholder="Street, Township, City" />
+            <Input
+              {...form.register('deliveryAddress')}
+              placeholder={t('create.addressPlaceholder')}
+            />
             {form.formState.errors.deliveryAddress ? (
               <p className="text-xs text-[var(--color-danger)]">
                 {form.formState.errors.deliveryAddress.message}
