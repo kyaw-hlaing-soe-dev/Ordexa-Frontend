@@ -231,3 +231,9 @@ Hosted checks passed all 36 role responses, admin TOTP, organization switching, 
 Passed 76 unit tests, 29 selected Chrome regressions with Clerk configured and the same 29 with Clerk disabled, lint, formatting, typecheck, build, Compose validation and Docker build. The initial entry chunk decreased from 880.08 to 810.89 kB and still exceeds the Vite warning threshold. Docker flagged the public Clerk build argument by name. The secret stays in Nest. Regenerated commerce and admin request contracts. JSON response types for the added operations remain broad.
 
 No production deployment. Production TLS, release secrets, hosted recovery, alert delivery and rollback remain release checks.
+
+## Light theme and Myanmar-first interface — 23 December 2026
+
+The app declares light mode at startup and uses white document surfaces. Obsolete persisted landing-theme state is ignored. Myanmar Unicode is the first-visit language, with saved English selection supported. The landing headline, dashboard order labels, shared feedback, dialog close labels and manual-order placeholders use bilingual copy.
+
+Lint, formatting, typecheck, all 76 Vitest tests and the production build passed. Chrome passed six smoke and contrast scenarios with Clerk disabled, covering both languages, system dark mode, a legacy dark preference, language persistence and responsive widths from 320 to 1440 px. The final copy also passed both smoke scenarios, including the 375 px dashboard. With the configured Clerk development instance, the responsive suite could not find the sign-in heading; the external sign-in widget and hosted deployment need separate verification. The existing large-bundle warning remains.
