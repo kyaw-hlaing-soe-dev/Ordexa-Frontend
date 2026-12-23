@@ -12,7 +12,7 @@ if (
 const base = live || 'http://127.0.0.1:5195'
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ storageState: process.env.ORDEXA_OWNER_STATE })
-page.setDefaultTimeout(8000)
+page.setDefaultTimeout(local ? 8000 : 25000)
 const errors = []
 const reads = new Set()
 page.on('response', (r) => {
@@ -38,7 +38,11 @@ try {
   const sku = randomUUID().slice(0, 8)
   for (const [kind, fields] of Object.entries({
     products: { name: 'တီရှပ် ' + sku, sku, label: 'M', price: '25000', stock: '10', reorder: '2' },
-    customers: { name: 'Customer ' + sku, phone: '099999999', address: 'Yangon' },
+    customers: {
+      name: 'Customer ' + sku,
+      phone: '09' + Number.parseInt(sku, 16).toString().padStart(10, '0').slice(-9),
+      address: 'Yangon',
+    },
   })) {
     await page.goto(prefix + kind)
     await page.getByRole('button', { name: 'Add new' }).click()
@@ -93,7 +97,7 @@ try {
   }
   if (local || process.env.ORDEXA_STAFF_STATE) {
     const staff = await browser.newPage({ storageState: process.env.ORDEXA_STAFF_STATE })
-    staff.setDefaultTimeout(8000)
+    staff.setDefaultTimeout(local ? 8000 : 25000)
     const deniedReads = []
     staff.on('request', (request) => {
       if (request.method() === 'GET' && new URL(request.url()).pathname === scope + 'orders')
@@ -121,7 +125,7 @@ try {
   }
   if (local || process.env.ORDEXA_ADMIN_STATE) {
     const admin = await browser.newPage({ storageState: process.env.ORDEXA_ADMIN_STATE })
-    admin.setDefaultTimeout(8000)
+    admin.setDefaultTimeout(local ? 8000 : 25000)
     await admin.addInitScript(
       (token) => {
         localStorage.setItem('landing-language', 'en')
