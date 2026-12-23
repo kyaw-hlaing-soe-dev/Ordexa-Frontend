@@ -17,7 +17,7 @@ describe('DashboardLayout workspace navigation', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeInTheDocument()
 
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'English' }))
@@ -33,6 +33,7 @@ describe('DashboardLayout workspace navigation', () => {
       </MemoryRouter>,
     )
 
+    await screen.findByRole('complementary')
     expect(
       screen.queryByRole('link', { name: /point of sale|^inventory$/i }),
     ).not.toBeInTheDocument()
@@ -96,7 +97,7 @@ describe('DashboardLayout workspace navigation', () => {
     expect(await screen.findByRole('group', { name: 'Business Profile' })).toBeVisible()
   })
 
-  it('renders unavailable page for unknown business or module', () => {
+  it('renders unavailable page for unknown business or module', async () => {
     window.localStorage.setItem('landing-language', 'en')
     render(
       <MemoryRouter initialEntries={['/businesses/demo/unknown-module']}>
@@ -104,6 +105,8 @@ describe('DashboardLayout workspace navigation', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Page unavailable' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Page unavailable' }),
+    ).toBeInTheDocument()
   })
 })
