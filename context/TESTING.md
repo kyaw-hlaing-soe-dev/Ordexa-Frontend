@@ -33,3 +33,11 @@ Run the backend's `test:stack` against a dedicated local ordexa_stack database a
 For a development deployment, set ORDEXA_TEST_ENV to development, ORDEXA_TEST_URL to the frontend origin and ORDEXA_OWNER_STATE to a fresh Clerk test user's Playwright storage state file outside the checkout. Optionally supply ORDEXA_ADMIN_STATE for a second session with recent MFA. Run `node tests/stack/owner.mjs` using dedicated test accounts. This checks an existing session and does not exercise registration or MFA enrollment. Never commit session state files.
 
 Refresh the partial API snapshot with `node scripts/sync-api.mjs ../all-in-one-management-backend/contracts/openapi.json` followed by `pnpm api:generate`. The script preserves legacy types while importing published operations relative to the shared client's API base. CRUD and admin contract coverage is still incomplete.
+
+### Clerk development permissions
+
+Run `node tests/stack/permissions.mjs` with ORDEXA_TEST_ENV=development, ORDEXA_TEST_URL set to a trusted frontend origin with a same-origin API proxy, and ORDEXA_BUSINESS_ID set to the first test shop UUID. Supply private Playwright storage state files via ORDEXA_OWNER_STATE, ORDEXA_MANAGER_STATE and ORDEXA_STAFF_STATE for that shop, plus ORDEXA_OTHER_STATE for the second shop owner and ORDEXA_ADMIN_STATE for a platform administrator with recent MFA in the second shop. Each account must already have an active Clerk organization. Keep files outside Git and refresh expired sessions.
+
+The browser checks six routes with each identity. Anonymous requests must return 401. The second shop owner must receive 403 throughout. The platform administrator must have access only to the admin route in this set. This checks existing sessions. Verify MFA separately by requesting admin access before and after second-factor verification.
+
+For hosted verification, first confirm an isolated development target, then deploy the backend Prisma migrations with the migration connection. Run the backend hosted preflight with separate restricted runtime credentials. Start Nest with the hosted runtime connection, then repeat the permissions and owner tests. Match the emitted SKU against the hosted order, stock and customer records using Supabase MCP. Verify protected tables deny direct client reads and record the result before considering release.

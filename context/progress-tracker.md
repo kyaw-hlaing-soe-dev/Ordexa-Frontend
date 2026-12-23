@@ -207,3 +207,11 @@ Clerk development sign-in, real MFA and hosted Supabase are unverified. Clerk MC
 Passed 75 frontend tests, 18 targeted Chrome regressions, typecheck, lint, formatting and build. A separate connected Chrome run with test identities and local PostgreSQL created a product and customer, ordered two units at 25,000 MMK with zero delivery fee, confirmed, packed and delivered the order, verified 8 units remaining and a 50,000 MMK sales increase. It also checked staff checkout without history access, read-only stock, restricted navigation and administrator access.
 
 The optional development browser test writes an order and requires an isolated test shop with no concurrent sales. ORDEXA_STAFF_STATE can point to a separate Clerk storage state for staff in that same business. Keep all storage state files outside Git. Hosted authentication, real MFA and Supabase persistence remain unverified.
+
+## 2026-12-23 — Clerk development and local PostgreSQL
+
+Chrome used real Clerk development sessions with local Nest and PostgreSQL. All 36 access checks passed across anonymous requests, owner, manager, staff, another shop owner and a platform administrator. In a separate test the admin endpoint returned 403 before TOTP verification and 200 afterward. The admin table loaded. These checks used test sign-in tickets and do not cover public registration or account recovery.
+
+The owner and staff workflow passed, including checkout, persistence after reload and dashboard widths from 375 to 1440 px. SQL confirmed a delivered 50,000 MMK order and eight units remaining. The frontend passed 75 tests, typecheck, lint, formatting and production build with a chunk size warning.
+
+Supabase MCP recovered after project wake-up. It returned zero public tables and no migrations. Hosted schema deployment, runtime grants and the browser-to-hosted-database check remain pending.
