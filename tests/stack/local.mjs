@@ -21,6 +21,7 @@ const server = await createServer({
         return `
       export const ClerkProvider=({children})=>children
       export const SignIn=()=>null, SignUp=SignIn, CreateOrganization=SignIn, OrganizationSwitcher=SignIn, UserButton=SignIn
+      export const useClerk=()=>({session:null}), TaskChooseOrganization=SignIn
       export const useAuth=()=>({isLoaded:true,isSignedIn:true,...window.testIdentity,getToken:async()=>window.testIdentity.token})
       `
       },

@@ -207,3 +207,27 @@ Clerk development sign-in, real MFA and hosted Supabase are unverified. Clerk MC
 Passed 75 frontend tests, 18 targeted Chrome regressions, typecheck, lint, formatting and build. A separate connected Chrome run with test identities and local PostgreSQL created a product and customer, ordered two units at 25,000 MMK with zero delivery fee, confirmed, packed and delivered the order, verified 8 units remaining and a 50,000 MMK sales increase. It also checked staff checkout without history access, read-only stock, restricted navigation and administrator access.
 
 The optional development browser test writes an order and requires an isolated test shop with no concurrent sales. ORDEXA_STAFF_STATE can point to a separate Clerk storage state for staff in that same business. Keep all storage state files outside Git. Hosted authentication, real MFA and Supabase persistence remain unverified.
+
+## 2026-12-23 — Clerk development and local PostgreSQL
+
+Chrome used real Clerk development sessions with local Nest and PostgreSQL. All 36 access checks passed across anonymous requests, owner, manager, staff, another shop owner and a platform administrator. In a separate test the admin endpoint returned 403 before TOTP verification and 200 afterward. The admin table loaded. These checks used test sign-in tickets and do not cover public registration or account recovery.
+
+The owner and staff workflow passed, including checkout, persistence after reload and dashboard widths from 375 to 1440 px. SQL confirmed a delivered 50,000 MMK order and eight units remaining. The frontend passed 75 tests, typecheck, lint, formatting and production build with a chunk size warning.
+
+Supabase MCP recovered after project wake-up. It returned zero public tables and no migrations. Hosted schema deployment, runtime grants and the browser-to-hosted-database check remain pending.
+
+## 2026-12-23 — Hosted checkout and permissions
+
+The same-origin Vite proxy and local Nest API used real development Clerk sessions and hosted Supabase PostgreSQL. All 36 route checks passed. The full owner, staff and admin Chrome run passed, including persistence after reload, delivery, stock, sales, restricted navigation, the admin business table and dashboard widths 375, 390, 768, 1024 and 1440 px. Supabase MCP matched the emitted SKU to the customer and delivered order. A separate admin sign-in required and completed TOTP. The first run left a test product when the original five-second assertion expired. The test now waits for the corresponding API read before checking rendered rows.
+
+Passed 75 frontend tests, lint, formatting, typecheck and production build. The build still warns about large chunks. Browser sessions used Clerk development tickets, so public registration and recovery remain outside this check.
+
+## 2026-12-23 — Core release rehearsal
+
+Fixed the blank Clerk organization task on first registration. Chrome verified development registration and test email verification, password recovery, sign-in, organization creation, dashboard access, and rejection of the old session after logout. These used Clerk test mode and browser SDK calls. Real mail delivery remains untested. Added Myanmar translations for the entry forms. Clerk defaults still apply to other provider prompts.
+
+Hosted checks passed all 36 role responses, admin TOTP, organization switching, staff promotion and demotion, suspension and restoration, profile save and read, customer export, variant creation, adjustments, order replay and cancellation. Test records remain in the development shops. Administrative grant and last-admin protection tests ran on isolated local data.
+
+Passed 76 unit tests, 29 selected Chrome regressions with Clerk configured and the same 29 with Clerk disabled, lint, formatting, typecheck, build, Compose validation and Docker build. The initial entry chunk decreased from 880.08 to 810.89 kB and still exceeds the Vite warning threshold. Docker flagged the public Clerk build argument by name. The secret stays in Nest. Regenerated commerce and admin request contracts. JSON response types for the added operations remain broad.
+
+No production deployment. Production TLS, release secrets, hosted recovery, alert delivery and rollback remain release checks.

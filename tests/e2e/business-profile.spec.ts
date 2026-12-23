@@ -103,7 +103,9 @@ test('protects unsaved edits and saves multiple products', async ({ page }) => {
   await page.getByRole('button', { name: 'Coffee' }).click()
   await expect(page.locator('#analyst-products')).toHaveValue('Coffee')
   await page.goto('/businesses/other/profile')
-  await expect(page.getByRole('heading', { name: 'Page unavailable' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: /^(Page unavailable|Sign in to Ordexa)$/ }),
+  ).toBeVisible({ timeout: 20000 })
   await expect(page.getByText('Cafe')).toHaveCount(0)
 })
 

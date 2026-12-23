@@ -19,7 +19,7 @@ export async function verifyOrder(page, prefix, sku) {
   const dialog = page.getByRole('dialog')
   for (const [name, value] of Object.entries({
     customerName: 'Customer ' + sku,
-    phone: '099999999',
+    phone: '09' + Number.parseInt(sku, 16).toString().padStart(10, '0').slice(-9),
     deliveryAddress: 'Yangon',
   })) {
     await dialog.locator('input[name="' + name + '"]').fill(value)
