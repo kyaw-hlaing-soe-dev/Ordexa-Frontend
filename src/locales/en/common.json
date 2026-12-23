@@ -10,6 +10,9 @@
   "forbiddenDescription": "You do not have permission to view this page.",
   "errorTitle": "Something went wrong",
   "errorRetry": "Try again",
+  "errorDescription": "Please try again in a moment.",
+  "loading": "Loading…",
+  "close": "Close",
   "currency": "MMK",
   "languageSwitchLabel": "မြန်မာ",
   "nav": {

@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 
 interface LoadingStateProps {
@@ -6,7 +7,8 @@ interface LoadingStateProps {
   className?: string
 }
 
-export function LoadingState({ label = 'Loading…', className }: LoadingStateProps) {
+export function LoadingState({ label, className }: LoadingStateProps) {
+  const { t } = useTranslation('common')
   return (
     <div
       role="status"
@@ -17,7 +19,7 @@ export function LoadingState({ label = 'Loading…', className }: LoadingStatePr
       )}
     >
       <Loader2 className="h-5 w-5 animate-spin text-[var(--color-brand)]" aria-hidden="true" />
-      <span>{label}</span>
+      <span>{label ?? t('loading')}</span>
     </div>
   )
 }

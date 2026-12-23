@@ -120,6 +120,8 @@
     "addItem": "ပစ္စည်းထပ်ထည့်ရန်",
     "removeItem": "ပစ္စည်းဖယ်ရှားရန်",
     "selectProduct": "ကုန်ပစ္စည်း ရွေးချယ်ပါ",
+    "customerNamePlaceholder": "ဥပမာ - စုမြတ်နိုး",
+    "addressPlaceholder": "လမ်း၊ မြို့နယ်၊ မြို့",
     "notesPlaceholder": "ပို့ဆောင်မှု မှတ်ချက် (မဖြစ်မနေ မဟုတ်)",
     "submit": "အော်ဒါ ဖန်တီးရန်"
   },
