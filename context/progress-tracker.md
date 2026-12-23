@@ -221,3 +221,13 @@ Supabase MCP recovered after project wake-up. It returned zero public tables and
 The same-origin Vite proxy and local Nest API used real development Clerk sessions and hosted Supabase PostgreSQL. All 36 route checks passed. The full owner, staff and admin Chrome run passed, including persistence after reload, delivery, stock, sales, restricted navigation, the admin business table and dashboard widths 375, 390, 768, 1024 and 1440 px. Supabase MCP matched the emitted SKU to the customer and delivered order. A separate admin sign-in required and completed TOTP. The first run left a test product when the original five-second assertion expired. The test now waits for the corresponding API read before checking rendered rows.
 
 Passed 75 frontend tests, lint, formatting, typecheck and production build. The build still warns about large chunks. Browser sessions used Clerk development tickets, so public registration and recovery remain outside this check.
+
+## 2026-12-23 — Core release rehearsal
+
+Fixed the blank Clerk organization task on first registration. Chrome verified development registration and test email verification, password recovery, sign-in, organization creation, dashboard access, and rejection of the old session after logout. These used Clerk test mode and browser SDK calls. Real mail delivery remains untested. Added Myanmar translations for the entry forms. Clerk defaults still apply to other provider prompts.
+
+Hosted checks passed all 36 role responses, admin TOTP, organization switching, staff promotion and demotion, suspension and restoration, profile save and read, customer export, variant creation, adjustments, order replay and cancellation. Test records remain in the development shops. Administrative grant and last-admin protection tests ran on isolated local data.
+
+Passed 76 unit tests, 29 selected Chrome regressions with Clerk configured and the same 29 with Clerk disabled, lint, formatting, typecheck, build, Compose validation and Docker build. The initial entry chunk decreased from 880.08 to 810.89 kB and still exceeds the Vite warning threshold. Docker flagged the public Clerk build argument by name. The secret stays in Nest. Regenerated commerce and admin request contracts. JSON response types for the added operations remain broad.
+
+No production deployment. Production TLS, release secrets, hosted recovery, alert delivery and rollback remain release checks.
