@@ -1,9 +1,9 @@
-import { ArrowRight, Check, PackageOpen, RotateCcw, ShoppingCart, Store } from 'lucide-react'
+import { ArrowRight, Check, PackageOpen, RotateCcw, ClipboardCheck, Send } from 'lucide-react'
 import { useState } from 'react'
 import type { LandingCopy } from '../data/landing-copy'
 
-const QUANTITIES = [8, 7, 7, 5] as const
-const CHANGES = ['+8', '−1', '0', '−2'] as const
+const QUANTITIES = [8, 8, 8, 6] as const
+const CHANGES = ['+8', '0', '0', '−2'] as const
 
 interface StockDemoProps {
   text: LandingCopy
@@ -12,7 +12,7 @@ interface StockDemoProps {
 export function StockDemo({ text }: StockDemoProps) {
   const [step, setStep] = useState(0)
 
-  const icons = [PackageOpen, Store, ShoppingCart, Check]
+  const icons = [PackageOpen, Send, ClipboardCheck, Check]
   const ActionIcon = step === 3 ? RotateCcw : ArrowRight
 
   return (

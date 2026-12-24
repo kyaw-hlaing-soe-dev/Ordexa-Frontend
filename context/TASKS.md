@@ -55,3 +55,10 @@ The live Planner can read business-scoped saved drafts through the authenticated
 ## Live shop workflow integration
 
 Implemented authenticated customer search/detail/create/edit/delete and CSV export in the live directory, plus catalog, warehouse and stock-adjustment API adapters. Live order reads, creation and transitions use the backend APIs and idempotency headers; the `demo` routes retain their sample data and UI behavior. Frontend bundle, changed-file ESLint and nine focused inventory/order tests pass. The latest global typecheck is blocked by an unrelated unused `live` variable in the already-modified admin directory page, and full frontend tests still report unrelated import-boundary failures. Live database behavior and migration rollout remain pending.
+
+## Public Seller Ops landing — 24 December 2026
+
+- [x] Rewrite English/Myanmar landing copy for seller-operated confirmed-chat intake through Telegram, item lookup/custom items, automatic stock deduction and delivery/COD tracking.
+- [x] Ship monochrome three-step UI previews and an accessible animated SVG badge respecting reduced motion.
+- [x] Verify responsive Chrome behavior, existing demo navigation, TypeScript, build and landing tests; record repository-wide test/format limitations in the tracker.
+- [ ] Verify the finalized flow against the live Telegram/backend implementation separately from this illustrative landing page.

@@ -1,16 +1,19 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('Landing and demo workspace smoke test', () => {
-  test('toggles language, runs stock demo, and navigates to demo dashboard', async ({ page }) => {
+  test('toggles language, shows seller workflow, and navigates to demo dashboard', async ({
+    page,
+  }) => {
     await page.goto('/')
 
     await expect(page.locator('#demo-title')).toBeVisible()
     await page.getByRole('button', { name: /English/ }).click()
-    await expect(
-      page.getByRole('heading', { name: /Sell in store and on Telegram/i }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /The sale is in the chat/i })).toBeVisible()
 
-    await page.getByRole('link', { name: /Preview dashboard/i }).click()
+    await page
+      .getByRole('link', { name: /Preview dashboard/i })
+      .first()
+      .click()
     await expect(page).toHaveURL(/\/businesses\/demo\/dashboard$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
   })
@@ -36,7 +39,7 @@ test('uses Myanmar and light surfaces on first visit even with a legacy dark pre
   }
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('ကုန်လက်ကျန်ကနေ လူမှုကွန်ရက်အရောင်းအထိ')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chat မှာ ရောင်းပြီးပြီ။')
   await page.getByRole('button', { name: 'English', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await page.reload()
@@ -46,4 +49,48 @@ test('uses Myanmar and light surfaces on first visit even with a legacy dark pre
   await page.goto('/businesses/demo/dashboard')
   await expect(page.locator('html')).toHaveAttribute('lang', 'my')
   await expect(page.getByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeVisible()
+})
+
+test('seller workflow fits both languages on mobile and desktop and respects reduced motion', async ({
+  page,
+}) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const language of ['en', 'my']) {
+      await page.goto('/')
+      await page.evaluate((lang) => localStorage.setItem('landing-language', lang), language)
+      await page.goto('/')
+      await expect(page.locator('html')).toHaveAttribute('lang', language)
+      await expect(page.locator('.closing-section h2')).toHaveCSS('color', 'rgb(255, 255, 255)')
+      await expect(page.locator('.workflow-step')).toHaveCount(3)
+      await expect(page.locator('.order-status')).toHaveText([
+        'CONFIRMED',
+        'PACKING',
+        'OUT_FOR_DELIVERY',
+        'DELIVERED',
+      ])
+      await expect(page.locator('.seller-landing')).not.toContainText(
+        /\bPOS\b|\bPENDING\b|storefront|shopping cart/i,
+      )
+      expect(await page.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+        true,
+      )
+      const logo = page.locator('.landing-nav .odexa-logo')
+      await expect(logo).toHaveAttribute('aria-label', 'Odexa')
+      await expect(logo).toHaveCSS('width', '40px')
+      await expect(logo).toHaveCSS('height', '40px')
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await expect(logo).toHaveCSS('animation-name', 'none')
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await expect(logo).toHaveCSS('animation-name', 'odexa-reveal')
+      if (width === 375) {
+        await page.locator('.menu-toggle').click()
+        await expect(page.locator('#shop-navigation')).toBeVisible()
+        await page.locator('#shop-navigation a').first().focus()
+        await page.keyboard.press('Escape')
+        await expect(page.locator('#shop-navigation')).toBeHidden()
+        await expect(page.locator('.menu-toggle')).toBeFocused()
+      }
+    }
+  }
 })
