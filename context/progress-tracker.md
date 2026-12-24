@@ -237,3 +237,31 @@ No production deployment. Production TLS, release secrets, hosted recovery, aler
 The app declares light mode at startup and uses white document surfaces. Obsolete persisted landing-theme state is ignored. Myanmar Unicode is the first-visit language, with saved English selection supported. The landing headline, dashboard order labels, shared feedback, dialog close labels and manual-order placeholders use bilingual copy.
 
 Lint, formatting, typecheck, all 76 Vitest tests and the production build passed. Chrome passed six smoke and contrast scenarios with Clerk disabled, covering both languages, system dark mode, a legacy dark preference, language persistence and responsive widths from 320 to 1440 px. The final copy also passed both smoke scenarios, including the 375 px dashboard. With the configured Clerk development instance, the responsive suite could not find the sign-in heading; the external sign-in widget and hosted deployment need separate verification. The existing large-bundle warning remains.
+
+## Odexa Seller Ops landing — 24 December 2026
+
+Rewrote the public landing page in English and Myanmar around seller-operated Telegram intake of already-confirmed external chat orders. Replaced the feature carousel with three workflow mockups, removed obsolete plan marketing, updated the stock illustration to deduct only on save, and applied monochrome styling. Recreated the provided monogram as an accessible inline SVG with fixed dimensions, reduced-motion support and hover interaction; updated the favicon and page metadata. Existing routes and business isolation remain unchanged. See [landing journey](landing-page-journey.md).
+
+Verification: frozen-lockfile dependency restore (the initial install lacked Clerk); TypeScript and production build passed; ESLint passed; schema regeneration produced no contract diff. Three Chrome smoke tests passed, covering English/Myanmar at 375/1280 px, navigation, delivery statuses, absence of obsolete copy, overflow, fixed logo dimensions and reduced motion. Reviewed desktop English and mobile Myanmar screenshots; fixed CTA heading contrast and aligned desktop workflow cards.
+
+The default parallel Vitest run passed 73/76 tests with three timing failures. Rerunning with two workers passed 75/76, including landing and dashboard coverage; the remaining marketing-planner file passed all 11 tests in isolation with one worker. The final full run with one worker passed all 76 tests across 22 files. Repository-wide format checking reports 462 pre-existing files; all changed source files pass targeted formatting checks and git diff --check passes. Vite still warns about the large main bundle. No live Telegram/backend integration or physical-device testing was performed in this landing-only slice.
+
+## Homepage evergreen accents - 24 December 2026
+
+Added owner-requested muted green primary/confirmation buttons, selected states and a deep-green closing CTA. Added subtle decorative snowfall lasting 4.5 seconds with reduced-motion support. Chrome verified green action colors, confirmation status, mobile overflow and reduced-motion/normal animation timing. Reviewed desktop and mobile screenshots; three existing browser smoke tests, targeted ESLint and the TypeScript production build passed. Existing bundle-size warning remains.
+
+## Brighter homepage accents - 24 December 2026
+
+Replaced muted evergreen with bright emerald (#34d399), a #10b981 hover state and dark #062b20 button labels at the owner's request. Darker green text remains on white/pale surfaces for readability. Checked all primary actions in Chrome, mobile overflow at 375 px, and button contrast (7.95:1). TypeScript production build and targeted formatting pass; existing bundle warning remains.
+
+## Social-order mascot animation - 24 December 2026
+
+Reused the old homepage Telegram mascot with emerald colors, social platform SVG icons, incoming-message animation, seller copy/paste labeling and a compact confirmed dashboard result. The hero supports English/Myanmar and a keyboard-accessible replay button; reduced motion disables mascot and message movement. Existing routes and backend behavior are unchanged. Reviewed desktop English and mobile Myanmar screenshots; Chrome checked overflow at 375/800/1024/1280 px, replay focus and motion settings. Three expanded smoke tests, TypeScript, production build, ESLint and targeted formatting passed. Existing bundle warning remains.
+
+## Reference button styling - 24 December 2026
+
+Applied the owner's blue/orange/green/violet button reference in landing CSS and existing page/demo components. Checked desktop/mobile screenshots, all three smoke tests, two stock-demo unit tests, targeted ESLint/formatting and the TypeScript production build. Chrome verified the demo switches to green for confirmation and still saves the illustrative stock count correctly. Text contrast is at least 4.56:1 at the lightest gradient stop (orange 7.11:1). Existing bundle warning remains.
+
+## Blue, black and white Telegram mascot - 24 December 2026
+
+Changed the bot to a Telegram-blue body/antenna, white head and hand, and black outlines/face at the owner's request. Its label icon is blue and its shadow neutral. The scene and animation behavior are unchanged. Reviewed a Chrome mascot screenshot; targeted lint/formatting and the TypeScript production build pass. Existing bundle warning remains.

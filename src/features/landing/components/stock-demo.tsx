@@ -1,9 +1,9 @@
-import { ArrowRight, Check, PackageOpen, RotateCcw, ShoppingCart, Store } from 'lucide-react'
+import { ArrowRight, Check, PackageOpen, RotateCcw, ClipboardCheck, Send } from 'lucide-react'
 import { useState } from 'react'
 import type { LandingCopy } from '../data/landing-copy'
 
-const QUANTITIES = [8, 7, 7, 5] as const
-const CHANGES = ['+8', '−1', '0', '−2'] as const
+const QUANTITIES = [8, 8, 8, 6] as const
+const CHANGES = ['+8', '0', '0', '−2'] as const
 
 interface StockDemoProps {
   text: LandingCopy
@@ -12,7 +12,7 @@ interface StockDemoProps {
 export function StockDemo({ text }: StockDemoProps) {
   const [step, setStep] = useState(0)
 
-  const icons = [PackageOpen, Store, ShoppingCart, Check]
+  const icons = [PackageOpen, Send, ClipboardCheck, Check]
   const ActionIcon = step === 3 ? RotateCcw : ArrowRight
 
   return (
@@ -86,7 +86,7 @@ export function StockDemo({ text }: StockDemoProps) {
           </div>
           <button
             type="button"
-            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-text-body px-6 py-3 text-left text-sm font-semibold text-white hover:bg-label"
+            className={`stock-demo-action ${step === 2 ? 'action-confirm' : 'action-demo'} flex min-h-14 w-full items-center justify-between gap-3 px-6 py-3 text-left text-sm font-semibold`}
             onClick={() => setStep((current) => (current + 1) % QUANTITIES.length)}
           >
             {text.actions[step]}

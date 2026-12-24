@@ -51,10 +51,7 @@ describe('DashboardLayout workspace navigation', () => {
 
     expect(screen.queryByText(/demo shop|^MMK$/i)).not.toBeInTheDocument()
     const sidebar = screen.getByRole('complementary')
-    expect(sidebar.querySelector('img')).toHaveAttribute(
-      'src',
-      expect.stringContaining('favicon.svg'),
-    )
+    expect(sidebar.querySelector('.odexa-logo')).toHaveAttribute('viewBox', '0 0 100 100')
     expect(sidebar.querySelector('[aria-expanded]')).toBeNull()
   })
 
