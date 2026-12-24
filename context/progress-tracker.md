@@ -261,3 +261,7 @@ Reused the old homepage Telegram mascot with emerald colors, social platform SVG
 ## Reference button styling - 24 December 2026
 
 Applied the owner's blue/orange/green/violet button reference in landing CSS and existing page/demo components. Checked desktop/mobile screenshots, all three smoke tests, two stock-demo unit tests, targeted ESLint/formatting and the TypeScript production build. Chrome verified the demo switches to green for confirmation and still saves the illustrative stock count correctly. Text contrast is at least 4.56:1 at the lightest gradient stop (orange 7.11:1). Existing bundle warning remains.
+
+## Blue, black and white Telegram mascot - 24 December 2026
+
+Changed the bot to a Telegram-blue body/antenna, white head and hand, and black outlines/face at the owner's request. Its label icon is blue and its shadow neutral. The scene and animation behavior are unchanged. Reviewed a Chrome mascot screenshot; targeted lint/formatting and the TypeScript production build pass. Existing bundle warning remains.

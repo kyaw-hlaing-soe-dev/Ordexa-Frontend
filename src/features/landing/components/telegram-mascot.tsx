@@ -5,10 +5,10 @@ import type { LandingCopy } from '../data/landing-copy'
 export function TelegramMascot() {
   return (
     <svg viewBox="0 0 106 92" className="mb-2 w-20 sm:w-24" aria-hidden="true">
-      <ellipse cx="49" cy="82" rx="24" ry="3" fill="#d3eade" />
+      <ellipse cx="49" cy="82" rx="24" ry="3" fill="#e2e8f0" />
       <g
         className="telegram-mascot-body"
-        stroke="#123d30"
+        stroke="#111111"
         strokeWidth="3"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -19,16 +19,16 @@ export function TelegramMascot() {
           <path d="M61 59q16 2 19-19" fill="none" strokeWidth="6" />
           <path
             d="m78 43-6-6q-2-4 1-4l5 3-1-10q1-4 4-1l2 8 3-8q3-3 4 1l-2 10 4-3q4-1 3 3l-7 8q-5 5-10-1Z"
-            fill="#b9f5da"
+            fill="#ffffff"
           />
         </g>
-        <rect x="31" y="49" width="34" height="24" rx="10" fill="#34d399" />
+        <rect x="31" y="49" width="34" height="24" rx="10" fill="#229ed9" />
         <path d="m38 61 19-7-5 14-5-5-4 2 1-5" fill="white" stroke="none" />
         <path d="m47 24-3-9" />
-        <circle cx="43" cy="13" r="4" fill="#34d399" />
-        <rect x="16" y="31" width="60" height="15" rx="7" fill="#34d399" />
-        <rect x="22" y="23" width="48" height="31" rx="14" fill="#e1faed" />
-        <rect x="28" y="29" width="36" height="19" rx="9" fill="#123d30" stroke="none" />
+        <circle cx="43" cy="13" r="4" fill="#229ed9" />
+        <rect x="16" y="31" width="60" height="15" rx="7" fill="#229ed9" />
+        <rect x="22" y="23" width="48" height="31" rx="14" fill="#ffffff" />
+        <rect x="28" y="29" width="36" height="19" rx="9" fill="#111111" stroke="none" />
         <path d="M34 39q3-6 6 0m10 0q3-6 6 0" stroke="#fff" fill="none" />
       </g>
     </svg>

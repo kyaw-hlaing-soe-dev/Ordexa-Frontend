@@ -703,7 +703,7 @@
 .order-scene-mascot > svg {
   width: 100%;
   margin: 0;
-  filter: drop-shadow(0 9px 8px #163e3010);
+  filter: drop-shadow(0 9px 8px #00000010);
 }
 .order-scene-mascot > span {
   display: flex;
@@ -717,7 +717,7 @@
   white-space: nowrap;
 }
 .order-scene-mascot > span svg {
-  color: #076344;
+  color: #229ed9;
 }
 .order-scene-paste {
   position: absolute;
