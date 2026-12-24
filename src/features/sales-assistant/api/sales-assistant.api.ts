@@ -15,7 +15,7 @@ export type TelegramConfiguration = z.infer<typeof configurationSchema>
 
 export async function getTelegramConfiguration(businessId: string, signal?: AbortSignal) {
   const response = await apiClient.get<{ data: unknown }>(
-    `/api/v1/businesses/${encodeURIComponent(businessId)}/sales-assistant/configuration`,
+    `/businesses/${encodeURIComponent(businessId)}/sales-assistant/configuration`,
     { signal },
   )
   const configuration = configurationSchema.parse(response.data)
@@ -26,7 +26,7 @@ export async function getTelegramConfiguration(businessId: string, signal?: Abor
 
 export async function updateTelegramConfiguration(businessId: string, enabled: boolean) {
   const response = await apiClient.patch<{ data: unknown }>(
-    `/api/v1/businesses/${encodeURIComponent(businessId)}/sales-assistant/configuration`,
+    `/businesses/${encodeURIComponent(businessId)}/sales-assistant/configuration`,
     { enabled },
   )
   const configuration = configurationSchema.parse(response.data)

@@ -10,6 +10,9 @@
   "forbiddenDescription": "ဤစာမျက်နှာကို ကြည့်ရှုရန် ခွင့်ပြုချက် မရှိပါ။",
   "errorTitle": "တစ်ခုခု မှားယွင်းနေပါသည်",
   "errorRetry": "ထပ်မံကြိုးစားရန်",
+  "errorDescription": "ခဏအကြာတွင် ထပ်မံကြိုးစားပါ။",
+  "loading": "ခေါ်ယူနေပါသည်…",
+  "close": "ပိတ်ရန်",
   "currency": "MMK",
   "languageSwitchLabel": "English",
   "nav": {

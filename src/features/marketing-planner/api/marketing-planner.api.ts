@@ -16,7 +16,7 @@ export type SavedMarketingPlan = z.infer<typeof savedPlanSchema>
 
 export async function getSavedMarketingPlans(businessId: string, signal?: AbortSignal) {
   const response = await apiClient.get<{ data: unknown[] }>(
-    `/api/v1/businesses/${encodeURIComponent(businessId)}/marketing-planner/plans`,
+    `/businesses/${encodeURIComponent(businessId)}/marketing-planner/plans`,
     { signal },
   )
   const plans = z.array(savedPlanSchema).parse(response.data)

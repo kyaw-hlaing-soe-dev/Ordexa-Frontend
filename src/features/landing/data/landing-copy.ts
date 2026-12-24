@@ -9,8 +9,6 @@ export interface LandingCopy {
     features: readonly string[]
     exclusion?: string
   }[]
-  switchToLight: string
-  switchToDark: string
   telegramPhotoAlt: string
   paymentsPhotoAlt: string
   story: readonly [string, string, string]
@@ -85,8 +83,6 @@ export const landingCopy: Record<Language, LandingCopy> = {
         ],
       },
     ],
-    switchToLight: 'Switch to light mode',
-    switchToDark: 'Switch to dark mode',
     telegramPhotoAlt:
       'ShopAssist Bot on Telegram showing earbud availability, price, and ordering options',
     paymentsPhotoAlt:
@@ -174,7 +170,7 @@ export const landingCopy: Record<Language, LandingCopy> = {
         features: [
           'အခြေခံ ကုန်လက်ကျန်စီမံမှု',
           'အခြေခံ အော်ဒါစီမံမှု',
-          'Mini POS',
+          'အသေးစား အရောင်းကောင်တာ (POS)',
           'အခြေခံ ဒက်ရှ်ဘုတ်',
           'ဝန်ထမ်းအကောင့် အရေအတွက် ကန့်သတ်ထားသည်',
         ],
@@ -186,7 +182,7 @@ export const landingCopy: Record<Language, LandingCopy> = {
         features: [
           'ကုန်လက်ကျန် အပြည့်အစုံ စီမံမှု',
           'အော်ဒါ အပြည့်အစုံ စီမံမှု',
-          'Mini POS',
+          'အသေးစား အရောင်းကောင်တာ (POS)',
           'အသုံးစရိတ် စီမံမှု',
           'အဆင့်မြင့် ဒက်ရှ်ဘုတ်နှင့် အစီရင်ခံစာများ',
           'ဝန်ထမ်းအကောင့် ပိုမိုအသုံးပြုနိုင်မှု',
@@ -205,21 +201,19 @@ export const landingCopy: Record<Language, LandingCopy> = {
         ],
       },
     ],
-    switchToLight: 'အလင်းနောက်ခံသို့ ပြောင်းရန်',
-    switchToDark: 'အမှောင်နောက်ခံသို့ ပြောင်းရန်',
     telegramPhotoAlt:
       'Telegram ရှိ ShopAssist Bot က နားကြပ်လက်ကျန်၊ ဈေးနှုန်းနှင့် မှာယူနိုင်သည့်နည်းလမ်းများကို ပြသထားပုံ',
     paymentsPhotoAlt: 'KBZPay နှင့် WavePay အပါအဝင် မိုဘိုင်းပိုက်ဆံအိတ်များ။ ငွေပေးချေမှုနည်းလမ်းများ ပုံအပြည့်ကို ဖွင့်ကြည့်ပါ။',
     story: [
-      'ဆိုင်မပိတ်တဲ့ အရောင်းစနစ်၊ အချိန်မကုန်တဲ့ Marketing',
+      'ဆိုင်မပိတ်တဲ့ အရောင်းစနစ်၊ အချိန်မကုန်တဲ့ စျေးကွက်ရှာဖွေရေး',
       'စာရင်းသွင်းရုံနဲ့ ဈေးကွက်ထဲ ချက်ချင်း ရောက်သွားမယ်',
-      'Customer ရှိတဲ့နေရာတိုင်းမှာ သင့်ဆိုင် အမြဲရှိနေပါစေ',
+      'ဝယ်သူရှိတဲ့နေရာတိုင်းမှာ သင့်ဆိုင် အမြဲရှိနေပါစေ',
     ],
     pageTitle: 'Ordexa · ဆိုင်နှင့် Telegram အရောင်းစီမံခန့်ခွဲမှု',
     features: 'လုပ်ဆောင်ချက်များ',
     questions: 'မေးခွန်းများ',
     demo: 'လက်ကျန်နမူနာ',
-    headline: 'Inventory ကနေ Social Media အထိ',
+    headline: 'ကုန်လက်ကျန်ကနေ လူမှုကွန်ရက်အရောင်းအထိ',
     accent: 'စက္ကန့်ပိုင်းအတွင်း ချိတ်ဆက်လိုက်ပါ',
     intro: 'ဆိုင်ကောင်တာနဲ့ Telegram မှာ အင်္ကျီရောင်းတဲ့အခါ လက်ကျန်ဘယ်လိုပြောင်းသွားလဲဆိုတာ ကိုယ်တိုင်စမ်းကြည့်ပါ။',
     start: 'နမူနာ စမ်းကြည့်ရန်',

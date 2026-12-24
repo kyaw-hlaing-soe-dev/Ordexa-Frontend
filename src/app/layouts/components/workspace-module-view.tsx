@@ -76,6 +76,7 @@ export function WorkspaceModuleView({
             <ShopDirectory
               key={liveBusiness.id + module}
               kind="products"
+              readOnly={liveBusiness.role === 'STAFF'}
               businessId={liveBusiness.id}
               title={title}
               menuButton={menuButton}
@@ -180,7 +181,12 @@ export function WorkspaceModuleView({
     case 'orders':
       return (
         <Suspense fallback={<LoadingState label={title} />}>
-          <OrdersPage menuButton={menuButton} key={businessId} businessId={businessId} />
+          <OrdersPage
+            checkoutOnly={liveBusiness?.role === 'STAFF'}
+            menuButton={menuButton}
+            key={businessId}
+            businessId={businessId}
+          />
         </Suspense>
       )
 

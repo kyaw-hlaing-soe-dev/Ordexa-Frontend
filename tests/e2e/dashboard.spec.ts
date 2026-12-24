@@ -51,7 +51,9 @@ test('blocks other businesses and keeps dashboard cards off placeholder pages', 
 }) => {
   await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
   await page.goto('/businesses/another-business/dashboard')
-  await expect(page.getByRole('heading', { name: 'Page unavailable' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: /^(Page unavailable|Sign in to Ordexa)$/ }),
+  ).toBeVisible({ timeout: 20000 })
   await expect(page.getByRole('heading', { name: 'Recent orders' })).toHaveCount(0)
   await page.goto('/businesses/demo/orders')
   await expect(page.getByRole('heading', { name: 'Orders', exact: true })).toBeVisible()

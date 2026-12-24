@@ -6,7 +6,7 @@ import { appConfig } from '@/app/config/app.config'
 import { NotFoundPage } from '@/app/errors/not-found-page'
 import { useLanguage } from '@/app/providers/language-context'
 import { useAppSession } from '@/app/providers/session-context'
-import { findDestination } from '@/app/router/navigation'
+import { canOpenModule, findDestination } from '@/app/router/navigation'
 import { APP_PATHS } from '@/app/router/paths'
 import { useBusinessProfile } from '@/features/business-profile'
 import { AppSidebar } from './components/app-sidebar'
@@ -74,6 +74,8 @@ export function DashboardLayout() {
     return <NotFoundPage />
   }
 
+  if (live && !canOpenModule(module, live.role))
+    return <Navigate replace to={APP_PATHS.businessModule(businessId, 'dashboard')} />
   const hasPageHeader = HEADER_MODULES.has(module)
   const menuButton = (
     <button
@@ -91,7 +93,7 @@ export function DashboardLayout() {
   return (
     <div className="dashboard-layout grid min-h-dvh grid-cols-[minmax(0,1fr)] bg-[var(--color-surface-subtle)] text-body text-text-body md:grid-cols-[68px_minmax(0,1fr)] md:[@media(hover:none)]:grid-cols-[272px_minmax(0,1fr)]">
       <aside className="group sticky top-0 z-10 hidden h-dvh w-[68px] self-start overflow-hidden border-r border-border-card bg-[var(--color-surface-shell)] motion-safe:transition-[width] duration-200 hover:w-[272px] has-[:focus-visible]:w-[272px] [@media(hover:none)]:w-[272px] md:flex md:flex-col">
-        <AppSidebar collapsed businessId={businessId} lang={lang} />
+        <AppSidebar role={live?.role} collapsed businessId={businessId} lang={lang} />
         <SidebarControls lang={lang} onToggleLanguage={toggleLanguage} />
       </aside>
 
@@ -123,6 +125,7 @@ export function DashboardLayout() {
           <X className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
         <AppSidebar
+          role={live?.role}
           businessId={businessId}
           lang={lang}
           onSelect={() => drawerRef.current?.close?.()}

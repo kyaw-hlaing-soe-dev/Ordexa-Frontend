@@ -20,11 +20,13 @@ type CustomerField = 'name' | 'phone' | 'address'
 
 export function ShopDirectory({
   businessId: id,
+  readOnly = false,
   kind,
   title,
   menuButton,
 }: {
   businessId: string
+  readOnly?: boolean
   kind: 'products' | 'customers'
   title: string
   menuButton: ReactNode
@@ -85,18 +87,28 @@ export function ShopDirectory({
         title={title}
         menuButton={menuButton}
         actions={
-          <div className="flex flex-wrap gap-2">
-            {kind === 'customers' && (
+          !readOnly && (
+            <div className="flex flex-wrap gap-2">
+              {kind === 'customers' && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setNotice('')
+                    void downloadCustomerExport(id).catch(() =>
+                      setNotice(my ? 'ဖိုင်ထုတ်မရပါ။' : 'Could not export customers.'),
+                    )
+                  }}
+                >
+                  {my ? 'CSV ထုတ်ရန်' : 'Export CSV'}
+                </Button>
+              )}
               <Button
-                variant="outline"
                 onClick={() => {
-                  setNotice('')
-                  void downloadCustomerExport(id).catch(() =>
-                    setNotice(my ? 'ဖိုင်ထုတ်မရပါ။' : 'Could not export customers.'),
-                  )
+                  save.reset()
+                  setOpen('')
                 }}
               >
-                {my ? 'CSV ထုတ်ရန်' : 'Export CSV'}
+                {my ? 'အသစ်ထည့်မယ်' : 'Add new'}
               </Button>
             )}
             <Button
@@ -124,7 +136,7 @@ export function ShopDirectory({
           />
         )}
         {notice && <p role="status">{notice}</p>}
-        {open !== undefined && (
+        {!readOnly && open !== undefined && (
           <form
             key={`${open}-${productAction}`}
             className="grid gap-4 rounded-ds-lg border bg-surface p-panel sm:grid-cols-2"

@@ -11,6 +11,7 @@ import { demoSessionFixture } from '../../../tests/mocks/fixtures/session.fixtur
 
 const clerkState = vi.hoisted(() => {
   let state = {
+    pending: false,
     isLoaded: true,
     isSignedIn: true,
     userId: 'user_1' as string | null,
@@ -38,6 +39,12 @@ vi.mock('@clerk/react', async () => {
   return {
     ClerkProvider: ({ children }: { children: ReactNode }) =>
       React.createElement(React.Fragment, null, children),
+    useClerk: () => ({
+      session: clerkState.getSnapshot().pending
+        ? { status: 'pending', currentTask: { key: 'choose-organization' } }
+        : null,
+    }),
+    TaskChooseOrganization: () => React.createElement('div', null, 'Choose organization'),
     useAuth: () => React.useSyncExternalStore(clerkState.subscribe, clerkState.getSnapshot),
     SignIn: () => React.createElement('div', { 'data-testid': 'clerk-sign-in' }, 'Sign in'),
     SignUp: () => React.createElement('div', { 'data-testid': 'clerk-sign-up' }, 'Sign up'),
@@ -77,6 +84,7 @@ describe('Clerk workspace', () => {
     window.localStorage.setItem('landing-language', 'en')
     vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', 'pk_test_fake')
     clerkState.update({
+      pending: false,
       isLoaded: true,
       isSignedIn: true,
       userId: 'user_1',
@@ -119,7 +127,15 @@ describe('Clerk workspace', () => {
     server.use(
       http.post('/api/v1/auth/sync', ({ request }) => {
         authorizationHeaders.push(request.headers.get('authorization') ?? '')
-        return HttpResponse.json({ data: demoSessionFixture })
+        return HttpResponse.json({
+          data: {
+            ...demoSessionFixture,
+            businesses: demoSessionFixture.businesses.map((b) => ({
+              ...b,
+              organizationId: 'org_1',
+            })),
+          },
+        })
       }),
       http.get('/api/v1/businesses/:businessId/dashboard', ({ request }) => {
         authorizationHeaders.push(request.headers.get('authorization') ?? '')
@@ -156,6 +172,17 @@ describe('Clerk workspace', () => {
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(await screen.findByTestId('clerk-sign-in')).toBeVisible()
     await waitFor(() => expect(queryClient.getQueryData(tenantCacheKey)).toBeUndefined())
+  })
+
+  it('shows the pending Clerk organization task before workspace sync', async () => {
+    clerkState.update({ isSignedIn: false, pending: true, orgId: null })
+    render(
+      <MemoryRouter initialEntries={['/onboarding']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByText('Choose organization')).toBeVisible()
+    expect(screen.queryByTestId('clerk-sign-in')).toBeNull()
   })
 
   it('routes a signed-in user without an organization into organization onboarding', async () => {

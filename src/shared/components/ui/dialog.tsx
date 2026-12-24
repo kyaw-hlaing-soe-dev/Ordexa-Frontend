@@ -1,6 +1,7 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 
 const Dialog = DialogPrimitive.Root
@@ -26,27 +27,30 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeLabel?: string }
->(({ className, children, closeLabel = 'Close', ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        'fixed top-1/2 left-1/2 z-50 grid w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 max-h-[92dvh] overflow-y-auto gap-4 rounded-ds-xl border border-[var(--color-border-card)] bg-[var(--color-surface)] p-panel shadow-panel',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close
-        aria-label={closeLabel}
-        className="absolute top-2 right-2 rounded-ds-sm p-3 text-[var(--color-muted-text)] hover:bg-[var(--color-row-hover)] hover:text-[var(--color-text-body)]"
+>(({ className, children, closeLabel, ...props }, ref) => {
+  const { t } = useTranslation('common')
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          'fixed top-1/2 left-1/2 z-50 grid w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 max-h-[92dvh] overflow-y-auto gap-4 rounded-ds-xl border border-[var(--color-border-card)] bg-[var(--color-surface)] p-panel shadow-panel',
+          className,
+        )}
+        {...props}
       >
-        <X className="h-4 w-4" />
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
-  </DialogPortal>
-))
+        {children}
+        <DialogPrimitive.Close
+          aria-label={closeLabel ?? t('close')}
+          className="absolute top-2 right-2 rounded-ds-sm p-3 text-[var(--color-muted-text)] hover:bg-[var(--color-row-hover)] hover:text-[var(--color-text-body)]"
+        >
+          <X className="h-4 w-4" />
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

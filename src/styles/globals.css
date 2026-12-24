@@ -151,6 +151,17 @@
     font-synthesis: none;
   }
 
+  body,
+  #root {
+    min-height: 100dvh;
+    background-color: var(--color-surface);
+    color: var(--color-text-body);
+  }
+
+  :root[lang='my'] {
+    font-family: 'Noto Sans Myanmar', Roboto, 'Myanmar Sangam MN', system-ui, sans-serif;
+  }
+
   body {
     margin: 0;
     font-size: var(--text-body);

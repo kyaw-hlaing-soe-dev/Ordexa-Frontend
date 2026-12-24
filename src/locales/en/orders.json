@@ -120,6 +120,8 @@
     "addItem": "Add Product",
     "removeItem": "Remove product",
     "selectProduct": "Select product",
+    "customerNamePlaceholder": "e.g. Su Myat Noe",
+    "addressPlaceholder": "Street, Township, City",
     "notesPlaceholder": "Optional delivery or order notes",
     "submit": "Create Order"
   },

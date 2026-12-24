@@ -3,11 +3,11 @@ import { listOrderProducts, listOrders } from '../api/orders.api'
 import { ordersKeys } from '../api/orders.keys'
 import type { OrderFilters } from '../types/order.types'
 
-export function useOrders(businessId: string, filters: OrderFilters) {
+export function useOrders(businessId: string, filters: OrderFilters, enabled = true) {
   return useQuery({
     queryKey: ordersKeys.list(businessId, filters),
     queryFn: () => listOrders(businessId, filters),
-    enabled: Boolean(businessId),
+    enabled: enabled && Boolean(businessId),
   })
 }
 

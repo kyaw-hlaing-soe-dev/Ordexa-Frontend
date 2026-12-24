@@ -33,9 +33,7 @@ it('preserves provider-unavailable status without inventing performance values',
 
   expect(performance.account).toBeNull()
   expect(performance.periods.week).toEqual({ status: 'empty' })
-  expect(fetcher.mock.calls[0][0]).toContain(
-    '/api/v1/businesses/business-1/performance?period=week',
-  )
+  expect(fetcher.mock.calls[0][0]).toBe('/api/v1/businesses/business-1/performance?period=week')
 })
 
 it('rejects a response scoped to another business', async () => {

@@ -1,3 +1,4 @@
+import { clerkMyanmar } from './clerk-myanmar'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
   ClerkProvider,
@@ -7,6 +8,8 @@ import {
   OrganizationSwitcher,
   UserButton,
   useAuth,
+  useClerk,
+  TaskChooseOrganization,
 } from '@clerk/react'
 import { Navigate, useLocation } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -35,6 +38,7 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
   return (
     <ClerkProvider
       publishableKey={key}
+      localization={lang === 'my' ? clerkMyanmar : undefined}
       signInUrl="/login"
       signUpUrl="/register"
       signInFallbackRedirectUrl="/onboarding"
@@ -47,6 +51,7 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
 }
 function Access({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn, orgId, orgSlug, userId, getToken } = useAuth()
+  const { session } = useClerk()
   const { pathname } = useLocation()
   const { lang } = useLanguage()
   const my = lang === 'my'
@@ -70,6 +75,12 @@ function Access({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: true,
   })
   if (!isLoaded) return <LoadingState label="Ordexa" />
+  if (session?.status === 'pending' && session.currentTask?.key === 'choose-organization')
+    return (
+      <AuthLayout>
+        <TaskChooseOrganization redirectUrlComplete="/onboarding" />
+      </AuthLayout>
+    )
   if (!isSignedIn)
     return (
       <AuthLayout>
@@ -99,9 +110,9 @@ function Access({ children }: { children: ReactNode }) {
         />
       </>
     )
-  const shop = getBusinessForOrganization(q.data.businesses, orgSlug)
+  const shop = getBusinessForOrganization(q.data.businesses, orgId)
   if (!pathname.startsWith('/admin')) {
-    if (!orgId || !orgSlug) {
+    if (!orgId) {
       if (pathname !== APP_PATHS.onboarding) return <Navigate replace to={APP_PATHS.onboarding} />
       return (
         <>
@@ -118,7 +129,10 @@ function Access({ children }: { children: ReactNode }) {
       return (
         <>
           {controls}
-          <OnboardingPage organizationName={orgSlug} onRetry={() => void q.refetch()} />
+          <OnboardingPage
+            organizationName={orgSlug ?? undefined}
+            onRetry={() => void q.refetch()}
+          />
         </>
       )
     }
@@ -130,6 +144,7 @@ function Access({ children }: { children: ReactNode }) {
   }
   return (
     <SessionContext.Provider
+      key={account}
       value={{
         session: q.data,
         isLoading: false,
