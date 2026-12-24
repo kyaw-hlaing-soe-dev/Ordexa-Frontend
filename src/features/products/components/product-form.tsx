@@ -82,7 +82,6 @@ export function ProductForm({
     control,
     handleSubmit,
     reset,
-    setValue,
     formState: { isSubmitting },
   } = useForm<Record<string, string>>()
   const [error, setError] = useState('')
@@ -99,8 +98,6 @@ export function ProductForm({
       )
         return setError('invalid')
     }
-    if (values.barcode && !/^[A-Z0-9.-]{1,20}$/i.test(values.barcode))
-      return setError('barcodeError')
     try {
       const issue = update((draft) => apply(draft, values))
       if (issue) setError(issue)
@@ -159,23 +156,6 @@ export function ProductForm({
                     maxLength={f.key === 'serial' ? 4000 : 80}
                     {...register(f.key)}
                   />
-                )}
-                {f.key === 'barcode' && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    type="button"
-                    onClick={() =>
-                      setValue(
-                        'barcode',
-                        String(
-                          100000000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000000),
-                        ),
-                      )
-                    }
-                  >
-                    {t('generate')}
-                  </Button>
                 )}
               </div>
             ))}

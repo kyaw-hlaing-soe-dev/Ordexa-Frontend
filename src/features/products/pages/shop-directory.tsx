@@ -2,23 +2,22 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PageHeader } from '@/shared/components/common/page-header'
-import { MoneyDisplay } from '@/shared/components/common/money-display'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
+import { Badge } from '@/shared/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/shared/components/ui/dialog'
+import type { CustomerRow, ProductRow } from '../api/shop.api'
 import { directory, downloadCustomerExport, persist, deleteCustomer } from '../api/shop.api'
-const fields = {
-  name: ['Name', 'အမည်'],
-  sku: ['SKU', 'SKU'],
-  label: ['Variant', 'အမျိုးအစား'],
-  price: ['Price (MMK)', 'စျေးနှုန်း (ကျပ်)'],
-  stock: ['Opening stock', 'စတင်လက်ကျန်'],
-  reorder: ['Low stock alert', 'လက်ကျန်သတိပေးရန်'],
-  phone: ['Phone', 'ဖုန်း'],
-  address: ['Address', 'လိပ်စာ'],
-  reason: ['Reason', 'အကြောင်းရင်း'],
-  delta: ['Units (+/−)', 'အရေအတွက် (+/−)'],
-  warehouseId: ['Warehouse', 'ဂိုဒေါင်'],
-}
+
+type ProductField = 'name' | 'category' | 'color' | 'size'
+type CustomerField = 'name' | 'phone' | 'address'
+
 export function ShopDirectory({
   businessId: id,
   kind,
@@ -30,8 +29,10 @@ export function ShopDirectory({
   title: string
   menuButton: ReactNode
 }) {
+  const { t } = useTranslation('products')
   const my = useTranslation().i18n.language === 'my'
   const [open, setOpen] = useState<string>()
+  const [productAction, setProductAction] = useState<'stock' | 'edit'>('edit')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [notice, setNotice] = useState('')
@@ -41,7 +42,7 @@ export function ShopDirectory({
     queryFn: () => directory(id, kind, search, page),
   })
   const save = useMutation({
-    mutationFn: (values: FormData) => persist(id, kind, values, open),
+    mutationFn: (values: FormData) => persist(id, kind, values, open, productAction),
     onSuccess: async () => {
       setOpen(undefined)
       await client.invalidateQueries({ queryKey: ['businesses', id] })
@@ -55,21 +56,29 @@ export function ShopDirectory({
   })
   const records = Array.isArray(rows.data) ? rows.data : (rows.data?.items ?? [])
   const pageInfo = !Array.isArray(rows.data) ? rows.data : undefined
-  const names: (keyof typeof fields)[] = open
-    ? kind === 'products'
-      ? ['delta', 'reason', 'warehouseId']
-      : ['name', 'phone', 'address']
-    : kind === 'products'
-      ? ['name', 'sku', 'label', 'price', 'stock', 'reorder']
-      : ['name', 'phone', 'address']
+  const editingProduct =
+    kind === 'products' && open
+      ? (records.find((row) => row.id === open && 'sku' in row) as ProductRow | undefined)
+      : undefined
   const editingCustomer =
     kind === 'customers' && open
-      ? records.find((row) => row.id === open && !('sku' in row))
+      ? (records.find((row) => row.id === open && !('sku' in row)) as CustomerRow | undefined)
       : undefined
-  const editingProduct =
-    kind === 'products' && open ? records.find((row) => row.id === open && 'sku' in row) : undefined
-  const productWarehouses =
-    editingProduct && 'warehouses' in editingProduct ? editingProduct.warehouses : []
+  const productWarehouses = editingProduct?.warehouses ?? []
+  const productFields: ProductField[] = ['name', 'category', 'color', 'size']
+  const customerFields: CustomerField[] = ['name', 'phone', 'address']
+  const names =
+    kind === 'products'
+      ? open && productAction === 'stock'
+        ? (['delta', 'reason', 'warehouseId'] as const)
+        : productFields
+      : customerFields
+
+  function fieldLabel(name: string) {
+    if (kind === 'products') return t(name)
+    return name[0].toUpperCase() + name.slice(1)
+  }
+
   return (
     <>
       <PageHeader
@@ -93,15 +102,16 @@ export function ShopDirectory({
             <Button
               onClick={() => {
                 save.reset()
+                setProductAction('edit')
                 setOpen('')
               }}
             >
-              {my ? 'အသစ်ထည့်မယ်' : 'Add new'}
+              {kind === 'products' ? t('addProduct') : my ? 'အသစ်ထည့်မယ်' : 'Add new'}
             </Button>
           </div>
         }
       />
-      <div className="mx-auto max-w-6xl space-y-4 p-panel md:p-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 p-panel md:p-6">
         {kind === 'customers' && (
           <Input
             aria-label={my ? 'ဖောက်သည်ရှာရန်' : 'Search customers'}
@@ -116,11 +126,11 @@ export function ShopDirectory({
         {notice && <p role="status">{notice}</p>}
         {open !== undefined && (
           <form
-            key={open}
+            key={`${open}-${productAction}`}
             className="grid gap-4 rounded-ds-lg border bg-surface p-panel sm:grid-cols-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              save.mutate(new FormData(e.currentTarget))
+            onSubmit={(event) => {
+              event.preventDefault()
+              save.mutate(new FormData(event.currentTarget))
             }}
           >
             {open && (
@@ -128,13 +138,13 @@ export function ShopDirectory({
                 {records.find((row) => row.id === open)?.name}
               </strong>
             )}
-            {names.map((k) => (
-              <label key={k}>
-                {fields[k][my ? 1 : 0]}
-                {k === 'warehouseId' ? (
+            {names.map((name) => (
+              <label key={name} className="flex min-w-0 flex-col gap-1">
+                {fieldLabel(name)}
+                {name === 'warehouseId' ? (
                   <select
-                    className="min-h-10 rounded-ds-md border border-border-card bg-surface px-3"
-                    name={k}
+                    className="field-control"
+                    name={name}
                     defaultValue={
                       productWarehouses.find((warehouse) => warehouse.isDefault)?.id ??
                       productWarehouses[0]?.id
@@ -149,100 +159,136 @@ export function ShopDirectory({
                   </select>
                 ) : (
                   <Input
-                    name={k}
-                    type={['price', 'stock', 'reorder', 'delta'].includes(k) ? 'number' : 'text'}
-                    min={k === 'delta' ? undefined : 0}
-                    defaultValue={k === 'reorder' ? 5 : undefined}
-                    required={!['label', 'address', 'phone'].includes(k)}
-                    {...(editingCustomer && k in editingCustomer
-                      ? { defaultValue: editingCustomer[k as keyof typeof editingCustomer] ?? '' }
-                      : {})}
+                    name={name}
+                    type={name === 'delta' ? 'number' : 'text'}
+                    min={name === 'delta' ? undefined : 0}
+                    defaultValue={
+                      editingProduct && name in editingProduct
+                        ? String(editingProduct[name as keyof ProductRow] ?? '')
+                        : editingCustomer && name in editingCustomer
+                          ? String(editingCustomer[name as keyof CustomerRow] ?? '')
+                          : undefined
+                    }
+                    required={!['color', 'size', 'phone', 'address'].includes(name)}
                   />
                 )}
               </label>
             ))}
             <div className="flex items-end gap-2">
-              <Button disabled={save.isPending}>{my ? 'သိမ်းမယ်' : 'Save'}</Button>
+              <Button disabled={save.isPending}>{t('save')}</Button>
               <Button type="button" variant="outline" onClick={() => setOpen(undefined)}>
-                {my ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {t('cancel')}
               </Button>
             </div>
-            {save.isError && (
-              <p role="alert">
-                {my
-                  ? 'အချက်အလက် စစ်ပြီး ပြန်ကြိုးစားပါ။'
-                  : 'Could not save. Check the values and try again.'}
-              </p>
-            )}
+            {save.isError && <p role="alert">{t('invalid')}</p>}
           </form>
         )}
         {rows.isPending ? (
-          '…'
+          <p>{t('loading')}</p>
         ) : rows.isError ? (
-          <Button onClick={() => void rows.refetch()}>{my ? 'ပြန်ကြိုးစားမယ်' : 'Retry'}</Button>
+          <Button onClick={() => void rows.refetch()}>{t('retry')}</Button>
         ) : !records.length ? (
-          <p>{my ? 'စာရင်းမရှိသေးပါ။' : 'No records yet.'}</p>
+          <p>{t('empty')}</p>
         ) : (
-          <>
-            <ul className="divide-y rounded-ds-lg border bg-surface">
-              {records.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center gap-4 p-panel">
-                  <strong className="mr-auto">{r.name}</strong>
-                  {'sku' in r ? (
-                    <>
-                      <span>{r.sku}</span>
-                      {r.category && <span>{r.category}</span>}
-                      <MoneyDisplay amount={r.price} />
-                      <span className={r.remaining <= r.reorder ? 'text-danger' : ''}>
-                        {r.remaining} {my ? 'ခုကျန်' : 'left'}
-                      </span>
-                      {r.warehouses.length > 1 && (
-                        <span>
-                          {r.warehouses.length} {my ? 'ဂိုဒေါင်' : 'warehouses'}
-                        </span>
-                      )}
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          save.reset()
-                          setOpen(r.id)
-                        }}
-                      >
-                        {my ? 'လက်ကျန်ပြင်မယ်' : 'Adjust stock'}
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <span>{r.phone ?? ''}</span>
-                      <span>{r.address ?? ''}</span>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          save.reset()
-                          setOpen(r.id)
-                        }}
-                      >
-                        {my ? 'ပြင်ဆင်ရန်' : 'Edit'}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        disabled={remove.isPending}
-                        onClick={() => {
-                          const message = my
-                            ? 'ဖောက်သည်ကို ဖျက်ရန် သေချာပါသလား။'
-                            : 'Delete this customer?'
-                          if (window.confirm(message)) remove.mutate(r.id)
-                        }}
-                      >
-                        {my ? 'ဖျက်ရန်' : 'Delete'}
-                      </Button>
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
+          <ul className="divide-y rounded-ds-lg border bg-surface">
+            {records.map((record) => (
+              <li key={record.id} className="flex flex-wrap items-center gap-4 p-panel">
+                <strong className="mr-auto">{record.name}</strong>
+                {'sku' in record ? (
+                  <>
+                    <span className="type-secondary">{record.category ?? ''}</span>
+                    <Badge
+                      variant={
+                        record.remaining === 0
+                          ? 'danger'
+                          : record.remaining <= record.reorder
+                            ? 'warning'
+                            : 'success'
+                      }
+                    >
+                      {record.remaining === 0
+                        ? t('out')
+                        : record.remaining <= record.reorder
+                          ? t('low')
+                          : t('healthy')}
+                    </Badge>
+                    <span className="tabular-nums">
+                      {t('inStock')}: {record.remaining}
+                    </span>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          {t('details')}
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent closeLabel={t('close')}>
+                        <DialogTitle>{record.name}</DialogTitle>
+                        <DialogDescription>{record.category ?? ''}</DialogDescription>
+                        <p>
+                          {t('variant')}:{' '}
+                          {[record.color, record.size].filter(Boolean).join(' · ') || t('none')}
+                        </p>
+                        <p>
+                          {t('inStock')}: {record.remaining}
+                        </p>
+                      </DialogContent>
+                    </Dialog>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        save.reset()
+                        setProductAction('edit')
+                        setOpen(record.id)
+                      }}
+                    >
+                      {t('editProduct')}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        save.reset()
+                        setProductAction('stock')
+                        setOpen(record.id)
+                      }}
+                    >
+                      {t('recordStock')}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <span>{record.phone ?? ''}</span>
+                    <span>{record.address ?? ''}</span>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        save.reset()
+                        setOpen(record.id)
+                      }}
+                    >
+                      {my ? 'ပြင်ဆင်ရန်' : 'Edit'}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={remove.isPending}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            my ? 'ဖောက်သည်ကို ဖျက်ရန် သေချာပါသလား။' : 'Delete this customer?',
+                          )
+                        )
+                          remove.mutate(record.id)
+                      }}
+                    >
+                      {my ? 'ဖျက်ရန်' : 'Delete'}
+                    </Button>
+                  </>
+                )}
+              </li>
+            ))}
             {kind === 'customers' && pageInfo && (
-              <div className="flex items-center justify-end gap-3">
+              <li className="flex items-center justify-end gap-3">
                 <span>
                   {page} / {Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize))}
                 </span>
@@ -260,9 +306,9 @@ export function ShopDirectory({
                 >
                   {my ? 'နောက်' : 'Next'}
                 </Button>
-              </div>
+              </li>
             )}
-          </>
+          </ul>
         )}
       </div>
     </>
