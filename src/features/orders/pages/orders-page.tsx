@@ -1,3 +1,4 @@
+import { OrderActionDialog } from '../components/order-action-dialog'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2, Plus } from 'lucide-react'
@@ -30,12 +31,21 @@ export function OrdersPage({ businessId, menuButton }: OrdersPageProps) {
   const productsQuery = useOrderProducts()
   const mutations = useOrderMutations(businessId)
 
+  const [action, setAction] = useState<{
+    id: string
+    mode: 'edit' | 'delete'
+    businessId: string
+  } | null>(null)
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   const [screenshotOrderId, setScreenshotOrderId] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [actionFeedback, setActionFeedback] = useState<string | null>(null)
 
   const allOrders = ordersQuery.data?.allOrders ?? []
+  const actionOrder =
+    action?.businessId === businessId
+      ? allOrders.find((order) => order.id === action.id)
+      : undefined
   const filteredOrders = ordersQuery.data?.orders ?? []
   const selectedOrder: Order | null =
     allOrders.find((order) => order.id === selectedOrderId) ?? null
@@ -147,9 +157,9 @@ export function OrdersPage({ businessId, menuButton }: OrdersPageProps) {
             />
           ) : (
             <OrderTable
+              onAction={(order, mode) => setAction({ id: order.id, mode, businessId })}
               orders={filteredOrders}
               onViewOrder={(order) => setSelectedOrderId(order.id)}
-              onPreviewScreenshot={(order) => setScreenshotOrderId(order.id)}
               onConfirmTelegramOrder={(orderId) => void handleConfirmTelegramOrder(orderId)}
               confirmingOrderId={
                 mutations.confirmTelegramOrder.isPending
@@ -177,7 +187,35 @@ export function OrdersPage({ businessId, menuButton }: OrdersPageProps) {
         }
       />
 
+      {action && actionOrder && (
+        <OrderActionDialog
+          products={productsQuery.data ?? []}
+          order={actionOrder}
+          mode={action.mode}
+          pending={mutations.changeOrder.isPending}
+          onClose={() => setAction(null)}
+          onSave={(change) =>
+            mutations.changeOrder.mutate(
+              { orderId: actionOrder.id, change },
+              {
+                onSuccess: () => {
+                  setAction(null)
+                  setActionFeedback(null)
+                },
+              },
+            )
+          }
+        />
+      )}
       <PaymentScreenshotModal
+        key={businessId + ':' + screenshotOrderId}
+        onPhotoChange={(orderId, paymentScreenshot) =>
+          mutations.changeOrder.mutate(
+            { orderId, change: { paymentScreenshot } },
+            { onSuccess: () => setActionFeedback(null) },
+          )
+        }
+        saving={mutations.changeOrder.isPending}
         order={screenshotOrder}
         open={Boolean(screenshotOrder)}
         onOpenChange={(open) => {

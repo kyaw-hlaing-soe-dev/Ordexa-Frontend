@@ -60,15 +60,12 @@ export async function listOrderProducts(): Promise<OrderProductOption[]> {
   return MOCK_ORDER_PRODUCTS.map((product) => ({ ...product }))
 }
 
-export async function createManualOrder(
-  businessId: string,
-  payload: CreateManualOrderPayload,
-): Promise<Order> {
-  const store = getStoreForBusiness(businessId)
-  const now = new Date().toISOString()
-  const sequence = 1001 + store.length
+type PricingInput = Pick<Order, 'discount' | 'deliveryFee'> & {
+  items: (CreateManualOrderPayload['items'][number] & { id?: string })[]
+}
+function priceOrder(payload: PricingInput) {
   const items = payload.items.map((item, idx) => ({
-    id: `item-${Date.now()}-${idx}`,
+    id: item.id ?? `item-${Date.now()}-${idx}`,
     productId: item.productId,
     productName: item.productName,
     quantity: item.quantity,
@@ -77,6 +74,18 @@ export async function createManualOrder(
   }))
   const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0)
   const totalAmount = Math.max(0, subtotal - payload.discount + payload.deliveryFee)
+
+  return { items, subtotal, totalAmount }
+}
+
+export async function createManualOrder(
+  businessId: string,
+  payload: CreateManualOrderPayload,
+): Promise<Order> {
+  const store = getStoreForBusiness(businessId)
+  const now = new Date().toISOString()
+  const sequence = 1001 + store.length
+  const { items, subtotal, totalAmount } = priceOrder(payload)
 
   const newOrder: Order = {
     id: `ord-${Date.now()}`,
@@ -183,4 +192,39 @@ export async function verifyOrderPayment(businessId: string, orderId: string): P
     store.map((o) => (o.id === orderId ? updated : o)),
   )
   return cloneOrder(updated)
+}
+
+// Keep deleted rows reserved because demo order numbers depend on the store length.
+const deletedOrderIds = new Map<string, Set<string>>()
+
+export type OrderChange =
+  | (Pick<Order, 'customerName' | 'phone' | 'deliveryAddress' | 'notes'> & PricingInput)
+  | { paymentScreenshot: Order['paymentScreenshot'] }
+  | 'delete'
+
+export async function changeDemoOrder(businessId: string, orderId: string, change: OrderChange) {
+  const target = getStoreForBusiness(businessId).find((order) => order.id === orderId)
+  const deleted = deletedOrderIds.get(businessId) ?? new Set<string>()
+  if (!target || deleted.has(orderId)) throw new Error('Order unavailable')
+  if (change === 'delete') {
+    deleted.add(orderId)
+    deletedOrderIds.set(businessId, deleted)
+  } else if ('items' in change) {
+    Object.assign(target, change, priceOrder(change))
+  } else Object.assign(target, change)
+}
+
+export async function listVisibleOrders(businessId: string, filters: OrderFilters) {
+  const result = await listOrders(businessId, filters)
+  const deleted = deletedOrderIds.get(businessId)
+  if (!deleted?.size) return result
+  const visible = (order: Order) => !deleted.has(order.id)
+  const allOrders = result.allOrders.filter(visible)
+  return {
+    allOrders,
+    orders: result.orders.filter(visible),
+    overview: computeOrderOverview(
+      filterOrdersByDate(allOrders, filters.datePreset, filters.startDate, filters.endDate),
+    ),
+  }
 }

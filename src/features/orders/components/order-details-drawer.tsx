@@ -101,11 +101,12 @@ export function OrderDetailsDrawer({
               <Button
                 type="button"
                 size="sm"
+                className="whitespace-nowrap gap-1"
                 disabled={isUpdating}
                 onClick={() => onConfirmTelegramOrder(order.id)}
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('actions.confirmTelegramOrder')}
+                {t('actions.confirmOrder')}
               </Button>
             ) : null}
           </div>
@@ -265,7 +266,19 @@ export function OrderDetailsDrawer({
                   ) : null}
                 </div>
               </div>
-            ) : null}
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">{t('details.paymentScreenshot')}</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onOpenFullScreenshot(order)}
+                >
+                  {lang === 'my' ? 'ဓာတ်ပုံတင်ရန်' : 'Upload photo'}
+                </Button>
+              </div>
+            )}
           </div>
         </section>
 
