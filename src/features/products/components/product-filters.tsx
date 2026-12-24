@@ -8,12 +8,10 @@ export function ProductFilters({
   params,
   set,
   categories,
-  locations,
 }: {
   params: URLSearchParams
   set: (key: string, v: string) => void
   categories: string[]
-  locations: string[]
 }) {
   const { t } = useTranslation('products')
   const cards = params.get('view') === 'cards'
@@ -41,7 +39,6 @@ export function ProductFilters({
         value={params.get('q') ?? ''}
         onChange={(e) => set('q', e.target.value)}
       />
-      {filter('location', locations)}
       {filter('category', categories)}
       {filter('status', ['low', 'out', 'healthy'], [t('low'), t('out'), t('healthy')])}
       <Button

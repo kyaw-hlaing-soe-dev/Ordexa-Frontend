@@ -14,7 +14,6 @@ export function sample(): Inventory {
     sku,
     size,
     color,
-    barcode: String(100001 + i),
     pack: 12,
     reorder: 10,
     policy: i === 3 || i === 4 ? ('FEFO' as const) : ('FIFO' as const),

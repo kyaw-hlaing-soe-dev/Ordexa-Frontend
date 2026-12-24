@@ -9,6 +9,8 @@ export interface ProductRow {
   remaining: number
   reorder: number
   category: string | null
+  color?: string | null
+  size?: string | null
   warehouses: {
     id: string
     code: string
@@ -96,6 +98,7 @@ export async function createProduct(
     price: string
     stock: number
     reorder: number
+    category?: string
     categoryId?: string
     warehouseId?: string
   },
@@ -104,6 +107,21 @@ export async function createProduct(
   return (
     await apiClient.post<{ data: { id: string; productId: string; sku: string } }>(
       business(id) + '/products',
+      input,
+      { idempotencyKey },
+    )
+  ).data
+}
+
+export async function updateProduct(
+  id: string,
+  productId: string,
+  input: { name?: string; category?: string; color?: string; size?: string },
+  idempotencyKey: string = crypto.randomUUID(),
+) {
+  return (
+    await apiClient.patch<{ data: ProductRow }>(
+      business(id) + '/products/' + encodeURIComponent(productId),
       input,
       { idempotencyKey },
     )

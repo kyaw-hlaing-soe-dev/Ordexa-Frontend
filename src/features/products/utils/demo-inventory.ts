@@ -23,6 +23,9 @@ export function balances(data: Inventory, sku: string, location: string, date: s
     hand: lots.reduce((n, l) => n + l.units, 0),
     held: lots.reduce((n, l) => n + l.held, 0),
     free: lots.reduce((n, l) => n + l.free, 0),
+    // The product screen intentionally shows the physical quantity only. Order
+    // reservations remain an implementation detail of the demo transition flow.
+    inStock: lots.reduce((n, l) => n + l.units, 0),
   }
 }
 
@@ -33,14 +36,40 @@ function quantity(n: number) {
   check(Number.isSafeInteger(n) && n > 0 && n <= 1_000_000_000)
 }
 export function addProduct(data: Inventory, p: Product) {
-  check(
-    !data.products.some((item) =>
-      [item.sku, item.barcode].some((code) => code === p.sku || code === p.barcode),
-    ),
-    'duplicate',
-  )
+  check(!data.products.some((item) => item.sku === p.sku), 'duplicate')
   quantity(p.pack)
   data.products.push(p)
+}
+
+export function createProductSku(data: Inventory, name: string, color: string, size: string) {
+  const base = [name, color, size]
+    .filter(Boolean)
+    .join('-')
+    .replace(/[^a-z0-9]+/gi, '-')
+    .replace(/^-|-$/g, '')
+    .toUpperCase()
+    .slice(0, 18)
+  const prefix = base || 'PRODUCT'
+  let sku = prefix
+  let suffix = 1
+  while (data.products.some((product) => product.sku === sku)) {
+    sku = `${prefix}-${suffix}`
+    suffix += 1
+  }
+  return sku
+}
+
+export function editProduct(
+  data: Inventory,
+  sku: string,
+  values: { name: string; category: string; color: string; size: string },
+) {
+  const product = data.products.find((item) => item.sku === sku)
+  check(product, 'missing')
+  product.name = values.name
+  product.category = values.category
+  product.color = values.color
+  product.size = values.size
 }
 export function addSupplier(data: Inventory, s: Supplier) {
   check(
@@ -134,6 +163,37 @@ export function fulfill(
     for (const { lot, units } of sale.picks) data.lots[lot].units -= units
     sale.status = 'sold'
   }
+}
+
+/**
+ * Confirming an order is the stock boundary: deduct each picked quantity once.
+ * The backend owns this rule for live businesses; these helpers keep the demo
+ * transition deterministic and make cancellation idempotent.
+ */
+export function confirmOrder(data: Inventory, id: number, date: string) {
+  const sale = data.sales[id]
+  check(sale?.status === 'reserved', 'invalid')
+  check(
+    sale.picks.every(({ lot }) => !data.lots[lot].expiry || data.lots[lot].expiry >= date),
+    'expired',
+  )
+  for (const { lot, units } of sale.picks) {
+    check(data.lots[lot].units >= units, 'shortage')
+  }
+  for (const { lot, units } of sale.picks) data.lots[lot].units -= units
+  sale.status = 'confirmed'
+}
+
+export function cancelOrder(data: Inventory, id: number) {
+  const sale = data.sales[id]
+  check(
+    sale?.status === 'reserved' || sale?.status === 'packed' || sale?.status === 'confirmed',
+    'invalid',
+  )
+  if (sale.status === 'confirmed') {
+    for (const { lot, units } of sale.picks) data.lots[lot].units += units
+  }
+  sale.status = 'cancelled'
 }
 
 export function returnable(data: Inventory, sale: number, pick: Pick) {
