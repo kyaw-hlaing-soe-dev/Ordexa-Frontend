@@ -4,6 +4,7 @@ import { ArrowRight, Check, Menu, Search, Send, ShieldCheck, Snowflake, X } from
 import type { Language } from '@/shared/types/common.types'
 import { BrandMark } from '../components/brand-mark'
 import { StockDemo } from '../components/stock-demo'
+import { TelegramOrderScene } from '../components/telegram-mascot'
 import { landingCopy, type LandingCopy } from '../data/landing-copy'
 import '../landing.css'
 
@@ -189,42 +190,7 @@ export function LandingPage({
               TikTok <span>/</span> Facebook <span>/</span> Messenger
             </p>
           </div>
-          <div className="hero-receipt">
-            <div className="receipt-top">
-              <BrandMark />
-              <span>OD–1042</span>
-            </div>
-            <p className="receipt-caption">{text.mockLabel}</p>
-            <div className="receipt-confirmed">
-              <span className="receipt-check">
-                <Check size={28} aria-hidden="true" />
-              </span>
-              <strong>CONFIRMED</strong>
-              <p>{text.saved}</p>
-            </div>
-            <div className="receipt-item">
-              <div>
-                <strong>Classic tee</strong>
-                <p>Black / Medium</p>
-              </div>
-              <span>× 2</span>
-            </div>
-            <div className="receipt-item">
-              <span>{text.payment}</span>
-              <strong>36,000 MMK</strong>
-            </div>
-            <div className="receipt-stock">
-              <Check size={16} aria-hidden="true" />
-              <div>
-                <strong>{text.stock}</strong>
-                <p>{text.stockUpdate}</p>
-              </div>
-            </div>
-            <div className="receipt-bottom">
-              Chat <ArrowRight size={14} aria-hidden="true" /> Telegram{' '}
-              <ArrowRight size={14} aria-hidden="true" /> Dashboard
-            </div>
-          </div>
+          <TelegramOrderScene text={text} />
         </section>
         <section id="features" className="workflow-section">
           <div className="section-heading">

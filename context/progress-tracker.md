@@ -253,3 +253,7 @@ Added owner-requested muted green primary/confirmation buttons, selected states 
 ## Brighter homepage accents - 24 December 2026
 
 Replaced muted evergreen with bright emerald (#34d399), a #10b981 hover state and dark #062b20 button labels at the owner's request. Darker green text remains on white/pale surfaces for readability. Checked all primary actions in Chrome, mobile overflow at 375 px, and button contrast (7.95:1). TypeScript production build and targeted formatting pass; existing bundle warning remains.
+
+## Social-order mascot animation - 24 December 2026
+
+Reused the old homepage Telegram mascot with emerald colors, social platform SVG icons, incoming-message animation, seller copy/paste labeling and a compact confirmed dashboard result. The hero supports English/Myanmar and a keyboard-accessible replay button; reduced motion disables mascot and message movement. Existing routes and backend behavior are unchanged. Reviewed desktop English and mobile Myanmar screenshots; Chrome checked overflow at 375/800/1024/1280 px, replay focus and motion settings. Three expanded smoke tests, TypeScript, production build, ESLint and targeted formatting passed. Existing bundle warning remains.

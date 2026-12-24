@@ -81,8 +81,17 @@ test('seller workflow fits both languages on mobile and desktop and respects red
       await expect(logo).toHaveCSS('height', '40px')
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await expect(logo).toHaveCSS('animation-name', 'none')
+      await expect(page.locator('.telegram-mascot-body')).toHaveCSS('animation-name', 'none')
+      await expect(page.locator('.order-packet-tiktok')).toHaveCSS('animation-name', 'none')
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await expect(logo).toHaveCSS('animation-name', 'odexa-reveal')
+      await page.locator('.order-scene-replay').click()
+      await expect(page.locator('.order-scene-replay')).toBeFocused()
+      await expect(page.locator('.telegram-mascot-body')).toHaveCSS('animation-name', 'mascot-hop')
+      await expect(page.locator('.order-packet-tiktok')).toHaveCSS(
+        'animation-name',
+        'intake-tiktok',
+      )
       if (width === 375) {
         await page.locator('.menu-toggle').click()
         await expect(page.locator('#shop-navigation')).toBeVisible()

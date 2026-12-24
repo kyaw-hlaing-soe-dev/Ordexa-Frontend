@@ -131,89 +131,6 @@
 .seller-channels span {
   color: #bbb;
 }
-.hero-receipt {
-  border: 1px solid #ddd;
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow:
-    0 24px 65px #0000000d,
-    0 5px 0 -1px #f3f3f3,
-    0 6px 0 #ddd;
-}
-.receipt-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.receipt-top > span,
-.receipt-caption {
-  color: #777;
-  font-size: 11px;
-}
-.receipt-caption {
-  margin-top: 16px;
-}
-.receipt-confirmed {
-  padding: 25px 0;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  border-bottom: 1px dashed #ccc;
-}
-.receipt-confirmed > strong {
-  color: var(--color-brand-ink);
-  font-size: 24px;
-  letter-spacing: 0.04em;
-}
-.receipt-confirmed p {
-  font-size: 12px;
-  color: #666;
-  text-align: center;
-}
-.receipt-check {
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-  border-radius: 50%;
-  padding: 12px;
-}
-.receipt-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 13px;
-  padding-top: 22px;
-}
-.receipt-item p {
-  color: #777;
-  font-size: 12px;
-  margin-top: 4px;
-}
-.receipt-stock {
-  background: var(--color-brand-soft);
-  color: var(--color-brand-ink);
-  padding: 16px;
-  margin: 24px 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 12px;
-}
-.receipt-stock svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-}
-.receipt-stock p {
-  color: #666;
-  margin-top: 4px;
-}
-.receipt-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 11px;
-}
 .workflow-section {
   border-top: 1px solid #eee;
   padding: 80px 32px;
@@ -613,12 +530,6 @@
   .shop-intro h1:lang(en) {
     font-size: clamp(3rem, 8vw, 4.5rem);
   }
-  .hero-receipt {
-    width: 100%;
-    max-width: 440px;
-    margin: auto;
-    padding: 24px;
-  }
   .workflow-section {
     padding: 56px 20px;
   }
@@ -720,9 +631,6 @@
   opacity: 0.14;
   mask-image: linear-gradient(to right, transparent 45%, #000);
 }
-.hero-receipt {
-  background: #fff;
-}
 .closing-section::before {
   color: #fff;
   opacity: 0.2;
@@ -747,5 +655,335 @@
     background-position:
       20px 12px,
       60px 48px;
+  }
+}
+
+.telegram-order-scene {
+  min-width: 0;
+  margin: 0;
+}
+.order-scene-art {
+  position: relative;
+  aspect-ratio: 480 / 350;
+}
+.order-scene-paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.social-orbit-node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: 650;
+}
+.social-icon {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border: 4px solid #fff;
+  border-radius: 19px;
+  box-shadow: 0 8px 20px #163e3012;
+}
+.social-orbit-tiktok {
+  left: 17.7%;
+  top: 25%;
+}
+.social-orbit-tiktok .social-icon {
+  background: #111;
+  transform: rotate(-10deg);
+}
+.social-orbit-messenger {
+  left: 83%;
+  top: 28%;
+}
+.social-orbit-messenger .social-icon {
+  background: #5865f2;
+  transform: rotate(9deg);
+}
+.social-orbit-facebook {
+  left: 17.7%;
+  top: 76%;
+}
+.social-orbit-facebook .social-icon {
+  background: #1877f2;
+  transform: rotate(-7deg);
+}
+.order-scene-mascot {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  width: 43%;
+  display: grid;
+  justify-items: center;
+}
+.order-scene-mascot > svg {
+  width: 100%;
+  margin: 0;
+  filter: drop-shadow(0 9px 8px #163e3010);
+}
+.order-scene-mascot > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 30px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.order-scene-mascot > span svg {
+  color: #076344;
+}
+.order-scene-paste {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 7px 12px;
+  border: 1px solid #c6ead7;
+  background: #ecfdf5;
+  color: #076344;
+  border-radius: 30px;
+}
+.order-scene-paste svg {
+  flex-shrink: 0;
+}
+.order-scene-result {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 12px 0;
+  padding: 18px;
+  border: 1px solid #d9e9df;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 28px #163e3008;
+}
+.order-scene-result::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: 22px;
+  border-left: 2px dashed #94ceb0;
+}
+.order-scene-dashboard {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: #ecfdf5;
+  color: #076344;
+  border-radius: 10px;
+}
+.order-scene-result > div {
+  min-width: 0;
+}
+.order-scene-result strong {
+  font-size: 13px;
+}
+.order-scene-result p {
+  color: #595959;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.order-scene-status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: #34d399;
+  color: #062b20;
+}
+.order-scene-status svg {
+  flex-shrink: 0;
+}
+.telegram-order-scene figcaption {
+  text-align: center;
+  margin: 24px auto 0;
+  max-width: 390px;
+}
+.telegram-order-scene figcaption > strong {
+  font-size: 16px;
+}
+.telegram-order-scene figcaption p {
+  font-size: 12px;
+  color: #595959;
+  line-height: 1.9;
+  margin: 8px 12px 0;
+}
+.order-scene-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 11px;
+  color: #076344;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+.order-scene-replay:hover {
+  background: #ecfdf5;
+}
+.telegram-mascot-body {
+  transform-origin: 48px 78px;
+}
+.telegram-mascot-hand {
+  transform-origin: 62px 59px;
+}
+.order-packet {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .order-scene-art .telegram-mascot-body {
+    animation: mascot-hop 1.6s ease-in-out 3;
+  }
+  .order-scene-art .telegram-mascot-hand {
+    animation: mascot-wave 0.8s ease-in-out 6;
+  }
+  .order-packet-tiktok {
+    animation: intake-tiktok 4.8s ease-in-out both;
+  }
+  .order-packet-messenger {
+    animation: intake-messenger 4.8s ease-in-out both;
+  }
+  .order-packet-facebook {
+    animation: intake-facebook 4.8s ease-in-out both;
+  }
+}
+@keyframes mascot-hop {
+  25% {
+    transform: translate(-2px, -4px) rotate(-4deg);
+  }
+  60% {
+    transform: translate(2px, -2px) rotate(3deg);
+  }
+}
+@keyframes mascot-wave {
+  30% {
+    transform: rotate(-15deg);
+  }
+  70% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes intake-tiktok {
+  0%,
+  8% {
+    transform: translate(85px, 80px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  27% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    transform: translate(240px, 180px);
+    opacity: 0;
+  }
+}
+@keyframes intake-messenger {
+  0%,
+  32% {
+    transform: translate(398px, 90px);
+    opacity: 0;
+  }
+  36% {
+    opacity: 1;
+  }
+  53% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    transform: translate(240px, 180px);
+    opacity: 0;
+  }
+}
+@keyframes intake-facebook {
+  0%,
+  58% {
+    transform: translate(85px, 260px);
+    opacity: 0;
+  }
+  62% {
+    opacity: 1;
+  }
+  81% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    transform: translate(240px, 180px);
+    opacity: 0;
+  }
+}
+@media (max-width: 800px) {
+  .telegram-order-scene {
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+  }
+}
+@media (max-width: 400px) {
+  .social-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+  }
+  .social-icon svg {
+    width: 27px;
+    height: 27px;
+  }
+  .social-orbit-node {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .order-scene-paste {
+    font-size: 10px;
+    padding: 5px 9px;
+  }
+  .order-scene-mascot > span {
+    font-size: 10px;
+  }
+  .order-scene-result {
+    margin-inline: 0;
+    padding: 14px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .order-scene-dashboard {
+    width: 32px;
+    height: 32px;
+  }
+  .order-scene-result > div {
+    flex: 1;
+  }
+  .order-scene-status {
+    margin-left: 40px;
   }
 }

@@ -26,3 +26,7 @@ Chrome smoke tests cover language persistence, demo navigation, both languages a
 At the owner's request, the homepage now uses muted evergreen (#28634d) for primary actions, confirmation previews and selected items, with pale green supporting surfaces. The closing CTA uses a deep evergreen background. Decorative snow dots and a small snowflake add a Christmas feel. Snowfall runs once for 4.5 seconds and is static under reduced motion; it never captures pointer events. Branding and seller workflow copy remain intact.
 
 The owner subsequently requested a brighter accent: primary actions now use emerald #34d399 with dark #062b20 labels and #10b981 hover states. This replaces the muted evergreen button palette above.
+
+## Animated Telegram hero
+
+The hero now reuses the original waving cartoon mascot in an emerald social-order scene. Recognizable TikTok, Messenger and Facebook icons surround the bot; small message envelopes travel toward it, followed visually by a compact CONFIRMED dashboard summary. Bilingual labels explicitly describe seller copy/paste of confirmed chats, not automatic platform integration. This replaces the larger hero receipt while preserving the three-step previews below. Motion finishes within 4.8 seconds and can be restarted with an accessible replay button. Reduced motion keeps the scene static.

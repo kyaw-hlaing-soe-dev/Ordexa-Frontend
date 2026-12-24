@@ -12,6 +12,10 @@ const en = {
   start: 'See the workflow',
   more: 'Preview dashboard',
   audience: 'Seller Ops for social-commerce shops',
+  botSceneTitle: 'Your chats. One helpful bot.',
+  botSceneCaption: 'Confirm in your chat. Copy and paste into Telegram. Pick items and save.',
+  botScenePaste: 'You copy & paste',
+  botSceneReplay: 'Replay animation',
   workflow: 'From Chat to Doorstep in 3 Steps',
   workflowIntro: 'You confirm the sale with your customer. Odexa takes care of what comes next.',
   steps: [
@@ -129,6 +133,10 @@ export const landingCopy: Record<Language, LandingCopy> = {
     start: 'အသုံးပြုပုံ ကြည့်ရန်',
     more: 'နမူနာ ဒက်ရှ်ဘုတ်',
     audience: 'လူမှုကွန်ရက်ဆိုင်ရှင်များအတွက် Seller Ops',
+    botSceneTitle: 'Chat များစွာအတွက် Bot တစ်ခုတည်း။',
+    botSceneCaption: 'Chat မှာ အတည်ပြုပါ။ Telegram ထဲ ကူးထည့်ပါ။ ပစ္စည်းရွေးပြီး သိမ်းပါ။',
+    botScenePaste: 'ဆိုင်ရှင်က ကူးထည့်မယ်',
+    botSceneReplay: 'Animation ပြန်ကြည့်ရန်',
     workflow: 'Chat မှ အိမ်တံခါးဝအထိ အဆင့် ၃ ဆင့်',
     workflowIntro: 'ဝယ်သူနှင့် အော်ဒါအတည်ပြုပြီးပါက ကျန်အဆင့်များကို Odexa ဖြင့် စီမံပါ။',
     steps: [
