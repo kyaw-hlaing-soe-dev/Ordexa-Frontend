@@ -249,3 +249,7 @@ The default parallel Vitest run passed 73/76 tests with three timing failures. R
 ## Homepage evergreen accents - 24 December 2026
 
 Added owner-requested muted green primary/confirmation buttons, selected states and a deep-green closing CTA. Added subtle decorative snowfall lasting 4.5 seconds with reduced-motion support. Chrome verified green action colors, confirmation status, mobile overflow and reduced-motion/normal animation timing. Reviewed desktop and mobile screenshots; three existing browser smoke tests, targeted ESLint and the TypeScript production build passed. Existing bundle-size warning remains.
+
+## Brighter homepage accents - 24 December 2026
+
+Replaced muted evergreen with bright emerald (#34d399), a #10b981 hover state and dark #062b20 button labels at the owner's request. Darker green text remains on white/pale surfaces for readability. Checked all primary actions in Chrome, mobile overflow at 375 px, and button contrast (7.95:1). TypeScript production build and targeted formatting pass; existing bundle warning remains.

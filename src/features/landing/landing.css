@@ -1,7 +1,9 @@
 .seller-landing {
-  --color-brand: #28634d;
-  --color-brand-hover: #1c4b39;
-  --color-brand-soft: #edf5ef;
+  --color-brand: #34d399;
+  --color-brand-hover: #10b981;
+  --color-brand-soft: #ecfdf5;
+  --color-brand-ink: #076344;
+  --color-on-brand: #062b20;
   --color-text-body: #111;
   --color-muted-text: #595959;
   --color-border-card: #e5e5e5;
@@ -70,7 +72,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--color-brand);
+  color: var(--color-brand-ink);
   font-size: 14px;
   margin-bottom: 24px;
 }
@@ -104,7 +106,7 @@
   justify-content: center;
   gap: 16px;
   background: var(--color-brand);
-  color: #fff;
+  color: var(--color-on-brand);
   min-height: 52px;
   padding: 12px 22px;
   border-radius: 8px;
@@ -160,7 +162,7 @@
   border-bottom: 1px dashed #ccc;
 }
 .receipt-confirmed > strong {
-  color: var(--color-brand);
+  color: var(--color-brand-ink);
   font-size: 24px;
   letter-spacing: 0.04em;
 }
@@ -171,7 +173,7 @@
 }
 .receipt-check {
   background: var(--color-brand);
-  color: #fff;
+  color: var(--color-on-brand);
   border-radius: 50%;
   padding: 12px;
 }
@@ -189,7 +191,7 @@
 }
 .receipt-stock {
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-ink);
   padding: 16px;
   margin: 24px 0;
   display: flex;
@@ -350,7 +352,7 @@
 }
 .mock-options .selected {
   border-color: var(--color-brand);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-ink);
   background: var(--color-brand-soft);
 }
 .custom-option {
@@ -370,7 +372,7 @@
 }
 .quantity-options .selected {
   background: var(--color-brand);
-  color: white;
+  color: var(--color-on-brand);
   border-color: var(--color-brand);
 }
 .mock-save {
@@ -379,7 +381,7 @@
   align-items: center;
   gap: 10px;
   background: var(--color-brand);
-  color: #fff;
+  color: var(--color-on-brand);
   padding: 12px;
   border-radius: 6px;
   margin-top: 20px;
@@ -496,7 +498,7 @@
   line-height: 1.9;
 }
 .closing-section {
-  background: #163e30;
+  background: #063d2e;
   color: #fff;
   padding: 72px 24px;
   text-align: center;
@@ -510,11 +512,11 @@
   color: #ccc;
 }
 .closing-section .shop-action {
-  background: #e3f0e7;
-  color: #163e30;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 .closing-section .shop-action:hover {
-  background: #fff;
+  background: var(--color-brand-hover);
 }
 .landing-footer {
   max-width: 1240px;
@@ -679,16 +681,16 @@
 #shop-navigation .nav-signin {
   background: var(--color-brand);
   border-color: var(--color-brand);
-  color: #fff;
+  color: var(--color-on-brand);
 }
 .seller-landing #demo button:hover,
 #shop-navigation .nav-signin:hover {
   background: var(--color-brand-hover);
-  color: #fff;
+  color: var(--color-on-brand);
 }
 .order-status[data-status='CONFIRMED'] {
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-ink);
 }
 .shop-hero,
 .closing-section {
@@ -714,7 +716,7 @@
     60px 48px;
 }
 .shop-hero::before {
-  color: #28634d;
+  color: var(--color-brand);
   opacity: 0.14;
   mask-image: linear-gradient(to right, transparent 45%, #000);
 }
