@@ -257,3 +257,7 @@ Replaced muted evergreen with bright emerald (#34d399), a #10b981 hover state an
 ## Social-order mascot animation - 24 December 2026
 
 Reused the old homepage Telegram mascot with emerald colors, social platform SVG icons, incoming-message animation, seller copy/paste labeling and a compact confirmed dashboard result. The hero supports English/Myanmar and a keyboard-accessible replay button; reduced motion disables mascot and message movement. Existing routes and backend behavior are unchanged. Reviewed desktop English and mobile Myanmar screenshots; Chrome checked overflow at 375/800/1024/1280 px, replay focus and motion settings. Three expanded smoke tests, TypeScript, production build, ESLint and targeted formatting passed. Existing bundle warning remains.
+
+## Reference button styling - 24 December 2026
+
+Applied the owner's blue/orange/green/violet button reference in landing CSS and existing page/demo components. Checked desktop/mobile screenshots, all three smoke tests, two stock-demo unit tests, targeted ESLint/formatting and the TypeScript production build. Chrome verified the demo switches to green for confirmation and still saves the illustrative stock count correctly. Text contrast is at least 4.56:1 at the lightest gradient stop (orange 7.11:1). Existing bundle warning remains.

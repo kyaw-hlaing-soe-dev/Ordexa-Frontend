@@ -115,11 +115,6 @@
 .shop-action:hover {
   background: var(--color-brand-hover);
 }
-.secondary-action {
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
 .seller-channels {
   margin-top: 36px;
   color: #555;
@@ -428,13 +423,6 @@
   margin: 20px 0 28px;
   color: #ccc;
 }
-.closing-section .shop-action {
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-}
-.closing-section .shop-action:hover {
-  background: var(--color-brand-hover);
-}
 .landing-footer {
   max-width: 1240px;
   margin: auto;
@@ -588,17 +576,6 @@
 }
 
 /* Seasonal accents stay within the public landing page. */
-.seller-landing #demo button,
-#shop-navigation .nav-signin {
-  background: var(--color-brand);
-  border-color: var(--color-brand);
-  color: var(--color-on-brand);
-}
-.seller-landing #demo button:hover,
-#shop-navigation .nav-signin:hover {
-  background: var(--color-brand-hover);
-  color: var(--color-on-brand);
-}
 .order-status[data-status='CONFIRMED'] {
   background: var(--color-brand-soft);
   color: var(--color-brand-ink);
@@ -985,5 +962,92 @@
   }
   .order-scene-status {
     margin-left: 40px;
+  }
+}
+
+/* Action colors and raised finishes follow the supplied button reference. */
+.seller-landing .shop-action,
+#shop-navigation .nav-signin {
+  background: linear-gradient(180deg, #007eaf, #006d9f);
+  color: #fff;
+  border: 1px solid #0074a5;
+  border-radius: 999px;
+  font-weight: 650;
+  box-shadow:
+    0 7px 16px #008ac42b,
+    inset 0 1px 1px #ffffff38;
+}
+.seller-landing .shop-action:hover,
+#shop-navigation .nav-signin:hover {
+  background: linear-gradient(180deg, #0074a5, #005d8b);
+  color: #fff;
+}
+.seller-landing .action-dashboard {
+  background: linear-gradient(180deg, #6c60e9, #5545ce);
+  border: 2px solid #5c4bd5;
+  border-radius: 11px;
+  box-shadow:
+    0 7px 18px #6654d933,
+    inset 0 0 0 2px #ffffff20;
+}
+.seller-landing .action-dashboard:hover {
+  background: linear-gradient(180deg, #6052db, #4938bc);
+}
+.action-demo {
+  background: linear-gradient(180deg, #ff951f, #ff7719);
+  color: #111;
+  border: 3px solid #111;
+  border-radius: 11px;
+  box-shadow: 4px 5px 0 #111;
+}
+.action-demo:hover {
+  background: linear-gradient(180deg, #ffa43a, #ff8629);
+}
+.action-demo:active {
+  box-shadow: 1px 2px 0 #111;
+}
+.action-confirm,
+.mock-save,
+.order-scene-status {
+  background: linear-gradient(180deg, #07835c, #06694d);
+  color: #fff;
+  border: 2px solid #086e50;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 2px #ffffff16,
+    0 4px 10px #09805b18;
+}
+.action-confirm:hover {
+  background: linear-gradient(180deg, #077551, #05563f);
+}
+.order-scene-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #43f5af;
+  box-shadow: 0 0 8px #43f5af99;
+}
+.order-scene-status > svg {
+  display: none;
+}
+.seller-landing .stock-demo-action {
+  margin-bottom: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shop-action,
+  #shop-navigation .nav-signin,
+  .stock-demo-action {
+    transition:
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+  .shop-action:hover,
+  #shop-navigation .nav-signin:hover {
+    transform: translateY(-1px);
+  }
+  .action-demo:active {
+    transform: translate(3px, 3px);
   }
 }

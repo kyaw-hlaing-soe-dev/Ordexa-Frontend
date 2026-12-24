@@ -30,3 +30,7 @@ The owner subsequently requested a brighter accent: primary actions now use emer
 ## Animated Telegram hero
 
 The hero now reuses the original waving cartoon mascot in an emerald social-order scene. Recognizable TikTok, Messenger and Facebook icons surround the bot; small message envelopes travel toward it, followed visually by a compact CONFIRMED dashboard summary. Bilingual labels explicitly describe seller copy/paste of confirmed chats, not automatic platform integration. This replaces the larger hero receipt while preserving the three-step previews below. Motion finishes within 4.8 seconds and can be restarted with an accessible replay button. Reduced motion keeps the scene static.
+
+## Button reference styling
+
+The supplied button reference now defines homepage action finishes: blue pills for workflow/sign-in, violet raised dashboard links, orange demo controls with a black offset shadow, and green confirmation pills. The stock demo changes from orange to green for its save-confirmed step. The confirmed status badge includes a decorative green light. Existing destinations and localized labels are preserved. Hover/press movement respects reduced motion.

@@ -86,7 +86,7 @@ export function StockDemo({ text }: StockDemoProps) {
           </div>
           <button
             type="button"
-            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-text-body px-6 py-3 text-left text-sm font-semibold text-white hover:bg-label"
+            className={`stock-demo-action ${step === 2 ? 'action-confirm' : 'action-demo'} flex min-h-14 w-full items-center justify-between gap-3 px-6 py-3 text-left text-sm font-semibold`}
             onClick={() => setStep((current) => (current + 1) % QUANTITIES.length)}
           >
             {text.actions[step]}

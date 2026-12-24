@@ -182,8 +182,9 @@ export function LandingPage({
                 {text.start}
                 <ArrowRight size={18} aria-hidden="true" />
               </a>
-              <Link className="secondary-action" to="/businesses/demo/dashboard">
+              <Link className="shop-action action-dashboard" to="/businesses/demo/dashboard">
                 {text.more}
+                <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
             <p className="seller-channels">
@@ -238,7 +239,7 @@ export function LandingPage({
         <section className="closing-section">
           <h2>{text.cta}</h2>
           <p>{text.ctaBody}</p>
-          <Link className="shop-action" to="/businesses/demo/dashboard">
+          <Link className="shop-action action-dashboard" to="/businesses/demo/dashboard">
             {text.previewCta}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
