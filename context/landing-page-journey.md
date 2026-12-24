@@ -20,3 +20,7 @@ The old feature carousel and plan marketing are no longer rendered. Existing com
 ## Verification
 
 Chrome smoke tests cover language persistence, demo navigation, both languages at 375 px and 1280 px, no horizontal overflow, mobile menu Escape/focus behavior, the four delivery stages, absence of obsolete commerce copy, logo dimensions and reduced-motion CSS. Desktop English and mobile Myanmar screenshots were reviewed. Typecheck and production build pass. See the progress tracker for full checks and outstanding warnings.
+
+## Seasonal green accents
+
+At the owner's request, the homepage now uses muted evergreen (#28634d) for primary actions, confirmation previews and selected items, with pale green supporting surfaces. The closing CTA uses a deep evergreen background. Decorative snow dots and a small snowflake add a Christmas feel. Snowfall runs once for 4.5 seconds and is static under reduced motion; it never captures pointer events. Branding and seller workflow copy remain intact.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Check, Menu, Search, Send, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, Check, Menu, Search, Send, ShieldCheck, Snowflake, X } from 'lucide-react'
 import type { Language } from '@/shared/types/common.types'
 import { BrandMark } from '../components/brand-mark'
 import { StockDemo } from '../components/stock-demo'
@@ -96,7 +96,9 @@ function WorkflowPreview({ step, text }: { step: number; text: LandingCopy }) {
                 <strong>OD–{1042 - i}</strong>
                 <small>{i === 3 ? text.paid : text.payment}</small>
               </div>
-              <span className="order-status">{status}</span>
+              <span className="order-status" data-status={status}>
+                {status}
+              </span>
             </div>
           ))}
           <p className="preview-note">
@@ -164,7 +166,10 @@ export function LandingPage({
       <main>
         <section className="shop-hero">
           <div className="shop-intro">
-            <p className="seller-audience">{text.audience}</p>
+            <p className="seller-audience">
+              <Snowflake size={18} className="shrink-0" aria-hidden="true" />
+              {text.audience}
+            </p>
             <h1>
               {text.headline}
               <br />
