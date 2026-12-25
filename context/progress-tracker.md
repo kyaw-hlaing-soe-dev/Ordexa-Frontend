@@ -273,3 +273,7 @@ Based on cd6827a. Repaired directory actions, sales date typing and demo order i
 ## Light appearance on macOS - 25 December 2026
 
 The document and root stylesheet request only light. Tailwind scans app sources and index.html so documentation examples no longer generate dark variants. The production CSS contained no prefers-color-scheme rule. The build, 86 unit tests and three Chrome smoke tests passed. Native macOS WebKit reported a dark device preference, light-only rendering, a white body and Myanmar on the homepage, login shell, demo dashboard and admin demo. The Safari profile, embedded authentication form and updated Vercel deployment remain unverified.
+
+## Language settings - 25 December 2026
+
+First visits use Myanmar. Workspace Settings (including staff) and admin Settings share the existing browser preference. English persists across reloads on the same origin. Production build, 87 unit tests and four local Chrome smoke tests passed. Hosted settings remain unverified.

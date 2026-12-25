@@ -31,6 +31,10 @@ it.each(['members', 'sales-assistant'])('keeps %s owner only in live shops', (pa
   expect(canOpenModule(path, 'OWNER')).toBe(true)
   expect(canOpenModule(path)).toBe(true)
 })
+it('lets staff choose their own interface language in settings', () => {
+  expect(canOpenModule('settings', 'STAFF')).toBe(true)
+})
+
 it('keeps checkout available without exposing customer management to staff', () => {
   for (const path of ['dashboard', 'orders', 'products'])
     expect(canOpenModule(path, 'STAFF')).toBe(true)
