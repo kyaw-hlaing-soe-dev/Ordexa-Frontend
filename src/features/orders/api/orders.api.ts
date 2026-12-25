@@ -10,6 +10,8 @@ import type {
 } from '../types/order.types'
 import { computeOrderOverview, filterOrders, filterOrdersByDate } from '../utils/order-filters'
 import {
+  changeDemoOrder as applyDemoChange,
+  type OrderChange,
   createDemoManualOrder,
   getDemoOrderById,
   listDemoOrderProducts,
@@ -89,60 +91,12 @@ export async function listOrderProducts(businessId: string): Promise<OrderProduc
   return res.data.map((p) => ({ id: p.id, name: p.name, unitPrice: Number(p.price) }))
 }
 
-type PricingInput = Pick<Order, 'discount' | 'deliveryFee'> & {
-  items: (CreateManualOrderPayload['items'][number] & { id?: string })[]
-}
-function priceOrder(payload: PricingInput) {
-  const items = payload.items.map((item, idx) => ({
-    id: item.id ?? `item-${Date.now()}-${idx}`,
-    productId: item.productId,
-    productName: item.productName,
-    quantity: item.quantity,
-    unitPrice: item.unitPrice,
-    lineTotal: item.quantity * item.unitPrice,
-  }))
-  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0)
-  const totalAmount = Math.max(0, subtotal - payload.discount + payload.deliveryFee)
-
-  return { items, subtotal, totalAmount }
-}
-
 export async function createManualOrder(
   businessId: string,
   payload: CreateManualOrderPayload,
 ): Promise<Order> {
-  const store = getStoreForBusiness(businessId)
-  const now = new Date().toISOString()
-  const sequence = 1001 + store.length
-  const { items, subtotal, totalAmount } = priceOrder(payload)
-
-  const newOrder: Order = {
-    id: `ord-${Date.now()}`,
-    orderNumber: `ORD-2026-${sequence}`,
-    businessId,
-    createdAt: now,
-    customerName: payload.customerName,
-    phone: payload.phone,
-    deliveryAddress: payload.deliveryAddress,
-    source: 'Manual',
-    items,
-    subtotal,
-    discount: payload.discount,
-    deliveryFee: payload.deliveryFee,
-    totalAmount,
-    orderStatus: 'Pending',
-    paymentMethod: payload.paymentMethod,
-    paymentStatus: payload.paymentStatus,
-    notes: payload.notes || undefined,
-    history: [
-      {
-        id: `hist-${Date.now()}`,
-        status: 'Pending',
-        note: 'Manual order created.',
-        actor: 'Store Admin',
-        timestamp: now,
-      },
-    ],
+  if (businessId === DEMO_BUSINESS_ID) {
+    return createDemoManualOrder(businessId, payload)
   }
   const res = await apiClient.post<{ data: Order }>(base(businessId), payload, {
     idempotencyKey: crypto.randomUUID(),
@@ -180,37 +134,9 @@ export async function verifyOrderPayment(businessId: string, orderId: string): P
   return verifyDemoOrderPayment(businessId, orderId)
 }
 
-// Keep deleted rows reserved because demo order numbers depend on the store length.
-const deletedOrderIds = new Map<string, Set<string>>()
-
-export type OrderChange =
-  | (Pick<Order, 'customerName' | 'phone' | 'deliveryAddress' | 'notes'> & PricingInput)
-  | { paymentScreenshot: Order['paymentScreenshot'] }
-  | 'delete'
+export type { OrderChange }
 
 export async function changeDemoOrder(businessId: string, orderId: string, change: OrderChange) {
-  const target = getStoreForBusiness(businessId).find((order) => order.id === orderId)
-  const deleted = deletedOrderIds.get(businessId) ?? new Set<string>()
-  if (!target || deleted.has(orderId)) throw new Error('Order unavailable')
-  if (change === 'delete') {
-    deleted.add(orderId)
-    deletedOrderIds.set(businessId, deleted)
-  } else if ('items' in change) {
-    Object.assign(target, change, priceOrder(change))
-  } else Object.assign(target, change)
-}
-
-export async function listVisibleOrders(businessId: string, filters: OrderFilters) {
-  const result = await listOrders(businessId, filters)
-  const deleted = deletedOrderIds.get(businessId)
-  if (!deleted?.size) return result
-  const visible = (order: Order) => !deleted.has(order.id)
-  const allOrders = result.allOrders.filter(visible)
-  return {
-    allOrders,
-    orders: result.orders.filter(visible),
-    overview: computeOrderOverview(
-      filterOrdersByDate(allOrders, filters.datePreset, filters.startDate, filters.endDate),
-    ),
-  }
+  if (businessId !== DEMO_BUSINESS_ID) throw new Error('Order changes are demo-only')
+  return applyDemoChange(businessId, orderId, change)
 }

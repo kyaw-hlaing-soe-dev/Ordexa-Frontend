@@ -8,6 +8,14 @@ import { createInitialMockOrders, MOCK_ORDER_PRODUCTS } from './mock-orders.data
 
 const ordersStoreByBusiness = new Map<string, Order[]>()
 
+// Keep deleted rows reserved because demo order numbers depend on the store length.
+const deletedOrderIds = new Map<string, Set<string>>()
+
+export function resetDemoOrders() {
+  ordersStoreByBusiness.clear()
+  deletedOrderIds.clear()
+}
+
 function getStoreForBusiness(businessId: string): Order[] {
   let store = ordersStoreByBusiness.get(businessId)
   if (!store) {
@@ -27,10 +35,13 @@ function cloneOrder(order: Order): Order {
 }
 
 export function listDemoOrders(businessId: string): Order[] {
-  return getStoreForBusiness(businessId).map(cloneOrder)
+  return getStoreForBusiness(businessId)
+    .filter((order) => !deletedOrderIds.get(businessId)?.has(order.id))
+    .map(cloneOrder)
 }
 
 export function getDemoOrderById(businessId: string, orderId: string): Order | null {
+  if (deletedOrderIds.get(businessId)?.has(orderId)) return null
   const found = getStoreForBusiness(businessId).find((o) => o.id === orderId)
   return found ? cloneOrder(found) : null
 }
@@ -46,16 +57,7 @@ export function createDemoManualOrder(
   const store = getStoreForBusiness(businessId)
   const now = new Date().toISOString()
   const sequence = 1001 + store.length
-  const items = payload.items.map((item, idx) => ({
-    id: `item-${Date.now()}-${idx}`,
-    productId: item.productId,
-    productName: item.productName,
-    quantity: item.quantity,
-    unitPrice: item.unitPrice,
-    lineTotal: item.quantity * item.unitPrice,
-  }))
-  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0)
-  const totalAmount = Math.max(0, subtotal - payload.discount + payload.deliveryFee)
+  const { items, subtotal, totalAmount } = priceOrder(payload)
 
   const newOrder: Order = {
     id: `ord-${Date.now()}`,
@@ -97,7 +99,7 @@ export function updateDemoOrderStatus(
   note?: string,
 ): Order {
   const store = getStoreForBusiness(businessId)
-  const target = store.find((o) => o.id === orderId)
+  const target = getDemoOrderById(businessId, orderId)
   if (!target) {
     throw new Error(`Order ${orderId} not found`)
   }
@@ -127,7 +129,7 @@ export function updateDemoOrderStatus(
 
 export function verifyDemoOrderPayment(businessId: string, orderId: string): Order {
   const store = getStoreForBusiness(businessId)
-  const target = store.find((o) => o.id === orderId)
+  const target = getDemoOrderById(businessId, orderId)
   if (!target || !target.paymentScreenshot) {
     throw new Error(`Payment screenshot not found for order ${orderId}`)
   }
@@ -158,4 +160,39 @@ export function verifyDemoOrderPayment(businessId: string, orderId: string): Ord
     store.map((o) => (o.id === orderId ? updated : o)),
   )
   return cloneOrder(updated)
+}
+
+type PricingInput = Pick<Order, 'discount' | 'deliveryFee'> & {
+  items: (CreateManualOrderPayload['items'][number] & { id?: string })[]
+}
+function priceOrder(payload: PricingInput) {
+  const items = payload.items.map((item, idx) => ({
+    id: item.id ?? `item-${Date.now()}-${idx}`,
+    productId: item.productId,
+    productName: item.productName,
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+    lineTotal: item.quantity * item.unitPrice,
+  }))
+  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0)
+  const totalAmount = Math.max(0, subtotal - payload.discount + payload.deliveryFee)
+
+  return { items, subtotal, totalAmount }
+}
+
+export type OrderChange =
+  | (Pick<Order, 'customerName' | 'phone' | 'deliveryAddress' | 'notes'> & PricingInput)
+  | { paymentScreenshot: Order['paymentScreenshot'] }
+  | 'delete'
+
+export async function changeDemoOrder(businessId: string, orderId: string, change: OrderChange) {
+  const target = getStoreForBusiness(businessId).find((order) => order.id === orderId)
+  const deleted = deletedOrderIds.get(businessId) ?? new Set<string>()
+  if (!target || deleted.has(orderId)) throw new Error('Order unavailable')
+  if (change === 'delete') {
+    deleted.add(orderId)
+    deletedOrderIds.set(businessId, deleted)
+  } else if ('items' in change) {
+    Object.assign(target, change, priceOrder(change))
+  } else Object.assign(target, change)
 }

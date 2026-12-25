@@ -1,7 +1,7 @@
 import {
   getOrderById,
   changeDemoOrder,
-  listVisibleOrders,
+  listOrders,
   confirmTelegramOrder,
   createManualOrder,
   updateOrderStatus,
@@ -19,7 +19,11 @@ import { OrdersPage } from '../pages/orders-page'
 import { buildOrdersCsv, buildOrdersExcelXml } from '../utils/order-export'
 import { computeOrderOverview, filterOrders } from '../utils/order-filters'
 
-function renderOrdersPage(businessId = 'demo') {
+import { listDemoOrders, resetDemoOrders } from '../api/orders.demo'
+
+beforeEach(resetDemoOrders)
+
+function renderOrdersPage() {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -32,7 +36,7 @@ function renderOrdersPage(businessId = 'demo') {
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/app/demo/orders']}>
-          <OrdersPage businessId={businessId} />
+          <OrdersPage businessId="demo" />
         </MemoryRouter>
       </QueryClientProvider>
     </I18nextProvider>,
@@ -42,18 +46,20 @@ function renderOrdersPage(businessId = 'demo') {
 describe('Orders utilities', () => {
   it('keeps changes isolated and order numbers unique across deletion, creation and status changes', async () => {
     const filters = { ...DEFAULT_ORDER_FILTERS, datePreset: 'all' as const }
-    const business = 'shop-a'
-    const [first] = (await listVisibleOrders(business, filters)).orders
+    const business = 'demo'
+    const [first] = (await listOrders(business, filters)).orders
     expect(first.paymentScreenshot).toBeUndefined()
     expect((await confirmTelegramOrder(business, first.id)).orderStatus).toBe('Confirmed')
     expect((await updateOrderStatus(business, first.id, 'Processing')).orderStatus).toBe(
       'Processing',
     )
     await changeDemoOrder(business, first.id, 'delete')
-    expect((await listVisibleOrders(business, filters)).overview.totalOrders).toBe(4)
-    expect((await listVisibleOrders('shop-b', filters)).overview.totalOrders).toBe(5)
+    expect((await listOrders(business, filters)).overview.totalOrders).toBe(4)
+    expect(await getOrderById(business, first.id)).toBeNull()
+    await expect(changeDemoOrder('shop-b', first.id, 'delete')).rejects.toThrow('demo-only')
+    expect(listDemoOrders('shop-b')).toHaveLength(5)
     await createManualOrder(business, first)
-    const result = await listVisibleOrders(business, filters)
+    const result = await listOrders(business, filters)
     expect(result.overview.totalOrders).toBe(5)
     expect(new Set(result.orders.map((order) => order.orderNumber)).size).toBe(5)
   })
@@ -161,7 +167,7 @@ describe('OrdersPage integration', () => {
   })
   it('saves changed products and quantities and recalculates totals after adding and removing lines', async () => {
     const user = userEvent.setup()
-    renderOrdersPage('items')
+    renderOrdersPage()
     const edit = async () =>
       user.click((await screen.findAllByRole('button', { name: 'Edit ORD-2026-1001' }))[0])
     await edit()
@@ -174,7 +180,7 @@ describe('OrdersPage integration', () => {
     await user.click(dialog.getAllByRole('button', { name: 'Remove product' })[1])
     await user.click(dialog.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(await getOrderById('items', 'ord-1001')).toMatchObject({
+    expect(await getOrderById('demo', 'ord-1001')).toMatchObject({
       items: [
         { productId: 'prod-4', quantity: 3, lineTotal: 73500 },
         { productId: 'prod-1', quantity: 1, lineTotal: 8500 },
@@ -190,7 +196,7 @@ describe('OrdersPage integration', () => {
   })
   it('edits an order, cancels deletion and then confirms deletion', async () => {
     const user = userEvent.setup()
-    renderOrdersPage('edits')
+    renderOrdersPage()
     const click = async (name: string) =>
       user.click((await screen.findAllByRole('button', { name }))[0])
     await click('Edit ORD-2026-1001')
