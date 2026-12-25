@@ -1,9 +1,7 @@
 import {
   Bot,
   Building2,
-  CalendarDays,
   ChartBar,
-  ChartNoAxesCombined,
   CreditCard,
   LayoutDashboard,
   Package,
@@ -46,30 +44,6 @@ export const WORKSPACE_GROUPS: readonly WorkspaceGroup[] = [
     ],
   },
   {
-    en: 'Marketing',
-    my: 'စျေးကွက်ရှာဖွေရေး',
-    items: [
-      {
-        path: 'marketing-analyst',
-        icon: ChartNoAxesCombined,
-        en: 'Marketing Analyst',
-        my: 'AI စျေးကွက်ဆန်းစစ်သူ',
-      },
-      {
-        path: 'marketing-planner',
-        icon: CalendarDays,
-        en: 'Marketing Planner',
-        my: 'AI စျေးကွက်စီမံသူ',
-      },
-      {
-        path: 'performance',
-        icon: ChartBar,
-        en: 'Performance',
-        my: 'စွမ်းဆောင်ရည် ဆန်းစစ်ချက်',
-      },
-    ],
-  },
-  {
     en: 'Management',
     my: 'စီမံခန့်ခွဲရေး',
     items: [
@@ -100,6 +74,6 @@ export function getDestinationTitle(destination: WorkspaceDestination, lang: Lan
 /** Backend guards remain authoritative. The demo has no Clerk membership. */
 export function canOpenModule(path: string, role?: import('@/features/auth').BusinessRole) {
   if (!role || role === 'OWNER') return true
-  if (['members', 'sales-assistant', 'marketing-planner'].includes(path)) return false
+  if (['members', 'sales-assistant'].includes(path)) return false
   return role === 'MANAGER' || ['dashboard', 'orders', 'products', 'profile'].includes(path)
 }

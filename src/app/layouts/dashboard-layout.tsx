@@ -13,15 +13,7 @@ import { AppSidebar } from './components/app-sidebar'
 import { SidebarControls } from './components/sidebar-controls'
 import { WorkspaceModuleView } from './components/workspace-module-view'
 
-const HEADER_MODULES = new Set([
-  'products',
-  'orders',
-  'profile',
-  'performance',
-  'dashboard',
-  'marketing-analyst',
-  'sales-assistant',
-])
+const HEADER_MODULES = new Set(['products', 'orders', 'profile', 'dashboard', 'sales-assistant'])
 
 export function DashboardLayout() {
   const { businessId, module } = useParams()
@@ -39,7 +31,7 @@ export function DashboardLayout() {
 
   const profile = useBusinessProfile(
     businessId ?? '',
-    isValidWorkspace && !live && (module === 'marketing-analyst' || module === 'dashboard'),
+    isValidWorkspace && !live && module === 'dashboard',
   )
   const shop = profile.data
 
@@ -144,7 +136,6 @@ export function DashboardLayout() {
           liveBusiness={live}
           currentUserId={session?.user.id}
           demoShop={shop ?? undefined}
-          isProfilePending={profile.isPending}
         />
       </main>
     </div>

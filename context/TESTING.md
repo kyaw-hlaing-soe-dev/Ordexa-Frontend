@@ -44,6 +44,6 @@ For hosted verification, first confirm an isolated development target, then depl
 
 ### Core release checks
 
-Set ORDEXA_CHROME_CHANNEL=chrome to use installed Chrome and ORDEXA_E2E_ORIGIN to a running application origin. Run the dashboard, business-profile, admin, inventory, orders, performance and smoke specs both with the development Clerk publishable key and with it empty. An unauthenticated protected page shows Clerk sign-in or the local unavailable state. It must never expose protected records.
+Set ORDEXA_CHROME_CHANNEL=chrome to use installed Chrome and ORDEXA_E2E_ORIGIN to a running application origin. Run the dashboard, business-profile, admin, inventory, orders and smoke specs both with the development Clerk publishable key and with it empty. An unauthenticated protected page shows Clerk sign-in or the local unavailable state. It must never expose protected records.
 
 Run `node tests/stack/commerce.mjs` using the development owner state and shop UUID from the permission suite. Use only a dedicated fixture shop. This issues browser API calls, creates, edits, exports and removes a new test customer, and leaves an identifiable test product, variant, stock history, order customer and cancelled order. It checks replay with the same command key and restoration of reserved inventory.

@@ -62,9 +62,6 @@ for (const lang of ['my', 'en']) {
       .getByRole('button', { name: lang === 'en' ? 'Discard' : 'ဖျက်မယ်', exact: true })
       .click()
     await expect(page.getByRole('heading', { name: 'Cherry' })).toBeVisible()
-    await page.goto('/businesses/demo/marketing-analyst')
-    await expect(page.locator('#analyst-products')).toHaveValue('Shirt')
-    await expect(page.locator('#analyst-category')).toHaveValue('fashion')
     await page.goto('/businesses/demo/dashboard')
     await expect(page.locator('main').getByText('Cherry')).toBeVisible()
   })
@@ -97,11 +94,6 @@ test('protects unsaved edits and saves multiple products', async ({ page }) => {
   await name.fill('Cafe')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Cafe' })).toBeVisible()
-  await page.goto('/businesses/demo/marketing-analyst')
-  await expect(page.locator('#analyst-products')).toHaveValue('')
-  await page.locator('form details').first().locator('summary').click()
-  await page.getByRole('button', { name: 'Coffee' }).click()
-  await expect(page.locator('#analyst-products')).toHaveValue('Coffee')
   await page.goto('/businesses/other/profile')
   await expect(
     page.getByRole('heading', { name: /^(Page unavailable|Sign in to Ordexa)$/ }),
