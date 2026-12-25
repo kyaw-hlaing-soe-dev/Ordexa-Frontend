@@ -1,6 +1,7 @@
 import { DEFAULT_TIMEZONE } from '@/shared/constants/app.constants'
 import type {
   SalesDateBounds,
+  SalesDatePreset,
   SalesDateRange,
   SalesOverviewTransaction,
 } from './sales-overview.types'
