@@ -36,7 +36,7 @@ test('demo stays isolated and records a business suspension', async ({ page }) =
   await expect(dialog).toBeHidden()
   expect(api).toEqual([])
   await page.getByRole('link', { name: 'Exit admin' }).click()
-  await expect(page).toHaveURL(/app\/demo\/dashboard/)
+  await expect(page).toHaveURL(/businesses\/demo\/dashboard/)
 })
 test('limits, settings and reset are separate actions', async ({ page }) => {
   await page.goto(base + '/ai-limits')
@@ -128,7 +128,7 @@ test('invalid local snapshot can be reset', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Thazin Fashion' })).toBeVisible()
 })
 test('account link opens only the demo and platform routes deny access', async ({ page }) => {
-  await page.goto('/app/demo/dashboard')
+  await page.goto('/businesses/demo/dashboard')
   await page.getByRole('button', { name: 'Demo account' }).first().click()
   await page.getByRole('link', { name: 'Admin demo' }).click()
   await expect(page).toHaveURL(base)
@@ -138,5 +138,11 @@ test('account link opens only the demo and platform routes deny access', async (
     (route) => route.fulfill({ status: 401, json: {} }),
   )
   await page.goto('/admin/users')
-  await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', {
+      name: /^(Platform administration unavailable|Sign in to Ordexa)$/,
+    }),
+  ).toBeVisible({ timeout: 20000 })
+  await expect(page.getByRole('link', { name: 'Thazin Fashion' })).toHaveCount(0)
+  await expect(page.getByRole('table')).toHaveCount(0)
 })

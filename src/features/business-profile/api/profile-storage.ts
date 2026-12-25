@@ -1,3 +1,4 @@
+import { apiClient } from '@/shared/api/client'
 import { profileSchema, type Profile } from '../schemas/business-profile.schema'
 
 function openDatabase() {
@@ -26,6 +27,10 @@ async function record(id: string, profile?: Profile) {
 }
 
 export async function loadProfile(id: string) {
+  if (id !== 'demo')
+    return profileSchema
+      .nullable()
+      .parse((await apiClient.get<{ data: unknown }>('/businesses/' + id + '/profile')).data)
   const result = await record(id)
   if (result === undefined) return null
   const parsed = profileSchema.safeParse(result)
@@ -39,6 +44,10 @@ export async function saveProfile(id: string, profile: Profile) {
     (name) => ({ name }),
   )
   const saved = profileSchema.parse({ ...profile, products })
+  if (id !== 'demo')
+    return profileSchema.parse(
+      (await apiClient.patch<{ data: unknown }>('/businesses/' + id + '/profile', saved)).data,
+    )
   await record(id, saved)
   return saved
 }

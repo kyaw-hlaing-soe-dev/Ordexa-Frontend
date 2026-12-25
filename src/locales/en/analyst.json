@@ -178,5 +178,7 @@
   "focus_content": "Video ideas",
   "focus_customers": "Customer questions",
   "focus_competitors": "What other shops post",
-  "shopProducts": "Choose from my shop"
+  "shopProducts": "Choose from my shop",
+  "providerUnavailable": "Live marketing research is unavailable",
+  "providerUnavailableHelp": "Provider access, live research, and verified source collection are not configured. This workspace does not use demo research or claim live provider verification."
 }

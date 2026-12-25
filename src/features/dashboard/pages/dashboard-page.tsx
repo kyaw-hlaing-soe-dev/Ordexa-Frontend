@@ -21,7 +21,7 @@ interface DashboardPageProps {
   lang: Language
   menuButton: ReactNode
   data?: {
-    summaries: Record<Period, Summary>
+    summaries: Partial<Record<Period, Summary>>
     tasks: Task[]
     stock: StockItem[]
     orders: RecentOrder[]

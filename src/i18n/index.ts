@@ -13,13 +13,17 @@ import enCommon from '../locales/en/common.json'
 import enAuth from '../locales/en/auth.json'
 import enProducts from '../locales/en/products.json'
 import enOrders from '../locales/en/orders.json'
+import enEmployees from '../locales/en/employees.json'
 import myAdmin from '../locales/my/admin.json'
 import myCommon from '../locales/my/common.json'
 import myAuth from '../locales/my/auth.json'
 import myProducts from '../locales/my/products.json'
 import myOrders from '../locales/my/orders.json'
+import myEmployees from '../locales/my/employees.json'
 import enMarketingPlanner from '../locales/en/marketing-planner.json'
 import myMarketingPlanner from '../locales/my/marketing-planner.json'
+import enSalesAssistant from '../locales/en/sales-assistant.json'
+import mySalesAssistant from '../locales/my/sales-assistant.json'
 
 export type AppLanguage = 'my' | 'en'
 
@@ -49,6 +53,10 @@ export function persistLanguage(language: AppLanguage): void {
 
 const initialLanguage = readStoredLanguage()
 
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = initialLanguage
+}
+
 if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({
     resources: {
@@ -62,7 +70,9 @@ if (!i18n.isInitialized) {
         auth: enAuth,
         products: enProducts,
         orders: enOrders,
+        employees: enEmployees,
         marketingPlanner: enMarketingPlanner,
+        salesAssistant: enSalesAssistant,
       },
       my: {
         common: myCommon,
@@ -74,11 +84,14 @@ if (!i18n.isInitialized) {
         auth: myAuth,
         products: myProducts,
         orders: myOrders,
+        employees: myEmployees,
         marketingPlanner: myMarketingPlanner,
+        salesAssistant: mySalesAssistant,
       },
     },
     lng: initialLanguage,
-    fallbackLng: 'my',
+    fallbackLng: ['my', 'en'],
+    supportedLngs: ['my', 'en'],
     defaultNS: 'common',
     interpolation: {
       escapeValue: false,

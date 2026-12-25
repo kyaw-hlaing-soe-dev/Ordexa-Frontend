@@ -40,7 +40,7 @@ for (const lang of ['en', 'my']) {
         (language) => localStorage.setItem('landing-language', language),
         lang,
       )
-      await page.goto('/app/demo/dashboard')
+      await page.goto('/businesses/demo/dashboard')
       const sidebar = page.getByRole('complementary')
       await sidebar.hover()
       const section = sidebar.locator('h2').first()
@@ -48,8 +48,8 @@ for (const lang of ['en', 'my']) {
       await expect(sidebar).toHaveCSS('width', '272px')
       const groups =
         lang === 'en'
-          ? ['Overview', 'Sales & Operations', 'Telegram', 'Marketing', 'Management']
-          : ['အနှစ်ချုပ်', 'အရောင်းနှင့် လုပ်ငန်းများ', 'Telegram', 'စျေးကွက်ရှာဖွေရေး', 'စီမံခန့်ခွဲရေး']
+          ? ['Overview', 'Sales & Operations', 'Marketing', 'Management']
+          : ['အနှစ်ချုပ်', 'အရောင်းနှင့် လုပ်ငန်းများ', 'စျေးကွက်ရှာဖွေရေး', 'စီမံခန့်ခွဲရေး']
       for (const name of groups) {
         await expect(sidebar.getByRole('heading', { name, exact: true })).toHaveCSS(
           'font-weight',
@@ -59,7 +59,7 @@ for (const lang of ['en', 'my']) {
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
       expect(await contrast(section)).toBeGreaterThanOrEqual(7)
       expect(await contrast(sidebar.locator('[aria-current="page"]'))).toBeGreaterThanOrEqual(7)
-      const analyst = sidebar.locator('a[href$="/ai-marketing-analyst"]')
+      const analyst = sidebar.locator('a[href$="/marketing-analyst"]')
       await expect(analyst).toHaveCSS('font-weight', '500')
       await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-weight', '700')
       expect(await contrast(analyst)).toBeGreaterThanOrEqual(7)
@@ -98,7 +98,7 @@ for (const lang of ['en', 'my']) {
       )
       await page.emulateMedia({ colorScheme: 'dark' })
       test.setTimeout(120000)
-      await page.goto('/app/demo/ai-marketing-analyst')
+      await page.goto('/businesses/demo/marketing-analyst')
       await page.locator('#analyst-category').selectOption('fashion')
       await page.locator('#analyst-products').fill('T-shirt')
       await page.locator('form button[type=submit]').click()
@@ -112,8 +112,8 @@ for (const lang of ['en', 'my']) {
         '/login',
         '/register',
         '/missing-page',
-        '/app/demo/dashboard',
-        '/app/demo/ai-marketing-analyst?view=new',
+        '/businesses/demo/dashboard',
+        '/businesses/demo/marketing-analyst?view=new',
         reportPath,
         reportPath + '&section=videos',
         reportPath + '&section=interests',

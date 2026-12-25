@@ -10,6 +10,13 @@ export const limitsSchema = z.object({
   assistant: quota,
   enabled: z.boolean(),
 })
+const businessLimitsSchema = z.object({
+  monthly: quota,
+  enabled: z.boolean(),
+  analyst: quota.optional(),
+  planner: quota.optional(),
+  assistant: quota.optional(),
+})
 export const settingsSchema = z.object({
   name: z.string().trim().min(1).max(60),
   language: z.enum(['my', 'en']),
@@ -23,15 +30,19 @@ export const settingsSchema = z.object({
   assistant: z.boolean(),
 })
 const identity = z.object({ id: z.string(), name: z.string(), active: z.boolean() })
-const user = identity.extend({ email: z.email(), last: z.iso.datetime() })
+const user = identity.extend({ email: z.email().nullable(), last: z.iso.datetime().optional() })
 const shop = identity.extend({
   owner: z.string(),
   phone: z.string(),
   joined: z.iso.datetime(),
   category: z.enum(categories),
-  limits: limitsSchema.optional(),
+  limits: businessLimitsSchema.optional(),
 })
-const access = z.object({ user: z.string(), role: z.enum(roles) })
+const access = z.object({
+  user: z.string(),
+  role: z.enum(roles),
+  active: z.boolean().optional(),
+})
 export const actions = [
   'suspend',
   'activate',
@@ -87,10 +98,24 @@ export interface AiUsageRecord {
   feature: (typeof features)[number]
   requests: number
   failed: number
-  input: number
-  output: number
+  input: number | null
+  output: number | null
   cents: number | null
 }
+export const aiUsageRecordSchema = z.object({
+  shop: z.string(),
+  day: z.iso.date(),
+  feature: z.enum(['analyst', 'planner', 'assistant']),
+  requests: z.int().min(0),
+  failed: z.int().min(0),
+  input: z.int().min(0).nullable(),
+  output: z.int().min(0).nullable(),
+  cents: z.int().min(0).nullable(),
+})
+export const usageFeaturesSchema = z.array(z.enum(features))
+export const monthlyUsageSchema = z.array(
+  z.object({ businessId: z.string(), requestsUsed: z.int().min(0) }),
+)
 export interface AdminOverview {
   businesses: number
   users: number

@@ -22,13 +22,14 @@ import { downloadOrdersExport } from '../utils/order-export'
 interface OrdersPageProps {
   businessId: string
   menuButton?: ReactNode
+  checkoutOnly?: boolean
 }
 
-export function OrdersPage({ businessId, menuButton }: OrdersPageProps) {
+export function OrdersPage({ businessId, menuButton, checkoutOnly = false }: OrdersPageProps) {
   const { t } = useTranslation('orders')
   const { filters, updateFilters, clearFilters, hasActiveFilters } = useOrderFilters()
-  const ordersQuery = useOrders(businessId, filters)
-  const productsQuery = useOrderProducts()
+  const ordersQuery = useOrders(businessId, filters, !checkoutOnly)
+  const productsQuery = useOrderProducts(businessId)
   const mutations = useOrderMutations(businessId)
 
   const [action, setAction] = useState<{
@@ -88,7 +89,11 @@ export function OrdersPage({ businessId, menuButton }: OrdersPageProps) {
         menuButton={menuButton}
         title={t('title')}
         actions={
-          <Button type="button" onClick={() => setCreateOpen(true)}>
+          <Button
+            type="button"
+            disabled={productsQuery.isPending}
+            onClick={() => setCreateOpen(true)}
+          >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t('actions.createManualOrder')}
           </Button>
@@ -226,6 +231,8 @@ export function OrdersPage({ businessId, menuButton }: OrdersPageProps) {
       />
 
       <CreateManualOrderDialog
+        key={productsQuery.data?.[0]?.id}
+        live={businessId !== 'demo'}
         open={createOpen}
         onOpenChange={setCreateOpen}
         products={productsQuery.data ?? []}

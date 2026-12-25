@@ -1,0 +1,16 @@
+{
+  "title": "Telegram Sales Assistant",
+  "demo": "Demo mode is preserved. No Telegram provider or webhook is contacted.",
+  "loading": "Loading Telegram settings…",
+  "unavailable": "Telegram is not configured",
+  "configured_unverified": "Credentials are configured, but Telegram has not been live-verified.",
+  "disabled": "Telegram handling is disabled for this shop.",
+  "providerNotice": "Once configured, the webhook stores only update identifiers and message types. Updates are received but are not yet processed into conversations or orders.",
+  "enable": "Enable webhook receipt",
+  "disable": "Disable webhook receipt",
+  "configureHelp": "Configure credentials on the server before enabling webhook receipt.",
+  "saveError": "Settings could not be saved. Check owner access and server configuration.",
+  "retry": "Retry",
+  "retryHelp": "The authenticated configuration service is unavailable. Try again later.",
+  "privacy": "Bot tokens and webhook secrets are never displayed in this screen."
+}

@@ -114,7 +114,7 @@ export function RegisterPage() {
               {t('signIn')}
             </Link>
             <Link
-              to="/app/demo/dashboard"
+              to="/businesses/demo/dashboard"
               className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
             >
               {t('previewDemo')}

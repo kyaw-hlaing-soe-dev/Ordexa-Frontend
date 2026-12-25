@@ -41,9 +41,9 @@ export function RecentOrders({ orders }: { orders?: RecentOrder[] }) {
                 className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b py-3 @max-xl:*:border-0 @max-xl:*:p-0 @xl:table-row"
               >
                 <td className="pl-0 font-medium">#{order.id}</td>
-                <td className="wrap-anywhere">{order.customer}</td>
+                <td className="wrap-anywhere">{order.customer ?? '—'}</td>
                 <td className="text-right font-medium @max-xl:col-start-1 @max-xl:row-start-2 @max-xl:text-left">
-                  <MoneyDisplay amount={order.amount} />
+                  {order.amount === null ? '—' : <MoneyDisplay amount={order.amount} />}
                 </td>
                 <td className="col-start-2 row-start-2 pr-0 text-right">
                   <Badge variant={tones[order.status]}>{t(order.status)}</Badge>

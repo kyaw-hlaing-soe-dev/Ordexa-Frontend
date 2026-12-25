@@ -7,7 +7,7 @@ import { marketingProducts } from '../mocks/marketing-products.mock'
 import { MarketingPlannerPage } from '../pages/marketing-planner-page'
 import { loadMarketingPlans } from '../services/mock-marketing-planner.service'
 
-function renderPlanner(path = '/app/demo/ai-marketing-planner') {
+function renderPlanner(path = '/businesses/demo/marketing-planner') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <MarketingPlannerPage businessId="demo" />

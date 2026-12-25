@@ -4,11 +4,12 @@ export function BrandMark() {
   return (
     <a
       href="#top"
-      className="inline-flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-text-body"
+      className="brand-mark inline-flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-text-body"
       lang="en"
+      aria-label="Odexa"
     >
       <OrdexaLogo />
-      <span>Ordexa</span>
+      <span aria-hidden="true">Odexa</span>
     </a>
   )
 }

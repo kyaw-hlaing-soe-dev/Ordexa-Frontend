@@ -10,8 +10,8 @@ export function totals(rows: AiUsageRecord[]) {
     rows.reduce((n, r) => n + (r[key] ?? 0), 0)
   return {
     requests: sum('requests'),
-    input: sum('input'),
-    output: sum('output'),
+    input: rows.length && rows.every((r) => r.input !== null) ? sum('input') : '—',
+    output: rows.length && rows.every((r) => r.output !== null) ? sum('output') : '—',
     failed: sum('failed'),
     cost:
       !rows.length || rows.some((r) => r.cents === null)

@@ -5,7 +5,6 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Badge } from '@/shared/components/ui/badge'
 import { features, limitsSchema, type AdminBusiness, type AiUsageLimit } from '../types/admin'
-import { service } from '../services/admin.service'
 import { useAdmin, useCopy, useFilters } from '../hooks/use-admin'
 import {
   Actions,
@@ -22,10 +21,12 @@ export function Quotas({
   value,
   submit,
   close,
+  live = false,
 }: {
   value: AiUsageLimit
   submit: (v: AiUsageLimit) => void
   close: () => void
+  live?: boolean
 }) {
   const { t } = useCopy()
   const {
@@ -46,7 +47,7 @@ export function Quotas({
         <input type="checkbox" {...register('enabled')} />
         {t('enabled')}
       </label>
-      {(['monthly', ...features] as const).map((key) => (
+      {(live ? (['monthly'] as const) : (['monthly', ...features] as const)).map((key) => (
         <label className="block" key={key}>
           {t(key)}
           <Input
@@ -69,7 +70,7 @@ export function Quotas({
 }
 export function EditLimits({ shop }: { shop: AdminBusiness }) {
   const { t } = useCopy()
-  const { data, save } = useAdmin()
+  const { data, save, live } = useAdmin()
   return (
     <Editor
       drawer
@@ -83,7 +84,8 @@ export function EditLimits({ shop }: { shop: AdminBusiness }) {
     >
       {(close) => (
         <Quotas
-          value={shop.limits ?? data.settings.defaults}
+          value={{ ...data.settings.defaults, ...shop.limits }}
+          live={live}
           submit={(value) => save({ type: 'limits', id: shop.id, value }, close)}
           close={close}
         />
@@ -93,7 +95,7 @@ export function EditLimits({ shop }: { shop: AdminBusiness }) {
 }
 
 export function Usage({ limits = false, shopId }: { limits?: boolean; shopId?: string }) {
-  const { data } = useAdmin()
+  const { data, usage, usageAvailable, usageFeatures, monthlyUsage, usageTruncated } = useAdmin()
   const { t } = useCopy()
   const { get, q } = useFilters()
   const shops = data.shops.filter((s) =>
@@ -101,24 +103,32 @@ export function Usage({ limits = false, shopId }: { limits?: boolean; shopId?: s
   )
   const start = since(limits ? 'month' : get('period'))
   const ids = new Set(shops.map((s) => s.id))
-  const records = service
-    .usage(data)
-    .filter(
-      (r) =>
-        ids.has(r.shop) &&
-        r.day >= start &&
-        (limits || !get('feature') || r.feature === get('feature')),
-    )
-  const rows = shops.map((shop) => ({
-    ...shop,
-    ...totals(records.filter((r) => r.shop === shop.id)),
-    limit: shop.limits ?? data.settings.defaults,
-  }))
+  const records = usage.filter(
+    (r) =>
+      ids.has(r.shop) &&
+      r.day >= start &&
+      (limits || !get('feature') || r.feature === get('feature')),
+  )
+  const rows = shops.map((shop) => {
+    const metrics = totals(records.filter((r) => r.shop === shop.id))
+    return {
+      ...shop,
+      ...metrics,
+      requests: limits && monthlyUsage ? (monthlyUsage[shop.id] ?? 0) : metrics.requests,
+      limit: shop.limits ?? data.settings.defaults,
+    }
+  })
   const all = totals(records)
-  const chart = features
+  const chart = usageFeatures
     .filter((f) => !get('feature') || get('feature') === f)
     .map((f) => ({ f, n: totals(records.filter((r) => r.feature === f)).requests }))
   const max = Math.max(1, ...chart.map((r) => r.n))
+  if (!usageAvailable)
+    return (
+      <p role="status" className="rounded-ds-md border p-4 type-secondary">
+        {t('usageUnavailable')}
+      </p>
+    )
   if (limits)
     return (
       <div className="space-y-4">
@@ -127,13 +137,13 @@ export function Usage({ limits = false, shopId }: { limits?: boolean; shopId?: s
           label="ai-limits"
           rows={rows}
           columns={[
-            { label: t('business'), cell: (s) => <RecordLink row={s} /> },
+            { label: t('business'), cell: (s) => <RecordLink row={s} kind="businesses" /> },
             { label: t('month'), cell: (s) => s.requests },
             { label: t('monthly'), cell: (s) => s.limit.monthly },
             {
               label: t('status'),
               cell: (s) =>
-                !s.limit.enabled || !features.some((f) => data.settings[f]) ? (
+                !s.limit.enabled || s.limit.monthly <= 0 ? (
                   <Badge>{t('off')}</Badge>
                 ) : s.requests >= s.limit.monthly ? (
                   <Badge variant="danger">{t('reached')}</Badge>
@@ -150,9 +160,14 @@ export function Usage({ limits = false, shopId }: { limits?: boolean; shopId?: s
     )
   return (
     <div className="space-y-5">
+      {usageTruncated && (
+        <p role="status" className="type-secondary">
+          {t('usageTruncated')}
+        </p>
+      )}
       <div className="flex flex-wrap gap-3">
         {!shopId && <Search />}
-        <Filter name="feature" options={features} />
+        <Filter name="feature" options={usageFeatures} />
         <Period />
       </div>
       <Metrics
@@ -184,10 +199,10 @@ export function Usage({ limits = false, shopId }: { limits?: boolean; shopId?: s
         label="ai-usage"
         rows={rows}
         columns={[
-          { label: t('business'), cell: (s) => <RecordLink row={s} /> },
+          { label: t('business'), cell: (s) => <RecordLink row={s} kind="businesses" /> },
           { label: t('requests'), cell: (s) => s.requests },
-          { label: t('input'), cell: (s) => s.input },
-          { label: t('output'), cell: (s) => s.output },
+          { label: t('input'), cell: (s) => s.input ?? '—' },
+          { label: t('output'), cell: (s) => s.output ?? '—' },
           { label: t('failed'), cell: (s) => s.failed },
           { label: t('cost'), cell: (s) => s.cost },
         ]}

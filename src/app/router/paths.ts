@@ -1,10 +1,11 @@
 export const APP_PATHS = {
+  admin: '/admin',
   adminDemo: '/admin/demo',
   home: '/',
   login: '/login',
   register: '/register',
   onboarding: '/onboarding',
-  demoDashboard: '/app/demo/dashboard',
-  demoModule: (module: string) => `/app/demo/${module}`,
-  appModule: (businessId: string, module: string) => `/app/${businessId}/${module}`,
+  demoDashboard: '/businesses/demo/dashboard',
+  demoModule: (module: string) => `/businesses/demo/${module}`,
+  businessModule: (businessId: string, module: string) => `/businesses/${businessId}/${module}`,
 } as const

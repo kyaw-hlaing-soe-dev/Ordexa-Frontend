@@ -6,12 +6,15 @@ import { useTranslation } from 'react-i18next'
 import { Route, Routes } from 'react-router'
 import { NotFoundPage } from '@/app/errors/not-found-page'
 import { AuthLayout } from '@/app/layouts/auth-layout'
-import { DashboardLayout } from '@/app/layouts/dashboard-layout'
 import { useLanguage } from '@/app/providers/language-context'
 import { LoginPage, RegisterPage } from '@/features/auth'
+import { OnboardingPage } from '@/app/pages/onboarding-page'
 import { LandingPage } from '@/features/landing'
 import { APP_PATHS } from './paths'
 
+const DashboardLayout = lazy(async () => ({
+  default: (await import('@/app/layouts/dashboard-layout')).DashboardLayout,
+}))
 const AdminPage = lazy(async () => ({ default: (await import('@/features/admin')).AdminPage }))
 export function AppRouter() {
   const { t } = useTranslation('admin')
@@ -39,7 +42,15 @@ export function AppRouter() {
           </AuthLayout>
         }
       />
-      <Route path="/app/:businessId/:module" element={<DashboardLayout />} />
+      <Route path={APP_PATHS.onboarding} element={<OnboardingPage />} />
+      <Route
+        path="/businesses/:businessId/:module"
+        element={
+          <Suspense fallback={<LoadingState label={t('loading')} />}>
+            <DashboardLayout />
+          </Suspense>
+        }
+      />
       <Route
         path={APP_PATHS.adminDemo + '/:section?/:id?'}
         element={
@@ -51,10 +62,14 @@ export function AppRouter() {
         }
       />
       <Route
-        path="/admin/*"
+        path="/admin/:section?/:id?"
         element={
           <AdminGuard>
-            <NotFoundPage />
+            <AdminLayout>
+              <Suspense fallback={<LoadingState label={t('loading')} />}>
+                <AdminPage />
+              </Suspense>
+            </AdminLayout>
           </AdminGuard>
         }
       />

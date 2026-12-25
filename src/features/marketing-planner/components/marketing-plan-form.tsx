@@ -15,7 +15,7 @@ import {
   marketingPlanRequestSchema,
   type MarketingPlanFormValues,
 } from '../schemas/marketing-planner.schema'
-import { marketingProducts } from '../mocks/marketing-products.mock'
+import { marketingProducts } from '../services/marketing-planner-demo.service'
 import type { MarketingPlanRequest } from '../types/marketing-planner.types'
 
 interface MarketingPlanFormProps {

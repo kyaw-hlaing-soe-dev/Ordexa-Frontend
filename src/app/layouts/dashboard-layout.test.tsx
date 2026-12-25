@@ -12,12 +12,12 @@ describe('DashboardLayout workspace navigation', () => {
   it('renders the demo dashboard in Myanmar by default and switches to English', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter initialEntries={['/app/demo/dashboard']}>
+      <MemoryRouter initialEntries={['/businesses/demo/dashboard']}>
         <App />
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeInTheDocument()
 
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'English' }))
@@ -28,19 +28,22 @@ describe('DashboardLayout workspace navigation', () => {
     window.localStorage.setItem('landing-language', 'en')
     const user = userEvent.setup()
     render(
-      <MemoryRouter initialEntries={['/app/demo/dashboard']}>
+      <MemoryRouter initialEntries={['/businesses/demo/dashboard']}>
         <App />
       </MemoryRouter>,
     )
 
+    await screen.findByRole('complementary')
     expect(
       screen.queryByRole('link', { name: /point of sale|^inventory$/i }),
     ).not.toBeInTheDocument()
-    for (const title of ['Overview', 'Sales & Operations', 'Telegram', 'Marketing', 'Management']) {
+    for (const title of ['Overview', 'Sales & Operations', 'Marketing', 'Management']) {
       expect(screen.getAllByRole('heading', { name: title })[0]).toBeVisible()
     }
-    await user.click(screen.getAllByRole('link', { name: 'Telegram Bot' })[0])
-    expect(screen.getByRole('heading', { level: 1, name: 'Telegram Bot' })).toBeInTheDocument()
+    await user.click(screen.getAllByRole('link', { name: 'Sales Assistant' })[0])
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sales Assistant' }),
+    ).toBeInTheDocument()
     await user.click(screen.getAllByRole('link', { name: 'Products & Inventory' })[0])
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Products & Inventory' }),
@@ -48,17 +51,14 @@ describe('DashboardLayout workspace navigation', () => {
 
     expect(screen.queryByText(/demo shop|^MMK$/i)).not.toBeInTheDocument()
     const sidebar = screen.getByRole('complementary')
-    expect(sidebar.querySelector('img')).toHaveAttribute(
-      'src',
-      expect.stringContaining('favicon.svg'),
-    )
+    expect(sidebar.querySelector('.odexa-logo')).toHaveAttribute('viewBox', '0 0 100 100')
     expect(sidebar.querySelector('[aria-expanded]')).toBeNull()
   })
 
   it('opens the combined products page for inventory bookmarks', async () => {
     window.localStorage.setItem('landing-language', 'en')
     render(
-      <MemoryRouter initialEntries={['/app/demo/inventory']}>
+      <MemoryRouter initialEntries={['/businesses/demo/inventory']}>
         <App />
       </MemoryRouter>,
     )
@@ -71,7 +71,7 @@ describe('DashboardLayout workspace navigation', () => {
     window.localStorage.setItem('landing-language', 'en')
     const user = userEvent.setup()
     render(
-      <MemoryRouter initialEntries={['/app/demo/dashboard']}>
+      <MemoryRouter initialEntries={['/businesses/demo/dashboard']}>
         <App />
       </MemoryRouter>,
     )
@@ -85,7 +85,7 @@ describe('DashboardLayout workspace navigation', () => {
     window.localStorage.setItem('landing-language', 'en')
     const user = userEvent.setup()
     const router = createMemoryRouter([{ path: '*', element: <App /> }], {
-      initialEntries: ['/app/demo/dashboard'],
+      initialEntries: ['/businesses/demo/dashboard'],
     })
     render(<RouterProvider router={router} />)
 
@@ -94,14 +94,16 @@ describe('DashboardLayout workspace navigation', () => {
     expect(await screen.findByRole('group', { name: 'Business Profile' })).toBeVisible()
   })
 
-  it('renders unavailable page for unknown business or module', () => {
+  it('renders unavailable page for unknown business or module', async () => {
     window.localStorage.setItem('landing-language', 'en')
     render(
-      <MemoryRouter initialEntries={['/app/demo/unknown-module']}>
+      <MemoryRouter initialEntries={['/businesses/demo/unknown-module']}>
         <App />
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Page unavailable' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Page unavailable' }),
+    ).toBeInTheDocument()
   })
 })

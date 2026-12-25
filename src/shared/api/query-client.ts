@@ -34,6 +34,19 @@ export async function clearTenantQueries(businessId?: string): Promise<void> {
   queryClient.removeQueries({ queryKey: ['businesses'] })
 }
 
+/** Clear cached data when the active Clerk organization changes, preserving its session sync. */
+export async function clearOrganizationQueries(
+  activeSessionKey: readonly unknown[],
+): Promise<void> {
+  const isActiveSession = (queryKey: readonly unknown[]) =>
+    queryKey.length === activeSessionKey.length &&
+    activeSessionKey.every((part, index) => queryKey[index] === part)
+  const shouldClear = ({ queryKey }: { queryKey: readonly unknown[] }) => !isActiveSession(queryKey)
+
+  await queryClient.cancelQueries({ predicate: shouldClear })
+  queryClient.removeQueries({ predicate: shouldClear })
+}
+
 /** Clear all cached queries upon logout or session revocation. */
 export async function clearSessionQueries(): Promise<void> {
   await queryClient.cancelQueries()

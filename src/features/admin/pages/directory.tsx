@@ -4,17 +4,17 @@ import { Button } from '@/shared/components/ui/button'
 import { EmptyState } from '@/shared/components/feedback/empty-state'
 import { formatYangonDate, formatYangonDateTime } from '@/shared/lib/date'
 import { categories, type AdminBusiness, type AdminUser } from '../types/admin'
-import { actor, day } from '../mocks/data'
+import { day } from '../services/admin-demo.service'
 import { base, useAdmin, useCopy, useFilters } from '../hooks/use-admin'
 import { Actions, Editor, Filter, List, RecordLink, Search, Status } from '../components/controls'
 import { Activity } from './activity'
 import { Usage, EditLimits } from './usage'
 
 function Toggle({ row }: { row: AdminUser | AdminBusiness }) {
-  const { save } = useAdmin()
+  const { save, currentUserId } = useAdmin()
   const { t } = useCopy()
   const type = row.active ? 'suspend' : 'activate'
-  if (row.id === actor) return <span>{t('you')}</span>
+  if (row.id === currentUserId) return <span>{t('you')}</span>
   return (
     <Editor
       title={t(type)}
@@ -106,7 +106,7 @@ export function Directory({
                   >
                     {u.name[0]}
                   </span>
-                  <RecordLink row={u} />
+                  <RecordLink row={u} kind="users" />
                 </div>
               ),
             },
@@ -116,7 +116,10 @@ export function Directory({
               cell: (u) => data.members.filter((m) => m.user === u.id).length,
             },
             { label: t('status'), cell: (u) => <Status active={u.active} /> },
-            { label: t('last'), cell: (u) => formatYangonDateTime(u.last, lang) },
+            {
+              label: t('last'),
+              cell: (u) => (u.last ? formatYangonDateTime(u.last, lang) : '—'),
+            },
             { label: t('manage'), cell: (u) => <Toggle row={u} /> },
           ]}
         />
@@ -126,7 +129,7 @@ export function Directory({
           rows={recent ? shops.slice(0, 5) : shops}
           compact={recent}
           columns={[
-            { label: t('business'), cell: (s) => <RecordLink row={s} /> },
+            { label: t('business'), cell: (s) => <RecordLink row={s} kind="businesses" /> },
             { label: t('OWNER'), cell: (s) => owner(s)?.name },
             { label: t('category'), cell: (s) => t(s.category) },
             { label: t('status'), cell: (s) => <Status active={s.active} /> },
@@ -203,7 +206,7 @@ export function Detail({ users = false }: { users?: boolean }) {
                 const r = shop
                   ? data.users.find((u) => u.id === m.user)
                   : data.shops.find((s) => s.id === m.shop)
-                return r && <RecordLink row={r} />
+                return r && <RecordLink row={r} kind={shop ? 'users' : 'businesses'} />
               },
             },
             { label: t('role'), cell: (m) => t(m.role) },

@@ -23,6 +23,12 @@ const httpClientRestriction = {
   message: 'Components and pages must not call apiClient directly; use feature api/ and hooks/.',
 }
 
+const mockImportRestriction = {
+  group: ['../mocks/*', '../mocks/**'],
+  message:
+    'Components and pages must not import mocks directly; route demo data through api/ or services/.',
+}
+
 const appLayerPatterns = [
   {
     group: ['@/features/*/*', '@/features/*/**'],
@@ -82,7 +88,10 @@ const featureBoundaryConfigs = featureModules.flatMap((currentFeature) => {
         `src/features/${currentFeature}/pages/**/*.{ts,tsx}`,
       ],
       rules: {
-        'no-restricted-imports': ['error', { patterns: [...basePatterns, httpClientRestriction] }],
+        'no-restricted-imports': [
+          'error',
+          { patterns: [...basePatterns, httpClientRestriction, mockImportRestriction] },
+        ],
       },
     },
   ]

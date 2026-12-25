@@ -1,11 +1,11 @@
 import type { OrderFilters } from '../types/order.types'
 
 export const ordersKeys = {
-  all: (businessId: string) => ['orders', businessId] as const,
-  lists: (businessId: string) => ['orders', businessId, 'list'] as const,
+  all: (businessId: string) => ['businesses', businessId, 'orders'] as const,
+  lists: (businessId: string) => ['businesses', businessId, 'orders', 'list'] as const,
   list: (businessId: string, filters: OrderFilters) =>
-    ['orders', businessId, 'list', filters] as const,
+    ['businesses', businessId, 'orders', 'list', filters] as const,
   detail: (businessId: string, orderId: string) =>
-    ['orders', businessId, 'detail', orderId] as const,
-  products: () => ['orders', 'products'] as const,
+    ['businesses', businessId, 'orders', 'detail', orderId] as const,
+  products: (id: string) => ['businesses', id, 'products', 'options'] as const,
 }

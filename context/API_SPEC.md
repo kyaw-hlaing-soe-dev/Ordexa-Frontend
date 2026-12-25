@@ -28,3 +28,15 @@ Normalize error.code, message, optional details and requestId. Localize known co
 Orders owns /orders/preorders under /api/v1. Consume generated list and detail DTOs, filter by status, and issue owner convert or cancel commands with a stable key. Display WAITING, CONVERTED or CANCELLED and a linked order ID after conversion. Treat quote changes and insufficient availability as recoverable conflicts. Customer creation, quote acceptance, tracking and cancellation use the verified Telegram session. Browser requests never assert a Telegram identity.
 
 The current snapshots lack these endpoints. Add the reviewed backend artifact and generated types together after live authorization and replay tests.
+
+## Live administration, profile and employee slices
+
+The application now has authenticated clients for the following backend paths:
+
+- `/admin/me`, `/admin/dashboard`, `/admin/users`, `/admin/users/:id`, `/admin/businesses`, `/admin/businesses/:id`, `/admin/memberships`, `/admin/administrators`, `/admin/audit-logs` and `/admin/settings`.
+- `/businesses/:businessId/profile` for member reads and owner updates.
+- `/businesses/:businessId/members` for owner-only employee reads and updates to an existing non-owner member's role or access status.
+
+`/admin/demo` continues to use browser-local fictional records. The protected `/admin` route calls `/admin/me`; platform authorization and recent MFA are enforced by the backend. Live AI views show job request/failure counts and enforced per-business monthly request limits; monthly counters follow the backend's UTC window. Token usage, dollar cost and feature-specific limits remain explicitly unavailable. The Employees workspace keeps the demo placeholder and only loads API data for a real business. Profile and employee queries include the active business ID. Employee role updates synchronize the Clerk organization role server-side; access suspension remains a local business-membership control.
+
+These new operations are not yet represented by the checked-in OpenAPI snapshot or generated schema. Keep manual release claims limited until the shared artifact is reconciled and authenticated HTTP integration checks pass. No live Clerk or Supabase verification has been performed.

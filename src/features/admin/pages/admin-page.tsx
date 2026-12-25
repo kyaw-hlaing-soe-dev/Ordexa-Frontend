@@ -1,4 +1,4 @@
-import { seed } from '../mocks/data'
+import { actor, seed } from '../services/admin-demo.service'
 import { useEffect } from 'react'
 import { useParams } from 'react-router'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
@@ -31,7 +31,7 @@ function Content() {
   }
 }
 export function AdminPage() {
-  const { query, mutation } = useAdminQuery()
+  const { query, mutation, demo } = useAdminQuery()
   const { t } = useCopy()
   const { reset, isSuccess, submittedAt } = mutation
   useEffect(() => {
@@ -40,7 +40,7 @@ export function AdminPage() {
       return () => clearTimeout(timer)
     }
   }, [isSuccess, submittedAt, reset])
-  if (query.isPending) return <LoadingState label={t('loading')} />
+  if (query.isPending) return <LoadingState label={t(demo ? 'loading' : 'loadingLive')} />
   const error = mutation.isError
     ? t(
         ['self', 'required', 'stale'].includes(mutation.error.message)
@@ -51,7 +51,14 @@ export function AdminPage() {
   return (
     <AdminContext.Provider
       value={{
-        data: query.data ?? seed(),
+        data: query.data?.data ?? seed(),
+        currentUserId: query.data?.currentUserId ?? actor,
+        usage: query.data?.usage ?? [],
+        usageAvailable: query.data?.usageAvailable ?? false,
+        usageFeatures: query.data?.usageFeatures ?? [],
+        monthlyUsage: query.data?.monthlyUsage ?? null,
+        usageTruncated: query.data?.usageTruncated ?? false,
+        live: !demo,
         busy: mutation.isPending,
         dismissError: () => {
           if (mutation.isError) reset()
@@ -65,12 +72,12 @@ export function AdminPage() {
       ) : (
         <div className="space-y-4">
           <ErrorState
-            title={t('unavailable')}
-            description={t('storage')}
+            title={t(demo ? 'unavailable' : 'liveUnavailable')}
+            description={t(demo ? 'storage' : 'liveError')}
             retryLabel={t('retry')}
             onRetry={() => void query.refetch()}
           />
-          <Reset />
+          {demo && <Reset />}
         </div>
       )}
       {error && mutation.variables?.type === 'settings' && (

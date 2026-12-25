@@ -1,10 +1,18 @@
 import { env } from '@/shared/config/env'
 import { ApiError } from './api-error'
 
+let getAccessToken: (() => Promise<string | null>) | undefined
+export function installSession(read: () => Promise<string | null>) {
+  getAccessToken = read
+  return () => {
+    if (getAccessToken === read) getAccessToken = undefined
+  }
+}
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
   idempotencyKey?: string
   csrfToken?: string
+  responseType?: 'json' | 'text' | 'blob'
 }
 
 function buildUrl(path: string): string {
@@ -14,9 +22,21 @@ function buildUrl(path: string): string {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, headers: customHeaders, idempotencyKey, csrfToken, ...init } = options
+  const {
+    body,
+    headers: customHeaders,
+    idempotencyKey,
+    csrfToken,
+    responseType = 'json',
+    ...init
+  } = options
   const headers = new Headers(customHeaders)
 
+  if (getAccessToken) {
+    const token = await getAccessToken()
+    if (!token) throw Error('Session expired')
+    headers.set('Authorization', 'Bearer ' + token)
+  }
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   if (body !== undefined && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
@@ -47,6 +67,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   if (response.status === 204) {
     return undefined as T
   }
+
+  if (responseType === 'blob') return (await response.blob()) as T
+  if (responseType === 'text') return (await response.text()) as T
 
   const text = await response.text()
   return (text ? JSON.parse(text) : undefined) as T

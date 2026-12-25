@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-const path = '/app/demo/business-profile'
+const path = '/businesses/demo/profile'
 for (const lang of ['my', 'en']) {
   test('business profile workflow ' + lang, async ({ page }, info) => {
     await page.addInitScript((language) => localStorage.setItem('landing-language', language), lang)
@@ -62,17 +62,17 @@ for (const lang of ['my', 'en']) {
       .getByRole('button', { name: lang === 'en' ? 'Discard' : 'ဖျက်မယ်', exact: true })
       .click()
     await expect(page.getByRole('heading', { name: 'Cherry' })).toBeVisible()
-    await page.goto('/app/demo/ai-marketing-analyst')
+    await page.goto('/businesses/demo/marketing-analyst')
     await expect(page.locator('#analyst-products')).toHaveValue('Shirt')
     await expect(page.locator('#analyst-category')).toHaveValue('fashion')
-    await page.goto('/app/demo/dashboard')
+    await page.goto('/businesses/demo/dashboard')
     await expect(page.locator('main').getByText('Cherry')).toBeVisible()
   })
 }
 
 test('protects unsaved edits and saves multiple products', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
-  await page.goto('/app/demo/dashboard')
+  await page.goto('/businesses/demo/dashboard')
   await page.getByRole('complementary').hover()
   await page.getByRole('link', { name: 'Business Profile' }).click()
   await page.mouse.move(600, 200)
@@ -97,13 +97,15 @@ test('protects unsaved edits and saves multiple products', async ({ page }) => {
   await name.fill('Cafe')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Cafe' })).toBeVisible()
-  await page.goto('/app/demo/ai-marketing-analyst')
+  await page.goto('/businesses/demo/marketing-analyst')
   await expect(page.locator('#analyst-products')).toHaveValue('')
   await page.locator('form details').first().locator('summary').click()
   await page.getByRole('button', { name: 'Coffee' }).click()
   await expect(page.locator('#analyst-products')).toHaveValue('Coffee')
-  await page.goto('/app/other/business-profile')
-  await expect(page.getByRole('heading', { name: 'Page unavailable' })).toBeVisible()
+  await page.goto('/businesses/other/profile')
+  await expect(
+    page.getByRole('heading', { name: /^(Page unavailable|Sign in to Ordexa)$/ }),
+  ).toBeVisible({ timeout: 20000 })
   await expect(page.getByText('Cafe')).toHaveCount(0)
 })
 

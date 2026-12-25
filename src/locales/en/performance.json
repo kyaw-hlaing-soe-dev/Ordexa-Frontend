@@ -5,8 +5,8 @@
   "month": "This month",
   "period": "Date range",
   "channel": "TikTok videos",
-  "offline": "TikTok performance data isn’t connected yet",
-  "help": "Once connected, you’ll see which of your videos get the most views, likes and comments.",
+  "offline": "TikTok performance data is unavailable",
+  "help": "No provider data is configured for this workspace. No live TikTok connection has been verified, and demo figures are not shown here.",
   "empty": "No video activity in this period",
   "choose": "Try another date range above.",
   "missing": "Data unavailable for this period",
@@ -36,5 +36,7 @@
   "formats": "Average views per video",
   "formatCount_one": "{{count}} video",
   "formatCount_other": "{{count}} videos",
-  "unavailable": "Unavailable"
+  "unavailable": "Unavailable",
+  "unverified": "Imported metrics are shown without provider verification. No live TikTok connection has been verified.",
+  "evidence": "Data sources"
 }

@@ -179,3 +179,89 @@ Branch `feat/admin-demo` adds a public, bilingual frontend demo at `/admin/demo`
 TypeScript, ESLint, Prettier, 50 Vitest tests and the production build passed. Vite reported a main chunk over 500 kB. Chrome passed all six admin scenarios after narrowing an API mock to avoid intercepting Vite modules. Myanmar navigation and page overflow checks ran at 375, 390, 720, 768, 1024 and 1440 CSS pixels. The 720 by 450 viewport checks reflow only.
 
 The wider Chrome run passed 36 of 39 tests before the mock correction. Both remaining business profile workflows also failed on a separate checkout of main. The final dashboard check expects the saved shop name in the main region in English and Myanmar. This remains open.
+
+## Admin, profile and employee API wiring · 16 December 2026
+
+Kept `/admin/demo` on its local fictional dataset and added a protected `/admin` surface backed by the Super Admin API. Connected business-profile reads/updates and owner-scoped employee listing, role and access updates to business APIs; the demo employee placeholder remains unchanged. Live AI views show bounded job request/failure counts and enforced per-business monthly request limits, while token/cost and feature-specific budgets remain unavailable. Added tenant-scoped employee queries, loading/retry feedback, owner edit gating for profiles, bilingual copy and focused API tests.
+
+Frontend `npm run build`, targeted ESLint/Prettier, 15 focused admin/profile/employee/workspace tests, and the full 69-test Vitest suite passed. Vite still warns about the existing large main/performance-chart chunks and a products dynamic import. The shared OpenAPI snapshot has not yet been reconciled with these routes. No live Clerk/Supabase verification was performed.
+
+## Authenticated AI, Telegram and performance boundaries · 16 December 2026
+
+Live workspaces no longer render local Analyst or Planner research. Planner reads saved drafts from its authenticated business-scoped API and explains that generation/editing is unavailable. Performance Analytics queries the authenticated endpoint by business and period, validates the response, displays evidence, and distinguishes unavailable or unverified imported data. Telegram configuration is shown without credentials; webhook receipts are explicitly not processed. Demo pages and fixtures remain isolated and available under the exact `demo` business ID.
+
+Focused feature tests passed (18), as did ESLint. The backend route and migration foundation are implemented but have not been applied to a database; no provider data or live connection was verified. The current backend returns explicit unavailable performance data until a snapshot is imported.
+
+The complete frontend suite passed (68 tests), as did ESLint and Prettier checks. Typecheck and production build passed earlier in this run; the latest typecheck/build after concurrent workspace edits now fail in unrelated Admin files (`admin/hooks/use-admin.ts` `usageFeatures` typing and an unused `live` in `admin/pages/directory.tsx`). The successful build warned about the large main/performance-chart chunks and a products dynamic import. The workspace has no `pnpm` executable, so validation used installed package-local scripts through `npm`. Real authenticated browser/API tests, physical devices, Telegram delivery and provider data verification remain outstanding.
+
+## 2026-12-22 — Full-stack verification
+
+Frontend lint, formatting, type checking, build, 71 Vitest cases and 39 Playwright tests passed in Chrome. The standalone browser suite logged refused auth/me requests during unauthenticated fallback navigation without a backend. Vite still warns about large bundles.
+
+The separate connected Chrome run used a local PostgreSQL database and Nest API with fixture identities. It verified owner onboarding, product and customer persistence after reload, authenticated workspace reads, dashboard widths from 375 to 1440 px and Super Admin business navigation. Fixed organization matching and duplicate API prefixes. See TESTING.md for reproduction.
+
+Clerk development sign-in, real MFA and hosted Supabase are unverified. Clerk MCP required authentication and Supabase MCP could not reconnect during OAuth discovery. No hosted database changes were made. Live AI generation and Telegram checkout remain unavailable.
+
+## 2026-12-22 — Authenticated shop workflows
+
+Passed 75 frontend tests, 18 targeted Chrome regressions, typecheck, lint, formatting and build. A separate connected Chrome run with test identities and local PostgreSQL created a product and customer, ordered two units at 25,000 MMK with zero delivery fee, confirmed, packed and delivered the order, verified 8 units remaining and a 50,000 MMK sales increase. It also checked staff checkout without history access, read-only stock, restricted navigation and administrator access.
+
+The optional development browser test writes an order and requires an isolated test shop with no concurrent sales. ORDEXA_STAFF_STATE can point to a separate Clerk storage state for staff in that same business. Keep all storage state files outside Git. Hosted authentication, real MFA and Supabase persistence remain unverified.
+
+## 2026-12-23 — Clerk development and local PostgreSQL
+
+Chrome used real Clerk development sessions with local Nest and PostgreSQL. All 36 access checks passed across anonymous requests, owner, manager, staff, another shop owner and a platform administrator. In a separate test the admin endpoint returned 403 before TOTP verification and 200 afterward. The admin table loaded. These checks used test sign-in tickets and do not cover public registration or account recovery.
+
+The owner and staff workflow passed, including checkout, persistence after reload and dashboard widths from 375 to 1440 px. SQL confirmed a delivered 50,000 MMK order and eight units remaining. The frontend passed 75 tests, typecheck, lint, formatting and production build with a chunk size warning.
+
+Supabase MCP recovered after project wake-up. It returned zero public tables and no migrations. Hosted schema deployment, runtime grants and the browser-to-hosted-database check remain pending.
+
+## 2026-12-23 — Hosted checkout and permissions
+
+The same-origin Vite proxy and local Nest API used real development Clerk sessions and hosted Supabase PostgreSQL. All 36 route checks passed. The full owner, staff and admin Chrome run passed, including persistence after reload, delivery, stock, sales, restricted navigation, the admin business table and dashboard widths 375, 390, 768, 1024 and 1440 px. Supabase MCP matched the emitted SKU to the customer and delivered order. A separate admin sign-in required and completed TOTP. The first run left a test product when the original five-second assertion expired. The test now waits for the corresponding API read before checking rendered rows.
+
+Passed 75 frontend tests, lint, formatting, typecheck and production build. The build still warns about large chunks. Browser sessions used Clerk development tickets, so public registration and recovery remain outside this check.
+
+## 2026-12-23 — Core release rehearsal
+
+Fixed the blank Clerk organization task on first registration. Chrome verified development registration and test email verification, password recovery, sign-in, organization creation, dashboard access, and rejection of the old session after logout. These used Clerk test mode and browser SDK calls. Real mail delivery remains untested. Added Myanmar translations for the entry forms. Clerk defaults still apply to other provider prompts.
+
+Hosted checks passed all 36 role responses, admin TOTP, organization switching, staff promotion and demotion, suspension and restoration, profile save and read, customer export, variant creation, adjustments, order replay and cancellation. Test records remain in the development shops. Administrative grant and last-admin protection tests ran on isolated local data.
+
+Passed 76 unit tests, 29 selected Chrome regressions with Clerk configured and the same 29 with Clerk disabled, lint, formatting, typecheck, build, Compose validation and Docker build. The initial entry chunk decreased from 880.08 to 810.89 kB and still exceeds the Vite warning threshold. Docker flagged the public Clerk build argument by name. The secret stays in Nest. Regenerated commerce and admin request contracts. JSON response types for the added operations remain broad.
+
+No production deployment. Production TLS, release secrets, hosted recovery, alert delivery and rollback remain release checks.
+
+## Light theme and Myanmar-first interface — 23 December 2026
+
+The app declares light mode at startup and uses white document surfaces. Obsolete persisted landing-theme state is ignored. Myanmar Unicode is the first-visit language, with saved English selection supported. The landing headline, dashboard order labels, shared feedback, dialog close labels and manual-order placeholders use bilingual copy.
+
+Lint, formatting, typecheck, all 76 Vitest tests and the production build passed. Chrome passed six smoke and contrast scenarios with Clerk disabled, covering both languages, system dark mode, a legacy dark preference, language persistence and responsive widths from 320 to 1440 px. The final copy also passed both smoke scenarios, including the 375 px dashboard. With the configured Clerk development instance, the responsive suite could not find the sign-in heading; the external sign-in widget and hosted deployment need separate verification. The existing large-bundle warning remains.
+
+## Odexa Seller Ops landing — 24 December 2026
+
+Rewrote the public landing page in English and Myanmar around seller-operated Telegram intake of already-confirmed external chat orders. Replaced the feature carousel with three workflow mockups, removed obsolete plan marketing, updated the stock illustration to deduct only on save, and applied monochrome styling. Recreated the provided monogram as an accessible inline SVG with fixed dimensions, reduced-motion support and hover interaction; updated the favicon and page metadata. Existing routes and business isolation remain unchanged. See [landing journey](landing-page-journey.md).
+
+Verification: frozen-lockfile dependency restore (the initial install lacked Clerk); TypeScript and production build passed; ESLint passed; schema regeneration produced no contract diff. Three Chrome smoke tests passed, covering English/Myanmar at 375/1280 px, navigation, delivery statuses, absence of obsolete copy, overflow, fixed logo dimensions and reduced motion. Reviewed desktop English and mobile Myanmar screenshots; fixed CTA heading contrast and aligned desktop workflow cards.
+
+The default parallel Vitest run passed 73/76 tests with three timing failures. Rerunning with two workers passed 75/76, including landing and dashboard coverage; the remaining marketing-planner file passed all 11 tests in isolation with one worker. The final full run with one worker passed all 76 tests across 22 files. Repository-wide format checking reports 462 pre-existing files; all changed source files pass targeted formatting checks and git diff --check passes. Vite still warns about the large main bundle. No live Telegram/backend integration or physical-device testing was performed in this landing-only slice.
+
+## Homepage evergreen accents - 24 December 2026
+
+Added owner-requested muted green primary/confirmation buttons, selected states and a deep-green closing CTA. Added subtle decorative snowfall lasting 4.5 seconds with reduced-motion support. Chrome verified green action colors, confirmation status, mobile overflow and reduced-motion/normal animation timing. Reviewed desktop and mobile screenshots; three existing browser smoke tests, targeted ESLint and the TypeScript production build passed. Existing bundle-size warning remains.
+
+## Brighter homepage accents - 24 December 2026
+
+Replaced muted evergreen with bright emerald (#34d399), a #10b981 hover state and dark #062b20 button labels at the owner's request. Darker green text remains on white/pale surfaces for readability. Checked all primary actions in Chrome, mobile overflow at 375 px, and button contrast (7.95:1). TypeScript production build and targeted formatting pass; existing bundle warning remains.
+
+## Social-order mascot animation - 24 December 2026
+
+Reused the old homepage Telegram mascot with emerald colors, social platform SVG icons, incoming-message animation, seller copy/paste labeling and a compact confirmed dashboard result. The hero supports English/Myanmar and a keyboard-accessible replay button; reduced motion disables mascot and message movement. Existing routes and backend behavior are unchanged. Reviewed desktop English and mobile Myanmar screenshots; Chrome checked overflow at 375/800/1024/1280 px, replay focus and motion settings. Three expanded smoke tests, TypeScript, production build, ESLint and targeted formatting passed. Existing bundle warning remains.
+
+## Reference button styling - 24 December 2026
+
+Applied the owner's blue/orange/green/violet button reference in landing CSS and existing page/demo components. Checked desktop/mobile screenshots, all three smoke tests, two stock-demo unit tests, targeted ESLint/formatting and the TypeScript production build. Chrome verified the demo switches to green for confirmation and still saves the illustrative stock count correctly. Text contrast is at least 4.56:1 at the lightest gradient stop (orange 7.11:1). Existing bundle warning remains.
+
+## Blue, black and white Telegram mascot - 24 December 2026
+
+Changed the bot to a Telegram-blue body/antenna, white head and hand, and black outlines/face at the owner's request. Its label icon is blue and its shadow neutral. The scene and animation behavior are unchanged. Reviewed a Chrome mascot screenshot; targeted lint/formatting and the TypeScript production build pass. Existing bundle warning remains.

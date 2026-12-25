@@ -4,9 +4,9 @@ export const periods = ['today', 'week', 'month'] as const
 export type Period = (typeof periods)[number]
 
 export interface Summary {
-  sales: MoneyString
+  sales: MoneyString | null
   orders: number
-  customers: number
+  customers: number | null
 }
 export interface Task {
   key: 'confirm' | 'ship' | 'payment'
@@ -19,7 +19,7 @@ export interface StockItem {
 }
 export interface RecentOrder {
   id: string
-  customer: string
-  amount: MoneyString
+  customer: string | null
+  amount: MoneyString | null
   status: 'new' | 'confirmed' | 'packed' | 'delivered'
 }

@@ -13,6 +13,7 @@ interface Props {
   businessId: string
   title: string
   menuButton: ReactNode
+  canEdit?: boolean
 }
 export function BusinessProfilePage(props: Props) {
   const { t } = useTranslation('business')
@@ -21,7 +22,9 @@ export function BusinessProfilePage(props: Props) {
   const [saved, setSaved] = useState(false)
   const damaged = query.error instanceof InvalidProfile
   const profile = query.data
-  if (editing || damaged || (query.isSuccess && !profile))
+  const live = props.businessId !== 'demo'
+  const canEdit = props.canEdit ?? true
+  if (canEdit && (editing || damaged || (query.isSuccess && !profile)))
     return (
       <BusinessProfileForm
         {...props}
@@ -42,9 +45,9 @@ export function BusinessProfilePage(props: Props) {
         actions={
           <>
             <span className="type-secondary" role="status">
-              {t(saved ? 'saved' : 'device')}
+              {t(saved ? (live ? 'savedServer' : 'saved') : live ? 'server' : 'device')}
             </span>
-            {profile && (
+            {profile && canEdit && (
               <Button
                 className="shrink-0"
                 onClick={() => {
@@ -65,12 +68,16 @@ export function BusinessProfilePage(props: Props) {
           ) : query.isError ? (
             <ErrorState
               title={t('error')}
-              description={t('storage')}
+              description={t(live ? 'apiStorage' : 'storage')}
               retryLabel={t('retry')}
               onRetry={() => void query.refetch()}
             />
+          ) : profile ? (
+            <ProfileOverview profile={profile} />
           ) : (
-            profile && <ProfileOverview profile={profile} />
+            <p role="status" className="type-secondary">
+              {t('ownerOnly')}
+            </p>
           )}
         </div>
       </div>

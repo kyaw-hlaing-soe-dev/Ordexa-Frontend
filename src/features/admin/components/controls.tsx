@@ -106,11 +106,17 @@ export function Status({ active }: { active: boolean }) {
   const { t } = useCopy()
   return <Badge variant={active ? 'success' : 'danger'}>{t(active ? 'active' : 'suspended')}</Badge>
 }
-export function RecordLink({ row }: { row: { id: string; name: string } }) {
+export function RecordLink({
+  row,
+  kind = 'users',
+}: {
+  row: { id: string; name: string }
+  kind?: 'users' | 'businesses'
+}) {
   return (
     <Link
       className="font-semibold underline-offset-4 hover:underline"
-      to={base + '/' + (row.id.startsWith('b') ? 'businesses' : 'users') + '/' + row.id}
+      to={base + '/' + kind + '/' + row.id}
     >
       {row.name}
     </Link>

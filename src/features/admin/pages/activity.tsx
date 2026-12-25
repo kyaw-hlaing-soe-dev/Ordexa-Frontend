@@ -2,7 +2,7 @@ import { since } from '../services/metrics'
 import { formatYangonDateTime } from '@/shared/lib/date'
 import { Button } from '@/shared/components/ui/button'
 import { useAdmin, useCopy, useFilters } from '../hooks/use-admin'
-import { day } from '../mocks/data'
+import { day } from '../services/admin-demo.service'
 import { actions } from '../types/admin'
 import { Editor, Filter, List, Period } from '../components/controls'
 export function Activity({ target, recent = false }: { target?: string; recent?: boolean }) {

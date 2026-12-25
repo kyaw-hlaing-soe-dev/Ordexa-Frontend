@@ -10,7 +10,7 @@ export function useBusinessProfile(id: string, enabled: boolean) {
     queryFn: () => loadProfile(id),
     enabled,
     retry: false,
-    staleTime: Infinity,
+    staleTime: id === 'demo' ? Infinity : 30_000,
   })
 }
 export function useSaveProfile(id: string) {

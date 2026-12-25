@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink, useParams } from 'react-router'
+import { Link, NavLink, useLocation, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard,
   Store,
@@ -21,6 +22,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/shared/comp
 import { APP_PATHS } from '@/app/router/paths'
 import { NotFoundPage } from '@/app/errors/not-found-page'
 import { useLanguage } from '@/app/providers/language-context'
+import { loadAdminIdentity } from '@/app/admin-access'
 
 const links = [
   ['overview', LayoutDashboard, ''],
@@ -35,13 +37,26 @@ const links = [
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { section = 'overview', id } = useParams()
+  const { pathname } = useLocation()
+  const demo = pathname === APP_PATHS.adminDemo || pathname.startsWith(APP_PATHS.adminDemo + '/')
+  const admin = useQuery({
+    queryKey: ['admin', 'live', 'me'],
+    queryFn: loadAdminIdentity,
+    enabled: !demo,
+    retry: false,
+    staleTime: 30_000,
+  })
+  const root = demo ? APP_PATHS.adminDemo : '/admin'
   const { lang, toggleLanguage } = useLanguage()
   const { t } = useTranslation('admin')
   const [open, setOpen] = useState(false)
   if (!links.some(([k]) => k === section) || (id && !['users', 'businesses'].includes(section)))
     return <NotFoundPage />
   const nav = (
-    <nav aria-label={t('demo')} className="flex min-h-dvh flex-col gap-1 p-4 text-sm">
+    <nav
+      aria-label={t(demo ? 'demo' : 'liveAdmin')}
+      className="flex min-h-dvh flex-col gap-1 p-4 text-sm"
+    >
       <div className="mb-4 flex items-center gap-2 type-card">
         <OrdexaLogo />
         Ordexa Admin
@@ -56,7 +71,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <NavLink
             end={k === 'overview'}
             onClick={() => setOpen(false)}
-            to={APP_PATHS.adminDemo + (k === 'overview' ? '' : '/' + k)}
+            to={root + (k === 'overview' ? '' : '/' + k)}
             className={({ isActive }) =>
               'flex items-center gap-3 rounded-ds-md px-3 py-2.5 font-medium ' +
               (isActive ? 'bg-brand text-white' : 'hover:bg-surface')
@@ -68,11 +83,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </div>
       ))}
       <div className="mt-auto px-3 pt-8">
-        <strong>May Thu</strong>
+        <strong>{demo ? 'May Thu' : admin.data?.data.displayName}</strong>
         <p className="type-secondary">{t('SUPER_ADMIN')}</p>
         <Link
           className="mt-3 flex items-center gap-2 border-t py-3 hover:underline"
-          to={APP_PATHS.demoDashboard}
+          to={demo ? APP_PATHS.demoDashboard : '/'}
         >
           <LogOut size={16} />
           {t('exit')}
@@ -107,7 +122,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           }
           actions={
             <>
-              <Badge>{t('demo')}</Badge>
+              {demo && <Badge>{t('demo')}</Badge>}
               <Button variant="outline" onClick={toggleLanguage}>
                 {lang === 'my' ? 'English' : 'မြန်မာ'}
               </Button>

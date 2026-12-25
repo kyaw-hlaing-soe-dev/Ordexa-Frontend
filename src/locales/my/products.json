@@ -90,5 +90,16 @@
   "excess": "ကျန်သည့်အရေအတွက်ထက် များနေသည်။",
   "serialError": "တစ်ခုစီအတွက် မတူသော စက်နံပါတ်ထည့်ပါ သို့မဟုတ် မဖြည့်ဘဲထားပါ။",
   "shortage": "ဤဂိုဒေါင်တွင် ရောင်းနိုင်သောလက်ကျန် မလုံလောက်ပါ။",
-  "expired": "သက်တမ်းကုန်ပြီ"
+  "expired": "သက်တမ်းကုန်ပြီ",
+  "inStock": "လက်ကျန်",
+  "variant": "အမျိုးအစား",
+  "editProduct": "ထုတ်ကုန်ပြင်ဆင်ရန်",
+  "recordStock": "လက်ကျန်မှတ်တမ်းတင်ရန်",
+  "save": "သိမ်းမယ်",
+  "loading": "Loading…",
+  "retry": "Retry",
+  "search": "Search products",
+  "healthy": "In stock",
+  "low": "Low stock",
+  "out": "Out of stock"
 }

@@ -1,0 +1,16 @@
+{
+  "title": "Telegram အရောင်းလက်ထောက်",
+  "demo": "Demo Mode ကို မပြောင်းလဲထားပါ။ Telegram Provider သို့မဟုတ် Webhook ကို ခေါ်ဆိုခြင်း မရှိပါ။",
+  "loading": "Telegram ဆက်တင်များ ဖွင့်နေသည်…",
+  "unavailable": "Telegram ကို မသတ်မှတ်ရသေးပါ",
+  "configured_unverified": "Credential များကို သတ်မှတ်ထားသော်လည်း Telegram နှင့် တိုက်ရိုက် အတည်မပြုရသေးပါ။",
+  "disabled": "ဒီဆိုင်အတွက် Telegram လုပ်ဆောင်မှုကို ပိတ်ထားသည်။",
+  "providerNotice": "သတ်မှတ်ပြီးပါက Webhook သည် Update ID နှင့် Message အမျိုးအစားကိုသာ သိမ်းဆည်းပါမည်။ Update များကို လက်ခံရရှိသော်လည်း Conversation သို့မဟုတ် Order အဖြစ် မလုပ်ဆောင်သေးပါ။",
+  "enable": "Webhook လက်ခံမှု ဖွင့်ရန်",
+  "disable": "Webhook လက်ခံမှု ပိတ်ရန်",
+  "configureHelp": "Webhook လက်ခံမှု မဖွင့်မီ Server တွင် Credential များ သတ်မှတ်ပါ။",
+  "saveError": "ဆက်တင်များကို မသိမ်းနိုင်ပါ။ Owner ဝင်ခွင့်နှင့် Server ဆက်တင်ကို စစ်ဆေးပါ။",
+  "retry": "ထပ်ကြိုးစားရန်",
+  "retryHelp": "အတည်ပြုထားသော Configuration Service မရရှိပါ။ နောက်မှ ထပ်ကြိုးစားပါ။",
+  "privacy": "Bot Token နှင့် Webhook Secret ကို ဒီစာမျက်နှာတွင် မပြသပါ။"
+}

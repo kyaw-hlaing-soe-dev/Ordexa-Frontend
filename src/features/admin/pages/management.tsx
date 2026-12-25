@@ -2,7 +2,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
-import { actor } from '../mocks/data'
 import {
   features,
   roles,
@@ -16,8 +15,11 @@ import { Quotas } from './usage'
 
 function Access({ entry, revoke = false }: { entry?: PlatformAdmin; revoke?: boolean }) {
   const { t } = useCopy()
-  const { data, save } = useAdmin()
-  const candidates = data.users.filter((u) => u.active && !data.admins.some((a) => a.user === u.id))
+  const { data, save, live } = useAdmin()
+  const availableRoles = live ? (['SUPER_ADMIN'] as const) : roles
+  const candidates = data.users.filter(
+    (u) => u.active && !data.admins.some((a) => a.user === u.id && (a.active ?? true)),
+  )
   const type = revoke ? 'revoke' : entry ? 'role' : 'grant'
   return (
     <Editor
@@ -72,7 +74,7 @@ function Access({ entry, revoke = false }: { entry?: PlatformAdmin; revoke?: boo
             <label className="block">
               {t('role')}
               <select name="role" className="field-control" defaultValue={entry?.role ?? 'VIEWER'}>
-                {roles.map((r) => (
+                {availableRoles.map((r) => (
                   <option key={r} value={r}>
                     {t(r)}
                   </option>
@@ -87,7 +89,7 @@ function Access({ entry, revoke = false }: { entry?: PlatformAdmin; revoke?: boo
   )
 }
 export function Administrators() {
-  const { data } = useAdmin()
+  const { data, live, currentUserId } = useAdmin()
   const { t } = useCopy()
   return (
     <div className="space-y-4">
@@ -102,17 +104,23 @@ export function Administrators() {
           profile: data.users.find((u) => u.id === a.user),
         }))}
         columns={[
-          { label: t('user'), cell: (a) => a.profile && <RecordLink row={a.profile} /> },
+          {
+            label: t('user'),
+            cell: (a) => a.profile && <RecordLink row={a.profile} kind="users" />,
+          },
           { label: t('role'), cell: (a) => t(a.role) },
-          { label: t('status'), cell: (a) => <Status active={!!a.profile?.active} /> },
+          {
+            label: t('status'),
+            cell: (a) => <Status active={a.active ?? !!a.profile?.active} />,
+          },
           {
             label: t('manage'),
             cell: (a) =>
-              a.user === actor ? (
+              a.user === currentUserId ? (
                 t('you')
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {a.profile?.active && <Access entry={a} />}
+                  {a.profile?.active && !live && <Access entry={a} />}
                   <Access entry={a} revoke />
                 </div>
               ),
@@ -146,7 +154,7 @@ export function Reset() {
 }
 export function Settings() {
   const { t } = useCopy()
-  const { data, save, busy } = useAdmin()
+  const { data, save, busy, live } = useAdmin()
   const {
     register,
     handleSubmit,
@@ -192,11 +200,12 @@ export function Settings() {
             {t('required')}
           </p>
         )}
-        {(
-          [
-            ['registrationTitle', ['registration', 'defaultActive']],
-            ['feature', features],
-          ] as const
+        {(live
+          ? ([['registrationTitle', ['registration', 'defaultActive']]] as const)
+          : ([
+              ['registrationTitle', ['registration', 'defaultActive']],
+              ['feature', features],
+            ] as const)
         ).map(([title, keys]) => (
           <fieldset key={title} className="space-y-3 border-t pt-3">
             <legend className="type-subsection pr-3">{t(title)}</legend>
@@ -208,36 +217,44 @@ export function Settings() {
             ))}
           </fieldset>
         ))}
-        <Editor
-          drawer
-          title={t('defaults')}
-          description={t('defaultHelp')}
-          trigger={
-            <Button type="button" variant="outline">
-              {t('defaults')} · {defaults.monthly}
-            </Button>
-          }
-        >
-          {(close) => (
-            <Quotas
-              value={defaults}
-              submit={(v) => {
-                setValue('defaults', v, { shouldDirty: true })
-                close()
-              }}
-              close={close}
-            />
-          )}
-        </Editor>
+        {live ? (
+          <p role="status" className="type-secondary">
+            {t('liveLimitsNotice')}
+          </p>
+        ) : (
+          <Editor
+            drawer
+            title={t('defaults')}
+            description={t('defaultHelp')}
+            trigger={
+              <Button type="button" variant="outline">
+                {t('defaults')} · {defaults.monthly}
+              </Button>
+            }
+          >
+            {(close) => (
+              <Quotas
+                value={defaults}
+                submit={(v) => {
+                  setValue('defaults', v, { shouldDirty: true })
+                  close()
+                }}
+                close={close}
+              />
+            )}
+          </Editor>
+        )}
         <div>
           <Button type="submit" disabled={!isDirty || busy}>
             {t('save')}
           </Button>
         </div>
       </form>
-      <div className="border-t pt-4">
-        <Reset />
-      </div>
+      {!live && (
+        <div className="border-t pt-4">
+          <Reset />
+        </div>
+      )}
     </div>
   )
 }

@@ -8,6 +8,8 @@ import {
   fulfill,
   authorize,
   resolveReturn,
+  confirmOrder,
+  cancelOrder,
 } from '../utils/demo-inventory'
 import { sample } from '../utils/sample'
 
@@ -61,4 +63,18 @@ it('picks FIFO in receipt order and prevents repeated sale or return deductions'
   resolveReturn(d, 1, false, date)
   expect(() => resolveReturn(d, 0, true, date)).toThrow()
   expect(d.lots[0].units).toBe(31)
+})
+
+it('deducts stock on confirmation and restores it exactly once on cancellation', () => {
+  const d = sample()
+  const before = d.lots[0].units
+  reserve(d, 'TEE-BK-M', 'Yangon', 2, date)
+
+  confirmOrder(d, 1, date)
+  expect(d.lots[0].units).toBe(before - 2)
+  expect(() => confirmOrder(d, 1, date)).toThrow('invalid')
+
+  cancelOrder(d, 1)
+  expect(d.lots[0].units).toBe(before)
+  expect(() => cancelOrder(d, 1)).toThrow('invalid')
 })

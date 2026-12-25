@@ -36,6 +36,13 @@ export type PeriodState =
 
 export interface PerformanceData {
   businessId: string
-  account: string
+  account: string | null
+  verification?: 'not_verified'
+  evidence?: Array<{
+    source: string
+    url?: string
+    observedAt?: string
+    note?: string
+  }>
   periods: Partial<Record<Period, PeriodState>>
 }

@@ -1,3 +1,5 @@
+import { ApiError } from '@/shared/api/api-error'
+import { apiClient } from '@/shared/api/client'
 import type {
   CreateManualOrderPayload,
   Order,
@@ -7,57 +9,84 @@ import type {
   OrderStatus,
 } from '../types/order.types'
 import { computeOrderOverview, filterOrders, filterOrdersByDate } from '../utils/order-filters'
-import { createInitialMockOrders, MOCK_ORDER_PRODUCTS } from './mock-orders.data'
+import {
+  createDemoManualOrder,
+  getDemoOrderById,
+  listDemoOrderProducts,
+  listDemoOrders,
+  updateDemoOrderStatus,
+  verifyDemoOrderPayment,
+} from './orders.demo'
 
-// In-memory store per businessId; replace bodies with apiClient calls once backend /orders endpoints exist.
-const ordersStoreByBusiness = new Map<string, Order[]>()
+const DEMO_BUSINESS_ID = 'demo'
 
-function getStoreForBusiness(businessId: string): Order[] {
-  let store = ordersStoreByBusiness.get(businessId)
-  if (!store) {
-    store = createInitialMockOrders(businessId)
-    ordersStoreByBusiness.set(businessId, store)
+function decodeOrder(row: Order): Order {
+  return {
+    ...row,
+    discount: Number(row.discount),
+    subtotal: Number(row.subtotal),
+    totalAmount: Number(row.totalAmount),
+    deliveryFee: Number(row.deliveryFee),
+    items: row.items.map((i) => ({
+      ...i,
+      unitPrice: Number(i.unitPrice),
+      lineTotal: Number(i.lineTotal),
+    })),
   }
-  return store
 }
 
-function cloneOrder(order: Order): Order {
-  return {
-    ...order,
-    items: order.items.map((item) => ({ ...item })),
-    history: order.history.map((entry) => ({ ...entry })),
-    paymentScreenshot: order.paymentScreenshot ? { ...order.paymentScreenshot } : undefined,
-  }
+const base = (id: string) => '/businesses/' + id + '/orders'
+
+const STATUS_ACTIONS: Record<Exclude<OrderStatus, 'Pending'>, string> = {
+  Confirmed: 'confirm',
+  Processing: 'pack',
+  Delivered: 'deliver',
+  Cancelled: 'cancel',
 }
 
 export async function listOrders(
   businessId: string,
   filters: OrderFilters,
 ): Promise<OrdersListResult> {
-  const allOrders = getStoreForBusiness(businessId).map(cloneOrder)
+  const allOrders =
+    businessId === DEMO_BUSINESS_ID
+      ? listDemoOrders(businessId)
+      : (await apiClient.get<{ data: Order[] }>(base(businessId))).data.map(decodeOrder)
   const dateScoped = filterOrdersByDate(
     allOrders,
     filters.datePreset,
     filters.startDate,
     filters.endDate,
   )
-  const overview = computeOrderOverview(dateScoped)
-  const orders = filterOrders(allOrders, filters)
-
   return {
-    orders,
+    orders: filterOrders(allOrders, filters),
     allOrders,
-    overview,
+    overview: computeOrderOverview(dateScoped),
   }
 }
 
 export async function getOrderById(businessId: string, orderId: string): Promise<Order | null> {
-  const found = getStoreForBusiness(businessId).find((o) => o.id === orderId)
-  return found ? cloneOrder(found) : null
+  if (businessId === DEMO_BUSINESS_ID) {
+    return getDemoOrderById(businessId, orderId)
+  }
+  try {
+    return decodeOrder(
+      (await apiClient.get<{ data: Order }>(base(businessId) + '/' + orderId)).data,
+    )
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
 }
 
-export async function listOrderProducts(): Promise<OrderProductOption[]> {
-  return MOCK_ORDER_PRODUCTS.map((product) => ({ ...product }))
+export async function listOrderProducts(businessId: string): Promise<OrderProductOption[]> {
+  if (businessId === DEMO_BUSINESS_ID) {
+    return listDemoOrderProducts()
+  }
+  const res = await apiClient.get<{ data: { id: string; name: string; price: string }[] }>(
+    '/businesses/' + businessId + '/products',
+  )
+  return res.data.map((p) => ({ id: p.id, name: p.name, unitPrice: Number(p.price) }))
 }
 
 type PricingInput = Pick<Order, 'discount' | 'deliveryFee'> & {
@@ -115,9 +144,10 @@ export async function createManualOrder(
       },
     ],
   }
-
-  ordersStoreByBusiness.set(businessId, [newOrder, ...store])
-  return cloneOrder(newOrder)
+  const res = await apiClient.post<{ data: Order }>(base(businessId), payload, {
+    idempotencyKey: crypto.randomUUID(),
+  })
+  return decodeOrder(res.data)
 }
 
 export async function updateOrderStatus(
@@ -126,33 +156,19 @@ export async function updateOrderStatus(
   nextStatus: OrderStatus,
   note?: string,
 ): Promise<Order> {
-  const store = getStoreForBusiness(businessId)
-  const target = store.find((o) => o.id === orderId)
-  if (!target) {
-    throw new Error(`Order ${orderId} not found`)
+  if (businessId === DEMO_BUSINESS_ID) {
+    return updateDemoOrderStatus(businessId, orderId, nextStatus, note)
   }
-
-  const now = new Date().toISOString()
-  const updated: Order = {
-    ...target,
-    orderStatus: nextStatus,
-    history: [
-      ...target.history,
-      {
-        id: `hist-${Date.now()}`,
-        status: nextStatus,
-        note: note ?? `Status updated to ${nextStatus}.`,
-        actor: 'Store Admin',
-        timestamp: now,
-      },
-    ],
+  if (nextStatus === 'Pending') {
+    throw new Error('Pending is not a valid order transition')
   }
-
-  ordersStoreByBusiness.set(
-    businessId,
-    store.map((o) => (o.id === orderId ? updated : o)),
+  const action = STATUS_ACTIONS[nextStatus]
+  const res = await apiClient.post<{ data: Order }>(
+    base(businessId) + '/' + orderId + '/' + action,
+    undefined,
+    { idempotencyKey: crypto.randomUUID() },
   )
-  return cloneOrder(updated)
+  return decodeOrder(res.data)
 }
 
 export async function confirmTelegramOrder(businessId: string, orderId: string): Promise<Order> {
@@ -160,38 +176,8 @@ export async function confirmTelegramOrder(businessId: string, orderId: string):
 }
 
 export async function verifyOrderPayment(businessId: string, orderId: string): Promise<Order> {
-  const store = getStoreForBusiness(businessId)
-  const target = store.find((o) => o.id === orderId)
-  if (!target || !target.paymentScreenshot) {
-    throw new Error(`Payment screenshot not found for order ${orderId}`)
-  }
-
-  const now = new Date().toISOString()
-  const updated: Order = {
-    ...target,
-    paymentScreenshot: {
-      ...target.paymentScreenshot,
-      verificationStatus: 'Verified',
-      verifiedBy: 'Store Admin',
-      verifiedAt: now,
-    },
-    history: [
-      ...target.history,
-      {
-        id: `hist-${Date.now()}`,
-        status: target.orderStatus,
-        note: `Payment screenshot (${target.paymentScreenshot.method}) verified.`,
-        actor: 'Store Admin',
-        timestamp: now,
-      },
-    ],
-  }
-
-  ordersStoreByBusiness.set(
-    businessId,
-    store.map((o) => (o.id === orderId ? updated : o)),
-  )
-  return cloneOrder(updated)
+  if (businessId !== DEMO_BUSINESS_ID) throw new Error('No payment evidence')
+  return verifyDemoOrderPayment(businessId, orderId)
 }
 
 // Keep deleted rows reserved because demo order numbers depend on the store length.

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 for (const lang of ['my', 'en']) {
   test('responsive shop dashboard in ' + lang, async ({ page }, info) => {
     await page.addInitScript((language) => localStorage.setItem('landing-language', language), lang)
-    await page.goto('/app/demo/dashboard')
+    await page.goto('/businesses/demo/dashboard')
     await expect(page.getByText(/Demo data|နမူနာအချက်အလက်|1,250,000 MMK|#1028/)).toHaveCount(0)
     await expect(page.locator('main dd')).toHaveCount(3)
     await expect(page.locator('main h2')).toHaveCount(3)
@@ -50,10 +50,12 @@ test('blocks other businesses and keeps dashboard cards off placeholder pages', 
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
-  await page.goto('/app/another-business/dashboard')
-  await expect(page.getByRole('heading', { name: 'Page unavailable' })).toBeVisible()
+  await page.goto('/businesses/another-business/dashboard')
+  await expect(
+    page.getByRole('heading', { name: /^(Page unavailable|Sign in to Ordexa)$/ }),
+  ).toBeVisible({ timeout: 20000 })
   await expect(page.getByRole('heading', { name: 'Recent orders' })).toHaveCount(0)
-  await page.goto('/app/demo/orders')
+  await page.goto('/businesses/demo/orders')
   await expect(page.getByRole('heading', { name: 'Orders', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Recent orders' })).toHaveCount(0)
 })
@@ -61,7 +63,7 @@ test('blocks other businesses and keeps dashboard cards off placeholder pages', 
 test('mobile menu returns focus and preserves the period', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 750 })
   await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
-  await page.goto('/app/demo/dashboard?period=unknown&source=demo')
+  await page.goto('/businesses/demo/dashboard?period=unknown&source=demo')
   const period = page.getByRole('combobox')
   const week = 'Last 7 days'
   await expect(period).toHaveText('Today')
@@ -83,7 +85,7 @@ for (const lang of ['en', 'my']) {
     await page.addInitScript((language) => localStorage.setItem('landing-language', language), lang)
     const widths = [320, 375, 768, 1280]
     async function measure(module: string) {
-      await page.goto('/app/demo/' + module)
+      await page.goto('/businesses/demo/' + module)
       const title = page.locator('main h1')
       await expect(title).toBeVisible()
       await page.locator('body').evaluate((body) => body.ownerDocument.fonts.ready)
@@ -111,6 +113,6 @@ for (const lang of ['en', 'my']) {
       return layouts
     }
     const dashboard = await measure('dashboard')
-    expect(await measure('ai-marketing-analyst')).toEqual(dashboard)
+    expect(await measure('marketing-analyst')).toEqual(dashboard)
   })
 }

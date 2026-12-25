@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { relative, resolve, sep } from 'node:path'
+import { readdirSync, statSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
 import { expect, it } from 'vitest'
 
@@ -70,4 +71,28 @@ it('resolves local dependencies and enforces frontend boundaries without cycles'
   expect(graph.has('main.tsx')).toBe(true)
   for (const file of graph.keys()) visit(file)
   expect(errors).toEqual([])
+})
+
+function collectEmptySourceFiles(dir: string): string[] {
+  const empty: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      empty.push(...collectEmptySourceFiles(full))
+    } else if (
+      (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) &&
+      statSync(full).size === 0
+    ) {
+      empty.push(relative(process.cwd(), full).split(sep).join('/'))
+    }
+  }
+  return empty
+}
+
+it('contains no zero-byte TypeScript files under src or tests', () => {
+  const emptyFiles = [
+    ...collectEmptySourceFiles(resolve('src')),
+    ...collectEmptySourceFiles(resolve('tests')),
+  ]
+  expect(emptyFiles).toEqual([])
 })

@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 
@@ -11,12 +12,13 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = 'Something went wrong',
-  description = 'Please try again in a moment.',
-  retryLabel = 'Try again',
+  title,
+  description,
+  retryLabel,
   onRetry,
   className,
 }: ErrorStateProps) {
+  const { t } = useTranslation('common')
   return (
     <div
       role="alert"
@@ -26,11 +28,11 @@ export function ErrorState({
       )}
     >
       <AlertTriangle className="h-6 w-6 text-[var(--color-danger)]" aria-hidden="true" />
-      <h3 className="type-card">{title}</h3>
-      <p className="max-w-md type-secondary">{description}</p>
+      <h3 className="type-card">{title ?? t('errorTitle')}</h3>
+      <p className="max-w-md type-secondary">{description ?? t('errorDescription')}</p>
       {onRetry ? (
         <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-2">
-          {retryLabel}
+          {retryLabel ?? t('errorRetry')}
         </Button>
       ) : null}
     </div>

@@ -112,5 +112,13 @@
   "generateAgainHelp": "Create a new plan to continue.",
   "planUnavailable": "Plan unavailable",
   "planUnavailableHelp": "This plan may have been removed from this browser.",
-  "loading": "Loading marketing plans…"
+  "loading": "Loading marketing plans…",
+  "liveUnavailable": "AI generation and provider research are not configured for this workspace.",
+  "liveUnavailableHelp": "Saved plans below are loaded from the authenticated business API. Demo-generated recommendations are not used in this workspace.",
+  "savedReadOnly": "Plan editing and scheduling remain unavailable until reviewed server-side workflows are implemented.",
+  "approved": "Approved",
+  "archived": "Archived",
+  "storage": "Couldn’t load saved plans",
+  "check": "Check your connection and try again.",
+  "retry": "Try again"
 }

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 for (const lang of ['en', 'my']) {
   test('inventory layout ' + lang, async ({ page }) => {
     await page.addInitScript((lang) => localStorage.setItem('landing-language', lang), lang)
-    await page.goto('/app/demo/inventory')
+    await page.goto('/businesses/demo/inventory')
     await expect(page.getByRole('searchbox')).toBeVisible()
     for (const width of [375, 1280]) {
       await page.setViewportSize({ width, height: 850 })
@@ -16,7 +16,7 @@ for (const lang of ['en', 'my']) {
 }
 test('scan a product, receive a box and return a sale', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
-  await page.goto('/app/demo/products')
+  await page.goto('/businesses/demo/products')
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   const submit = () => page.locator('form button[type=submit]').click()
   await page.getByRole('searchbox').fill('100001')
@@ -48,7 +48,7 @@ test('scan a product, receive a box and return a sale', async ({ page }) => {
 })
 test('creates a product and rejects a repeated SKU', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
-  await page.goto('/app/demo/products')
+  await page.goto('/businesses/demo/products')
   for (const sku of ['TEe-BK-M', 'NEW-001']) {
     if (sku === 'TEe-BK-M') {
       await page.getByRole('button', { name: 'Add product' }).click()

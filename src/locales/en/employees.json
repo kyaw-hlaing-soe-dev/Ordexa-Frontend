@@ -1,1 +1,27 @@
-{}
+{
+  "ownerOnly": "Only the business owner can view and update employee access.",
+  "loading": "Loading employees…",
+  "unavailable": "Employees unavailable",
+  "loadError": "Check your business access and try again.",
+  "retry": "Retry",
+  "empty": "No business members found.",
+  "employee": "Employee",
+  "email": "Email",
+  "role": "Role",
+  "status": "Status",
+  "joined": "Joined",
+  "manage": "Manage",
+  "MANAGER": "Manager",
+  "STAFF": "Staff",
+  "OWNER": "Owner",
+  "active": "Active",
+  "suspended": "Suspended",
+  "suspend": "Suspend",
+  "activate": "Reactivate",
+  "confirmStatus": "Change access for {{name}}?",
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "roleFor": "Role for {{name}}",
+  "saveError": "Could not update employee access. Reload and retry.",
+  "saved": "Employee access updated."
+}

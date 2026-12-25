@@ -7,14 +7,14 @@ import {
   updateOrderStatus,
   verifyOrderPayment,
 } from '../api/orders.api'
-import { ordersKeys } from '../api/orders.keys'
+
 import type { CreateManualOrderPayload, OrderStatus } from '../types/order.types'
 
 export function useOrderMutations(businessId: string) {
   const queryClient = useQueryClient()
 
   const invalidateOrders = () =>
-    queryClient.invalidateQueries({ queryKey: ordersKeys.all(businessId) })
+    queryClient.invalidateQueries({ queryKey: ['businesses', businessId] })
 
   const createMutation = useMutation({
     mutationFn: (payload: CreateManualOrderPayload) => createManualOrder(businessId, payload),

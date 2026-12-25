@@ -4,9 +4,9 @@ export interface Product {
   category: string
   size: string
   color: string
-  barcode: string
-  pack: number
+  /** Internal low-stock threshold. It is not part of the product form. */
   reorder: number
+  pack: number
   policy: 'FIFO' | 'FEFO'
 }
 export interface Lot {
@@ -38,7 +38,7 @@ export interface Sale {
   sku: string
   location: string
   picks: Pick[]
-  status: 'reserved' | 'packed' | 'sold' | 'cancelled'
+  status: 'reserved' | 'packed' | 'confirmed' | 'sold' | 'cancelled'
 }
 export interface Return {
   sale: number

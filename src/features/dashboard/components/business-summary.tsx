@@ -28,13 +28,13 @@ export function BusinessSummary({ summary }: { summary?: Summary }) {
                 <Icon size={20} className="shrink-0 text-muted-text" aria-hidden />
               </dt>
               <dd className="type-page tabular-nums wrap-anywhere @xl:text-lg @2xl:text-section @4xl:text-page">
-                {!summary ? (
+                {!summary || summary[key] === null ? (
                   <>
                     <span aria-hidden>—</span>
                     <span className="sr-only">{t('unavailable')}</span>
                   </>
                 ) : key === 'sales' ? (
-                  <MoneyDisplay amount={summary.sales} />
+                  <MoneyDisplay amount={summary.sales!} />
                 ) : (
                   summary[key].toLocaleString('en-US')
                 )}

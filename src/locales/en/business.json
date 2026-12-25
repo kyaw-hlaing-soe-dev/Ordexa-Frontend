@@ -45,5 +45,10 @@
   "retry": "Try again",
   "storage": "Allow browser storage and try again.",
   "failed": "Couldn’t save. Check available browser storage and try again.",
-  "invalid": "The saved profile is damaged. Save a new profile to replace it."
+  "invalid": "The saved profile is damaged. Save a new profile to replace it.",
+  "server": "Saved to the business account.",
+  "savedServer": "Profile saved to the business account.",
+  "apiStorage": "Check your business access and connection, then retry.",
+  "failedServer": "Could not save the profile. Check your access and retry.",
+  "ownerOnly": "Only the business owner can create or edit this profile."
 }

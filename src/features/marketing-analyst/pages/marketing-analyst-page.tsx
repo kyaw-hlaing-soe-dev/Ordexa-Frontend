@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
+import { DEMO_BUSINESS_ID } from '@/shared/constants/app.constants'
 import { Notification } from '../components/notification'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { AnalystHeader } from '../components/analyst-header'
@@ -103,7 +104,7 @@ function AnalystView(props: Props) {
   }
 }
 
-export function MarketingAnalystPage({ menuButton, ...props }: Props & { menuButton?: ReactNode }) {
+function DemoMarketingAnalystPage({ menuButton, ...props }: Props & { menuButton?: ReactNode }) {
   const { query, change } = useLibrary(props.businessId)
   const { t } = useCopy()
   return (
@@ -138,4 +139,25 @@ export function MarketingAnalystPage({ menuButton, ...props }: Props & { menuBut
       </div>
     </>
   )
+}
+
+function ProviderUnavailable({ menuButton }: { menuButton?: ReactNode }) {
+  const { t } = useCopy()
+  return (
+    <>
+      <AnalystHeader menuButton={menuButton} />
+      <div className="p-panel md:p-6">
+        <WorkspaceCard contentClassName="space-y-2">
+          <h2 className="type-subsection font-bold">{t('providerUnavailable')}</h2>
+          <p className="type-secondary">{t('providerUnavailableHelp')}</p>
+        </WorkspaceCard>
+      </div>
+    </>
+  )
+}
+
+export function MarketingAnalystPage(props: Props & { menuButton?: ReactNode }) {
+  if (props.businessId !== DEMO_BUSINESS_ID)
+    return <ProviderUnavailable menuButton={props.menuButton} />
+  return <DemoMarketingAnalystPage {...props} />
 }

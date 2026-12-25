@@ -132,6 +132,7 @@ export function BusinessProfileForm({
   onExit,
 }: Props) {
   const { t } = useTranslation('business')
+  const live = businessId !== 'demo'
   const { t: categoryLabel } = useTranslation('analyst')
   const form = useForm<Profile>({
     resolver: zodResolver(profileSchema),
@@ -220,7 +221,7 @@ export function BusinessProfileForm({
         menuButton={menuButton}
         actions={
           <>
-            <span className="type-secondary">{t('device')}</span>
+            <span className="type-secondary">{t(live ? 'server' : 'device')}</span>
             <div className="hidden shrink-0 gap-2 md:flex">{actions}</div>
           </>
         }
@@ -234,7 +235,7 @@ export function BusinessProfileForm({
         >
           {save.isError && (
             <p role="alert" className="text-danger">
-              {t('failed')}
+              {t(live ? 'failedServer' : 'failed')}
             </p>
           )}
           {damaged && (

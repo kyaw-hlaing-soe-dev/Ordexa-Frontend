@@ -3,19 +3,61 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { service } from '../services/admin.service'
-import type { AdminData, Change } from '../types/admin'
-const queryKey = ['admin', 'demo', 'v1'] as const
+import { actor } from '../mocks/data'
+import { adminApi } from '../api/admin.api'
+import type { AdminData, AiUsageRecord, Change } from '../types/admin'
+import type { AdminSnapshot } from '../api/admin.api'
+import { useLocation } from 'react-router'
+const demoQueryKey = ['admin', 'demo', 'v1'] as const
+const liveQueryKey = ['admin', 'live', 'v1'] as const
 export function useAdminQuery() {
+  const { pathname } = useLocation()
+  const demo = pathname === base || pathname.startsWith(base + '/')
+  const queryKey = demo ? demoQueryKey : liveQueryKey
   const client = useQueryClient()
-  const query = useQuery({ queryKey, queryFn: service.read, retry: false })
+  const query = useQuery({
+    queryKey,
+    queryFn: async (): Promise<AdminSnapshot> => {
+      if (!demo) return adminApi.snapshot()
+      const data = await service.read()
+      return {
+        data,
+        currentUserId: actor,
+        usage: service.usage(data),
+        usageAvailable: true,
+        usageFeatures: ['analyst', 'planner', 'assistant'] as const,
+        monthlyUsage: null,
+        usageTruncated: false,
+      }
+    },
+    retry: false,
+  })
   const mutation = useMutation({
-    mutationFn: service.change,
+    mutationFn: (command: Change) =>
+      demo
+        ? service.change(command).then((data) => ({
+            data,
+            currentUserId: actor,
+            usage: service.usage(data),
+            usageAvailable: true,
+            usageFeatures: ['analyst', 'planner', 'assistant'] as const,
+            monthlyUsage: null,
+            usageTruncated: false,
+          }))
+        : adminApi.change(command),
     onSuccess: (data) => client.setQueryData(queryKey, data),
   })
-  return { query, mutation }
+  return { query, mutation, demo }
 }
 export const AdminContext = createContext<{
   data: AdminData
+  currentUserId: string
+  usage: AiUsageRecord[]
+  usageAvailable: boolean
+  usageFeatures: readonly ('analyst' | 'planner' | 'assistant')[]
+  monthlyUsage: Record<string, number> | null
+  usageTruncated: boolean
+  live: boolean
   save: (c: Change, done?: () => void) => void
   busy: boolean
   dismissError: () => void

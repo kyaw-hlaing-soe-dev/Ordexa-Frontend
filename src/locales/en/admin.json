@@ -30,7 +30,7 @@
   "month": "This month",
   "summary": "Platform summary",
   "joinedShops": "New businesses",
-  "activeUsers": "Recently active users",
+  "activeUsers": "Active users",
   "requests": "AI requests",
   "recent": "Recent businesses",
   "viewAll": "View all",
@@ -118,5 +118,14 @@
   "self": "Keep your own access and one active Super Admin.",
   "required": "Enter a value.",
   "stale": "Record changed. Reload and try again.",
-  "write": "Could not save. Check browser storage."
+  "write": "Could not save. Check your access and try again.",
+  "liveAdmin": "Platform administration",
+  "loadingLive": "Loading platform administration…",
+  "liveUnavailable": "Platform administration unavailable",
+  "liveError": "Check your Super Admin access and network connection, then retry.",
+  "usageUnavailable": "AI usage data is unavailable from this server.",
+  "usageTruncated": "The historical job list reached its display cap; this breakdown may be incomplete. Monthly limit counters are exact.",
+  "liveLimitsNotice": "Per-business monthly AI request limits are enforced. Feature-specific limits, token tracking and cost estimates are unavailable.",
+  "checkingAccess": "Checking administrator access…",
+  "accessError": "Sign in with an active Super Admin account and verify MFA before retrying."
 }

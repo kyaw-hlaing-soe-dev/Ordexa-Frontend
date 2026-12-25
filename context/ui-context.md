@@ -2,7 +2,7 @@
 
 ## Theme
 
-Use white surfaces and black typography. Keep violet accents on the homepage. Dashboard controls, navigation and focus rings use black, white and neutral grays. Keep dense screens readable during frequent tasks such as order processing, stock adjustments, and report review.
+Use white surfaces and black typography. Ordexa uses light mode on every route, including when the device prefers dark mode. Ignore legacy landing-theme preferences. The public Odexa Seller Ops homepage uses black (#000000 / #111111), white and neutral grays per the finalized 24 December 2026 brief; its tokens are scoped to the landing page. Dashboard controls, navigation and focus rings use black, white and neutral grays. Keep dense screens readable during frequent tasks such as order processing, stock adjustments, and report review.
 
 Define shared tokens in `src/styles/globals.css` with Tailwind CSS v4 `@theme` support (and printable receipt rules in `src/styles/print.css`). Feature components use shared tokens such as `bg-[var(--color-surface)]`, `text-[var(--color-text-body)]`, `border-[var(--color-border-card)]`, and `text-[var(--color-brand)]` or Tailwind theme utilities (`bg-surface`, `text-text-body`, `border-border-card`, `text-brand`).
 
@@ -27,6 +27,8 @@ Define shared tokens in `src/styles/globals.css` with Tailwind CSS v4 `@theme` s
 Use `text-on-brand` for solid brand and danger buttons. Keep printed receipts light.
 
 ## Typography
+
+Myanmar Unicode is the first-visit language. English is available through the existing language switch, and a visitor’s choice is saved locally. Use Noto Sans Myanmar first for Myanmar interface text and Roboto first for English.
 
 | Role | Font stack | Usage |
 | --- | --- | --- |

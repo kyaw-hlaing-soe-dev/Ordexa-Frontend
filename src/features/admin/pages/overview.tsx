@@ -3,21 +3,22 @@ import { Link } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { base, useAdmin, useCopy, useFilters } from '../hooks/use-admin'
 import { Metrics, Period } from '../components/controls'
-import { service } from '../services/admin.service'
-import { day } from '../mocks/data'
+import { day } from '../services/admin-demo.service'
 import { Activity } from './activity'
 import { Directory } from './directory'
-import type { AdminOverview } from '../types/admin'
 export function Overview() {
-  const { data } = useAdmin()
+  const { data, usage, usageAvailable, usageTruncated } = useAdmin()
   const { t } = useCopy()
   const { get } = useFilters()
   const start = since(get('period'))
   const shops = data.shops.filter((s) => day(s.joined) >= start)
-  const stats: AdminOverview = {
+  const stats = {
     businesses: shops.length,
-    users: data.users.filter((u) => u.active && day(u.last) >= start).length,
-    requests: totals(service.usage(data).filter((r) => r.day >= start)).requests,
+    users: data.users.filter((u) => u.active).length,
+    requests:
+      usageAvailable && !usageTruncated
+        ? totals(usage.filter((r) => r.day >= start)).requests
+        : '—',
     suspended: data.shops.filter((s) => !s.active).length,
   }
   return (
@@ -39,6 +40,11 @@ export function Overview() {
           ['suspended', stats.suspended],
         ]}
       />
+      {usageTruncated && (
+        <p role="status" className="type-secondary">
+          {t('usageTruncated')}
+        </p>
+      )}
       {(['businesses', 'activity-logs'] as const).map((k) => (
         <section key={k} className="space-y-3">
           <div className="flex items-center justify-between gap-2">

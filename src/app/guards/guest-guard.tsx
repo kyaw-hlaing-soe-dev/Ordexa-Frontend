@@ -8,7 +8,7 @@ export function GuestGuard({ children }: { children: ReactNode }) {
 
   if (session) {
     const target = activeBusinessId
-      ? APP_PATHS.appModule(activeBusinessId, 'dashboard')
+      ? APP_PATHS.businessModule(activeBusinessId, 'dashboard')
       : APP_PATHS.onboarding
     return <Navigate to={target} replace />
   }
