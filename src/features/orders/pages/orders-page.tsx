@@ -1,3 +1,4 @@
+import { OrderActionDialog } from '../components/order-action-dialog'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2, Plus } from 'lucide-react'
@@ -31,12 +32,21 @@ export function OrdersPage({ businessId, menuButton, checkoutOnly = false }: Ord
   const productsQuery = useOrderProducts(businessId)
   const mutations = useOrderMutations(businessId)
 
+  const [action, setAction] = useState<{
+    id: string
+    mode: 'edit' | 'delete'
+    businessId: string
+  } | null>(null)
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   const [screenshotOrderId, setScreenshotOrderId] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [actionFeedback, setActionFeedback] = useState<string | null>(null)
 
-  const allOrders = checkoutOnly ? [] : (ordersQuery.data?.allOrders ?? [])
+  const allOrders = ordersQuery.data?.allOrders ?? []
+  const actionOrder =
+    action?.businessId === businessId
+      ? allOrders.find((order) => order.id === action.id)
+      : undefined
   const filteredOrders = ordersQuery.data?.orders ?? []
   const selectedOrder: Order | null =
     allOrders.find((order) => order.id === selectedOrderId) ?? null
@@ -113,64 +123,55 @@ export function OrdersPage({ businessId, menuButton, checkoutOnly = false }: Ord
             </div>
           ) : null}
 
-          {!checkoutOnly && (
-            <>
-              <OrderOverviewCards overview={ordersQuery.data?.overview} />
+          <OrderOverviewCards overview={ordersQuery.data?.overview} />
 
-              <OrderFiltersBar
-                filters={filters}
-                hasActiveFilters={hasActiveFilters}
-                onUpdateFilters={updateFilters}
-                onClearFilters={clearFilters}
-                onExport={handleExport}
-                totalCount={allOrders.length}
-                filteredCount={filteredOrders.length}
-              />
+          <OrderFiltersBar
+            filters={filters}
+            hasActiveFilters={hasActiveFilters}
+            onUpdateFilters={updateFilters}
+            onClearFilters={clearFilters}
+            onExport={handleExport}
+            totalCount={allOrders.length}
+            filteredCount={filteredOrders.length}
+          />
 
-              {ordersQuery.isLoading ? (
-                <LoadingState label={t('states.loading')} />
-              ) : ordersQuery.isError ? (
-                <ErrorState
-                  title={t('states.errorTitle')}
-                  description={t('states.errorDescription')}
-                  retryLabel={t('actions.retry')}
-                  onRetry={() => void ordersQuery.refetch()}
-                />
-              ) : filteredOrders.length === 0 ? (
-                <EmptyState
-                  title={t('empty')}
-                  description={t('states.emptyDescription')}
-                  action={
-                    hasActiveFilters ? (
-                      <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
-                        {t('filters.clear')}
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={productsQuery.isPending}
-                        onClick={() => setCreateOpen(true)}
-                      >
-                        {t('actions.createManualOrder')}
-                      </Button>
-                    )
-                  }
-                />
-              ) : (
-                <OrderTable
-                  orders={filteredOrders}
-                  onViewOrder={(order) => setSelectedOrderId(order.id)}
-                  onPreviewScreenshot={(order) => setScreenshotOrderId(order.id)}
-                  onConfirmTelegramOrder={(orderId) => void handleConfirmTelegramOrder(orderId)}
-                  confirmingOrderId={
-                    mutations.confirmTelegramOrder.isPending
-                      ? (mutations.confirmTelegramOrder.variables ?? null)
-                      : null
-                  }
-                />
-              )}
-            </>
+          {ordersQuery.isLoading ? (
+            <LoadingState label={t('states.loading')} />
+          ) : ordersQuery.isError ? (
+            <ErrorState
+              title={t('states.errorTitle')}
+              description={t('states.errorDescription')}
+              retryLabel={t('actions.retry')}
+              onRetry={() => void ordersQuery.refetch()}
+            />
+          ) : filteredOrders.length === 0 ? (
+            <EmptyState
+              title={t('empty')}
+              description={t('states.emptyDescription')}
+              action={
+                hasActiveFilters ? (
+                  <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+                    {t('filters.clear')}
+                  </Button>
+                ) : (
+                  <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+                    {t('actions.createManualOrder')}
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <OrderTable
+              onAction={(order, mode) => setAction({ id: order.id, mode, businessId })}
+              orders={filteredOrders}
+              onViewOrder={(order) => setSelectedOrderId(order.id)}
+              onConfirmTelegramOrder={(orderId) => void handleConfirmTelegramOrder(orderId)}
+              confirmingOrderId={
+                mutations.confirmTelegramOrder.isPending
+                  ? (mutations.confirmTelegramOrder.variables ?? null)
+                  : null
+              }
+            />
           )}
         </div>
       </div>
@@ -191,7 +192,35 @@ export function OrdersPage({ businessId, menuButton, checkoutOnly = false }: Ord
         }
       />
 
+      {action && actionOrder && (
+        <OrderActionDialog
+          products={productsQuery.data ?? []}
+          order={actionOrder}
+          mode={action.mode}
+          pending={mutations.changeOrder.isPending}
+          onClose={() => setAction(null)}
+          onSave={(change) =>
+            mutations.changeOrder.mutate(
+              { orderId: actionOrder.id, change },
+              {
+                onSuccess: () => {
+                  setAction(null)
+                  setActionFeedback(null)
+                },
+              },
+            )
+          }
+        />
+      )}
       <PaymentScreenshotModal
+        key={businessId + ':' + screenshotOrderId}
+        onPhotoChange={(orderId, paymentScreenshot) =>
+          mutations.changeOrder.mutate(
+            { orderId, change: { paymentScreenshot } },
+            { onSuccess: () => setActionFeedback(null) },
+          )
+        }
+        saving={mutations.changeOrder.isPending}
         order={screenshotOrder}
         open={Boolean(screenshotOrder)}
         onOpenChange={(open) => {

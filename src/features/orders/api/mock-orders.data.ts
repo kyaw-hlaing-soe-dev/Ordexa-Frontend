@@ -1,36 +1,5 @@
 import type { Order, OrderProductOption } from '../types/order.types'
 
-function createReceiptSvgDataUrl(
-  provider: string,
-  amountLabel: string,
-  referenceNo: string,
-  sender: string,
-): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560">
-    <rect width="420" height="560" rx="16" fill="#f8fafc"/>
-    <rect x="20" y="20" width="380" height="520" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-    <rect x="20" y="20" width="380" height="76" rx="12" fill="#0d6efd"/>
-    <text x="210" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">${provider} Transfer Receipt</text>
-    <circle cx="210" cy="146" r="28" fill="#dcfce7"/>
-    <path d="M197 146 l9 9 l18 -18" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="210" y="196" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#64748b">Payment Successful</text>
-    <text x="210" y="236" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a">${amountLabel}</text>
-    <line x1="48" y1="268" x2="372" y2="268" stroke="#e2e8f0" stroke-dasharray="4 4"/>
-    <text x="48" y="308" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Reference No.</text>
-    <text x="372" y="308" text-anchor="end" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">${referenceNo}</text>
-    <text x="48" y="346" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Sender</text>
-    <text x="372" y="346" text-anchor="end" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">${sender}</text>
-    <text x="48" y="384" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Receiver</text>
-    <text x="372" y="384" text-anchor="end" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Ordexa Retail Store</text>
-    <text x="48" y="422" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Currency</text>
-    <text x="372" y="422" text-anchor="end" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">MMK</text>
-    <rect x="48" y="462" width="324" height="44" rx="8" fill="#eff6ff"/>
-    <text x="210" y="489" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#1d4ed8">Attached automatically via Telegram Bot</text>
-  </svg>`
-
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
-}
-
 function hoursAgoIso(hoursAgo: number): string {
   return new Date(Date.now() - hoursAgo * 60 * 60 * 1000).toISOString()
 }
@@ -84,20 +53,12 @@ export function createInitialMockOrders(businessId: string): Order[] {
       orderStatus: 'Pending',
       paymentMethod: 'KPay',
       paymentStatus: 'Prepaid',
-      paymentScreenshot: {
-        url: createReceiptSvgDataUrl('KPay', '57,000 MMK', 'KP-90481273', 'Su Myat Noe'),
-        fileName: 'kpay-receipt-1001.png',
-        uploadedAt: hoursAgoIso(1),
-        method: 'KPay',
-        referenceNo: 'KP-90481273',
-        verificationStatus: 'Pending',
-      },
       notes: 'Please call before delivery.',
       history: [
         {
           id: 'hist-1',
           status: 'Pending',
-          note: 'Order received via Telegram Bot with KPay screenshot.',
+          note: 'Order received via Telegram Bot.',
           actor: 'Telegram Bot',
           timestamp: hoursAgoIso(1),
         },
@@ -130,16 +91,6 @@ export function createInitialMockOrders(businessId: string): Order[] {
       orderStatus: 'Confirmed',
       paymentMethod: 'WavePay',
       paymentStatus: 'Prepaid',
-      paymentScreenshot: {
-        url: createReceiptSvgDataUrl('WavePay', '39,500 MMK', 'WP-55210488', 'Kyaw Zin Htet'),
-        fileName: 'wavepay-receipt-1002.png',
-        uploadedAt: hoursAgoIso(2),
-        method: 'WavePay',
-        referenceNo: 'WP-55210488',
-        verificationStatus: 'Verified',
-        verifiedBy: 'Store Admin',
-        verifiedAt: hoursAgoIso(1),
-      },
       history: [
         {
           id: 'hist-2',
@@ -235,16 +186,6 @@ export function createInitialMockOrders(businessId: string): Order[] {
       orderStatus: 'Delivered',
       paymentMethod: 'KPay',
       paymentStatus: 'Prepaid',
-      paymentScreenshot: {
-        url: createReceiptSvgDataUrl('KPay', '26,000 MMK', 'KP-77319002', 'Aung Thu Ya'),
-        fileName: 'kpay-receipt-1004.png',
-        uploadedAt: daysAgoIso(3),
-        method: 'KPay',
-        referenceNo: 'KP-77319002',
-        verificationStatus: 'Verified',
-        verifiedBy: 'Store Admin',
-        verifiedAt: daysAgoIso(3),
-      },
       history: [
         {
           id: 'hist-7',

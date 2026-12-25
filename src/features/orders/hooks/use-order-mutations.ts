@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  changeDemoOrder,
+  type OrderChange,
   confirmTelegramOrder,
   createManualOrder,
   updateOrderStatus,
@@ -35,7 +37,13 @@ export function useOrderMutations(businessId: string) {
     onSuccess: invalidateOrders,
   })
 
+  const changeOrder = useMutation({
+    mutationFn: ({ orderId, change }: { orderId: string; change: OrderChange }) =>
+      changeDemoOrder(businessId, orderId, change),
+    onSuccess: invalidateOrders,
+  })
   return {
+    changeOrder,
     createOrder: createMutation,
     updateStatus: statusMutation,
     confirmTelegramOrder: confirmTelegramMutation,

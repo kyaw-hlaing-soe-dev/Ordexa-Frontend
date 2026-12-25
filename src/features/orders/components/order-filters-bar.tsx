@@ -57,20 +57,24 @@ export function OrderFiltersBar({
 
   return (
     <WorkspaceCard contentClassName="space-y-3">
-      <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-[1fr_auto_auto]">
+      <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-[1fr_auto_auto]">
         <SearchInput
+          className="min-h-9 py-1.5 text-sm"
           value={filters.search}
           onChange={(e) => onUpdateFilters({ search: e.target.value })}
           placeholder={t('filters.searchPlaceholder')}
           aria-label={t('filters.searchPlaceholder')}
-          wrapperClassName="max-w-none col-span-2 @3xl:col-span-1"
+          wrapperClassName="max-w-none col-span-2 @3xl:col-span-1 @3xl:max-w-[92%]"
         />
 
         <Select
           value={filters.datePreset}
           onValueChange={(value) => onUpdateFilters({ datePreset: value as DateFilterPreset })}
         >
-          <SelectTrigger aria-label={t('filters.dateRangeLabel')}>
+          <SelectTrigger
+            className="min-h-9 py-1.5 text-sm"
+            aria-label={t('filters.dateRangeLabel')}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -89,7 +93,7 @@ export function OrderFiltersBar({
             if (item) onExport(item.format, item.scope)
           }}
         >
-          <SelectTrigger aria-label={t('export.label')}>
+          <SelectTrigger className="min-h-9 py-1.5 text-sm" aria-label={t('export.label')}>
             <Download aria-hidden="true" className="hidden size-4 @lg:block" />
             <SelectValue placeholder={t('export.label')} />
           </SelectTrigger>
@@ -107,14 +111,14 @@ export function OrderFiltersBar({
         </Select>
       </div>
       {filters.datePreset === 'custom' ? (
-        <div className="grid gap-3 @lg:grid-cols-2">
+        <div className="grid gap-2 @lg:grid-cols-2">
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--color-label)]">
             <span>{t('dateFilters.from')}</span>
             <Input
               type="date"
               value={filters.startDate}
               onChange={(e) => onUpdateFilters({ startDate: e.target.value })}
-              className="min-w-0"
+              className="min-w-0 min-h-9 py-1.5"
             />
           </label>
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--color-label)]">
@@ -123,7 +127,7 @@ export function OrderFiltersBar({
               type="date"
               value={filters.endDate}
               onChange={(e) => onUpdateFilters({ endDate: e.target.value })}
-              className="min-w-0"
+              className="min-w-0 min-h-9 py-1.5"
             />
           </label>
         </div>
@@ -131,6 +135,7 @@ export function OrderFiltersBar({
       <Button
         type="button"
         variant="secondary"
+        size="sm"
         className="w-full @2xl:hidden"
         aria-controls="order-filters"
         aria-expanded={expanded}
@@ -142,13 +147,13 @@ export function OrderFiltersBar({
       </Button>
       <div
         id="order-filters"
-        className={`${expanded ? 'grid' : 'hidden'} gap-3 @2xl:grid @2xl:grid-cols-3`}
+        className={`${expanded ? 'grid' : 'hidden'} gap-2 @2xl:grid @2xl:grid-cols-3`}
       >
         <Select
           value={filters.source}
           onValueChange={(value) => onUpdateFilters({ source: value as OrderSource | 'all' })}
         >
-          <SelectTrigger className="w-full" aria-label={t('filters.source')}>
+          <SelectTrigger className="w-full min-h-9 py-1.5 text-sm" aria-label={t('filters.source')}>
             <SelectValue placeholder={t('filters.source')} />
           </SelectTrigger>
           <SelectContent>
@@ -165,7 +170,10 @@ export function OrderFiltersBar({
           value={filters.orderStatus}
           onValueChange={(value) => onUpdateFilters({ orderStatus: value as OrderStatus | 'all' })}
         >
-          <SelectTrigger className="w-full" aria-label={t('filters.orderStatus')}>
+          <SelectTrigger
+            className="w-full min-h-9 py-1.5 text-sm"
+            aria-label={t('filters.orderStatus')}
+          >
             <SelectValue placeholder={t('filters.orderStatus')} />
           </SelectTrigger>
           <SelectContent>
@@ -184,7 +192,10 @@ export function OrderFiltersBar({
             onUpdateFilters({ paymentStatus: value as PaymentStatus | 'all' })
           }
         >
-          <SelectTrigger className="w-full" aria-label={t('filters.paymentStatus')}>
+          <SelectTrigger
+            className="w-full min-h-9 py-1.5 text-sm"
+            aria-label={t('filters.paymentStatus')}
+          >
             <SelectValue placeholder={t('filters.paymentStatus')} />
           </SelectTrigger>
           <SelectContent>
