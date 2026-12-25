@@ -20,6 +20,8 @@ import myOrders from '../locales/my/orders.json'
 import myEmployees from '../locales/my/employees.json'
 import enSalesAssistant from '../locales/en/sales-assistant.json'
 import mySalesAssistant from '../locales/my/sales-assistant.json'
+import enInsightsReports from '../locales/en/insights-reports.json'
+import myInsightsReports from '../locales/my/insights-reports.json'
 
 export type AppLanguage = 'my' | 'en'
 
@@ -67,6 +69,7 @@ if (!i18n.isInitialized) {
         orders: enOrders,
         employees: enEmployees,
         salesAssistant: enSalesAssistant,
+        insightsReports: enInsightsReports,
       },
       my: {
         common: myCommon,
@@ -79,6 +82,7 @@ if (!i18n.isInitialized) {
         orders: myOrders,
         employees: myEmployees,
         salesAssistant: mySalesAssistant,
+        insightsReports: myInsightsReports,
       },
     },
     lng: initialLanguage,

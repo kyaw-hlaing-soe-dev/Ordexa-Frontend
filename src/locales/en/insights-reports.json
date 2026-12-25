@@ -1,0 +1,91 @@
+{
+  "title": "Sales Overview",
+  "description": "Track your business performance and sales.",
+  "developmentSample": "Development sample data",
+  "export": {
+    "label": "Export",
+    "options": "Export formats",
+    "summaryCsv": "Export Summary CSV",
+    "pdf": "Export PDF",
+    "reportSummary": "Report Summary",
+    "reportTitle": "Report title",
+    "dateRange": "Date range",
+    "metric": "Metric",
+    "value": "Value",
+    "invalidRange": "Custom date range (dates incomplete or invalid)",
+    "csvSuccess": "CSV report downloaded.",
+    "pdfReady": "PDF report opened in the print dialog. Choose Save as PDF to download.",
+    "error": "The report could not be exported. Please try again."
+  },
+  "summarySection": "Products and order summary",
+  "print": {
+    "selectedRange": "Selected date range"
+  },
+  "dateRange": {
+    "label": "Date range",
+    "customLegend": "Choose a custom date range",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "presets": {
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year",
+      "custom": "Custom"
+    },
+    "errors": {
+      "incomplete": "Choose both a start date and an end date.",
+      "invalid": "The start date must be on or before the end date."
+    }
+  },
+  "metrics": {
+    "ariaLabel": "Sales summary",
+    "totalSales": "Total Sales",
+    "totalOrders": "Total Orders",
+    "averageOrderValue": "Average Order Value",
+    "productsSold": "Products Sold"
+  },
+  "chart": {
+    "title": "Sales Trend",
+    "description": "Daily completed sales for the selected dates.",
+    "salesLabel": "Sales",
+    "accessibleSummary": "Daily completed sales in the selected date range.",
+    "emptyTitle": "No sales in this date range",
+    "emptyDescription": "Choose another date range to view sales activity."
+  },
+  "topProducts": {
+    "title": "Top-Selling Products",
+    "quantity": "{{count}} sold",
+    "totalSales": "Total Sales (MMK)",
+    "empty": "No completed product sales in this date range."
+  },
+  "orderSummary": {
+    "title": "Order Summary",
+    "status": "Status",
+    "count": "Orders",
+    "completed": "Completed",
+    "pending": "Pending",
+    "cancelled": "Cancelled"
+  },
+  "transactions": {
+    "title": "Sales Transactions",
+    "description": "Completed sales only",
+    "dateRangeLabel": "Transaction date range",
+    "count": "{{count}} completed orders",
+    "exportCsv": "Export CSV",
+    "csvSuccess": "Sales transactions CSV downloaded.",
+    "orderId": "Order ID",
+    "date": "Date",
+    "orderDate": "Order Date",
+    "customer": "Customer",
+    "items": "Items",
+    "totalAmount": "Total Amount",
+    "productName": "Product Name",
+    "quantity": "Quantity",
+    "lineTotal": "Line Total (MMK)",
+    "orderTotal": "Order Total (MMK)",
+    "emptyTitle": "No completed sales in this date range",
+    "emptyDescription": "Completed orders will appear here when they match the selected dates."
+  }
+}

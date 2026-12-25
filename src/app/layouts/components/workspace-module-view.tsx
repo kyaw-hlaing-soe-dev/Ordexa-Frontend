@@ -20,6 +20,10 @@ const SalesAssistantPage = lazy(async () => ({
   default: (await import('@/features/sales-assistant')).SalesAssistantPage,
 }))
 
+const SalesOverviewPage = lazy(async () => ({
+  default: (await import('@/features/insights-reports')).SalesOverviewPage,
+}))
+
 interface WorkspaceModuleViewProps {
   businessId: string
   module: string
@@ -118,6 +122,13 @@ export function WorkspaceModuleView({
       return (
         <Suspense fallback={<LoadingState label={title} />}>
           <SalesAssistantPage businessId={businessId} title={title} menuButton={menuButton} />
+        </Suspense>
+      )
+
+    case 'sales-overview':
+      return (
+        <Suspense fallback={<LoadingState label={title} />}>
+          <SalesOverviewPage menuButton={menuButton} />
         </Suspense>
       )
 

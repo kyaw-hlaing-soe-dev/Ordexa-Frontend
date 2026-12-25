@@ -44,6 +44,18 @@ export const WORKSPACE_GROUPS: readonly WorkspaceGroup[] = [
     ],
   },
   {
+    en: 'Insights & Reports',
+    my: 'အချက်အလက်နှင့် အစီရင်ခံစာများ',
+    items: [
+      {
+        path: 'sales-overview',
+        icon: ChartBar,
+        en: 'Sales Overview',
+        my: 'အရောင်းအကျဉ်းချုပ်',
+      },
+    ],
+  },
+  {
     en: 'Management',
     my: 'စီမံခန့်ခွဲရေး',
     items: [

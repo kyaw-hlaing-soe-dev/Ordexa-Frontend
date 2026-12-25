@@ -37,9 +37,11 @@ describe('DashboardLayout workspace navigation', () => {
     expect(
       screen.queryByRole('link', { name: /point of sale|^inventory$/i }),
     ).not.toBeInTheDocument()
-    for (const title of ['Overview', 'Sales & Operations', 'Marketing', 'Management']) {
+    for (const title of ['Overview', 'Sales & Operations', 'Insights & Reports', 'Management']) {
       expect(screen.getAllByRole('heading', { name: title })[0]).toBeVisible()
     }
+    await user.click(screen.getAllByRole('link', { name: 'Sales Overview' })[0])
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sales Overview' })).toBeVisible()
     await user.click(screen.getAllByRole('link', { name: 'Sales Assistant' })[0])
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Sales Assistant' }),
@@ -53,6 +55,20 @@ describe('DashboardLayout workspace navigation', () => {
     const sidebar = screen.getByRole('complementary')
     expect(sidebar.querySelector('.odexa-logo')).toHaveAttribute('viewBox', '0 0 100 100')
     expect(sidebar.querySelector('[aria-expanded]')).toBeNull()
+  })
+
+  it('opens Sales Overview from the Insights & Reports sidebar', async () => {
+    window.localStorage.setItem('landing-language', 'en')
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/businesses/demo/dashboard']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(await screen.findByRole('link', { name: 'Sales Overview' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sales Overview' })).toBeVisible()
   })
 
   it('opens the combined products page for inventory bookmarks', async () => {

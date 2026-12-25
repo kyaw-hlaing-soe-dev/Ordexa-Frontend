@@ -1,5 +1,22 @@
 import { expect, it } from 'vitest'
-import { canOpenModule, findDestination } from './navigation'
+import { canOpenModule, findDestination, WORKSPACE_GROUPS } from './navigation'
+
+it('places Sales Overview under Insights & Reports before Management', () => {
+  expect(WORKSPACE_GROUPS.map((group) => group.en)).toEqual([
+    'Overview',
+    'Sales & Operations',
+    'Insights & Reports',
+    'Management',
+  ])
+  expect(WORKSPACE_GROUPS[2]?.items.map((item) => item.path)).toEqual(['sales-overview'])
+  expect(findDestination('sales-overview')?.en).toBe('Sales Overview')
+})
+
+it('does not expose Sales Overview to staff', () => {
+  expect(canOpenModule('sales-overview', 'STAFF')).toBe(false)
+  expect(canOpenModule('sales-overview', 'MANAGER')).toBe(true)
+  expect(canOpenModule('sales-overview', 'OWNER')).toBe(true)
+})
 
 it.each(['marketing-analyst', 'marketing-planner', 'performance'])(
   'removes %s from workspace destinations',

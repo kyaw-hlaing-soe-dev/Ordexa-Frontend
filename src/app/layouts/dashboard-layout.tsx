@@ -13,7 +13,14 @@ import { AppSidebar } from './components/app-sidebar'
 import { SidebarControls } from './components/sidebar-controls'
 import { WorkspaceModuleView } from './components/workspace-module-view'
 
-const HEADER_MODULES = new Set(['products', 'orders', 'profile', 'dashboard', 'sales-assistant'])
+const HEADER_MODULES = new Set([
+  'products',
+  'orders',
+  'profile',
+  'dashboard',
+  'sales-assistant',
+  'sales-overview',
+])
 
 export function DashboardLayout() {
   const { businessId, module } = useParams()
