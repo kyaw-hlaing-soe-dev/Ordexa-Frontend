@@ -1,7 +1,5 @@
 import enBusiness from '../locales/en/business.json'
 import myBusiness from '../locales/my/business.json'
-import myPerformance from '../locales/my/performance.json'
-import enPerformance from '../locales/en/performance.json'
 import myDashboard from '../locales/my/dashboard.json'
 import enDashboard from '../locales/en/dashboard.json'
 import enAnalyst from '../locales/en/analyst.json'
@@ -20,10 +18,10 @@ import myAuth from '../locales/my/auth.json'
 import myProducts from '../locales/my/products.json'
 import myOrders from '../locales/my/orders.json'
 import myEmployees from '../locales/my/employees.json'
-import enMarketingPlanner from '../locales/en/marketing-planner.json'
-import myMarketingPlanner from '../locales/my/marketing-planner.json'
 import enSalesAssistant from '../locales/en/sales-assistant.json'
 import mySalesAssistant from '../locales/my/sales-assistant.json'
+import enInsightsReports from '../locales/en/insights-reports.json'
+import myInsightsReports from '../locales/my/insights-reports.json'
 
 export type AppLanguage = 'my' | 'en'
 
@@ -66,13 +64,12 @@ if (!i18n.isInitialized) {
         analyst: enAnalyst,
         business: enBusiness,
         dashboard: enDashboard,
-        performance: enPerformance,
         auth: enAuth,
         products: enProducts,
         orders: enOrders,
         employees: enEmployees,
-        marketingPlanner: enMarketingPlanner,
         salesAssistant: enSalesAssistant,
+        insightsReports: enInsightsReports,
       },
       my: {
         common: myCommon,
@@ -80,13 +77,12 @@ if (!i18n.isInitialized) {
         analyst: myAnalyst,
         business: myBusiness,
         dashboard: myDashboard,
-        performance: myPerformance,
         auth: myAuth,
         products: myProducts,
         orders: myOrders,
         employees: myEmployees,
-        marketingPlanner: myMarketingPlanner,
         salesAssistant: mySalesAssistant,
+        insightsReports: myInsightsReports,
       },
     },
     lng: initialLanguage,

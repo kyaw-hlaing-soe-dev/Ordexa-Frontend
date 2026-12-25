@@ -8,8 +8,6 @@
 | Products, inventory, customers, orders | Own feature API, hooks and shared types. Orders may consume public product and customer selectors | Private repositories, stock arithmetic and cross-feature deep imports |
 | Dashboard | Analytics public views and shared | Recomputing sales from paginated orders |
 | Sales Assistant | Own handover API and shared | Browser-held bot credentials |
-| Marketing Analyst | Own research API and shared | Provider access from the browser |
-| Marketing Planner | Own API, public Analyst report picker and shared | Publishing, spending or modifying evidence |
 | Analytics and settings | Own APIs and shared | Writes to operational data from analytics |
 | Shared | Shared only and third-party libraries | App, features, locale bundles and backend source |
 | Locales | Resource files and i18next | App, features and shared |

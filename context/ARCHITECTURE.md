@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- |
 | src/main.tsx and src/app/App.tsx | BrowserRouter, global styles and provider composition |
 | src/app | Router, guards, layouts, providers, error pages and application configuration |
-| src/features | landing, auth, business-profile, dashboard, products, inventory, customers, orders, analytics, sales-assistant, marketing-analyst, marketing-planner and settings as delivered |
+| src/features | landing, auth, business-profile, dashboard, products, inventory, customers, orders, analytics, sales-assistant and settings as delivered |
 | src/shared | HTTP transport, generated types, reusable UI, feedback, forms, charts, utilities and preference store |
 | src/i18n, src/locales and src/styles | Existing en/my namespaces, i18next initialization and CSS variables |
 | tests | MSW fixtures, integration checks and Playwright journeys |

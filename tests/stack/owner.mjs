@@ -64,16 +64,7 @@ try {
     await expect(page.getByText(fields.name, { exact: false }).first()).toBeVisible()
   }
   await verifyOrder(page, prefix, sku)
-  for (const name of [
-    'dashboard',
-    'orders',
-    'members',
-    'profile',
-    'performance',
-    'marketing-planner',
-    'marketing-analyst',
-    'sales-assistant',
-  ]) {
+  for (const name of ['dashboard', 'orders', 'members', 'profile', 'sales-assistant']) {
     await page.goto(prefix + name)
     await page.waitForLoadState('networkidle')
     await expect(page.locator('main')).toBeVisible()

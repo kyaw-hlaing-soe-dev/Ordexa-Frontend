@@ -30,7 +30,7 @@ export function AppSidebar({ role, businessId, lang, collapsed, onSelect }: AppS
         <div className={labelClass}>
           <strong className="text-lg tracking-tight">Ordexa</strong>
           <p className="text-caption leading-6 text-muted-text">
-            {lang === 'en' ? 'Sales & Marketing Workspace' : 'အရောင်းနှင့် စျေးကွက်ရှာဖွေရေး'}
+            {lang === 'en' ? 'Sales Workspace' : 'အရောင်းလုပ်ငန်းခွင်'}
           </p>
         </div>
       </div>

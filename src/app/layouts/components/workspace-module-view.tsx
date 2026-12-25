@@ -12,24 +12,16 @@ const InventoryPage = lazy(async () => ({
   default: (await import('@/features/products')).InventoryPage,
 }))
 
-const PerformancePage = lazy(async () => ({
-  default: (await import('@/features/performance-analytics')).PerformancePage,
-}))
-
-const MarketingAnalystPage = lazy(async () => ({
-  default: (await import('@/features/marketing-analyst')).MarketingAnalystPage,
-}))
-
-const MarketingPlannerPage = lazy(async () => ({
-  default: (await import('@/features/marketing-planner')).MarketingPlannerPage,
-}))
-
 const OrdersPage = lazy(async () => ({
   default: (await import('@/features/orders')).OrdersPage,
 }))
 
 const SalesAssistantPage = lazy(async () => ({
   default: (await import('@/features/sales-assistant')).SalesAssistantPage,
+}))
+
+const SalesOverviewPage = lazy(async () => ({
+  default: (await import('@/features/insights-reports')).SalesOverviewPage,
 }))
 
 interface WorkspaceModuleViewProps {
@@ -41,7 +33,6 @@ interface WorkspaceModuleViewProps {
   liveBusiness?: { id: string; name: string; role: string }
   currentUserId?: string
   demoShop?: NonNullable<ReturnType<typeof useBusinessProfile>['data']>
-  isProfilePending: boolean
 }
 
 export function WorkspaceModuleView({
@@ -53,7 +44,6 @@ export function WorkspaceModuleView({
   liveBusiness,
   currentUserId,
   demoShop,
-  isProfilePending,
 }: WorkspaceModuleViewProps) {
   switch (module) {
     case 'dashboard':
@@ -128,19 +118,6 @@ export function WorkspaceModuleView({
         />
       )
 
-    case 'performance':
-      return (
-        <Suspense fallback={<LoadingState label={title} />}>
-          <PerformancePage
-            key={businessId}
-            businessId={businessId}
-            title={title}
-            menuButton={menuButton}
-            lang={lang}
-          />
-        </Suspense>
-      )
-
     case 'sales-assistant':
       return (
         <Suspense fallback={<LoadingState label={title} />}>
@@ -148,33 +125,10 @@ export function WorkspaceModuleView({
         </Suspense>
       )
 
-    case 'marketing-analyst':
+    case 'sales-overview':
       return (
         <Suspense fallback={<LoadingState label={title} />}>
-          {isProfilePending ? (
-            <LoadingState label={title} />
-          ) : (
-            <MarketingAnalystPage
-              shop={
-                demoShop
-                  ? {
-                      category: demoShop.category,
-                      products: demoShop.products.map((item) => item.name),
-                    }
-                  : undefined
-              }
-              menuButton={menuButton}
-              key={businessId}
-              businessId={businessId}
-            />
-          )}
-        </Suspense>
-      )
-
-    case 'marketing-planner':
-      return (
-        <Suspense fallback={<LoadingState label={title} />}>
-          <MarketingPlannerPage key={businessId} businessId={businessId} />
+          <SalesOverviewPage menuButton={menuButton} />
         </Suspense>
       )
 
