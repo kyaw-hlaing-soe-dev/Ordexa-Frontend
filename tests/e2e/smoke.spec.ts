@@ -33,7 +33,8 @@ test('uses Myanmar and light surfaces on first visit even with a legacy dark pre
   for (const path of ['/', '/login', '/businesses/demo/dashboard', '/admin/demo']) {
     await page.goto(path)
     await expect(page.locator('html')).toHaveAttribute('lang', 'my')
-    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'only light')
+    await expect(page.locator('html')).toHaveCSS('color-scheme', /^(only light|light only)$/)
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     await expect(page.locator('#root')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   }
@@ -49,6 +50,10 @@ test('uses Myanmar and light surfaces on first visit even with a legacy dark pre
   await page.goto('/businesses/demo/dashboard')
   await expect(page.locator('html')).toHaveAttribute('lang', 'my')
   await expect(page.getByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeVisible()
+  await expect(page.locator('.dashboard-layout main')).toHaveCSS(
+    'background-color',
+    'rgb(245, 245, 246)',
+  )
 })
 
 test('seller workflow fits both languages on mobile and desktop and respects reduced motion', async ({

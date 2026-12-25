@@ -1,5 +1,6 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('../');
 @import 'tw-animate-css';
+@source '../../index.html';
 
 @font-face {
   font-family: Roboto;
@@ -70,7 +71,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
 
   --brand: var(--color-brand);
   --blue-ink: var(--color-brand-hover);
