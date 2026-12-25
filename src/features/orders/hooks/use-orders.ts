@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { listOrderProducts, listVisibleOrders } from '../api/orders.api'
+import { listOrderProducts, listOrders } from '../api/orders.api'
 import { ordersKeys } from '../api/orders.keys'
 import type { OrderFilters } from '../types/order.types'
 

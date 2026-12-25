@@ -265,3 +265,7 @@ Applied the owner's blue/orange/green/violet button reference in landing CSS and
 ## Blue, black and white Telegram mascot - 24 December 2026
 
 Changed the bot to a Telegram-blue body/antenna, white head and hand, and black outlines/face at the owner's request. Its label icon is blue and its shadow neutral. The scene and animation behavior are unchanged. Reviewed a Chrome mascot screenshot; targeted lint/formatting and the TypeScript production build pass. Existing bundle warning remains.
+
+## Frontend CI repair — 25 December 2026
+
+Based on cd6827a. Repaired directory actions, sales date typing and demo order isolation. Local npm scripts on Node 26 passed lint, formatting, type checking, 86 tests, API regeneration without drift and production build. Vite flagged the main bundle size. Docker was unavailable and hosted Node 22 CI remains unverified.
