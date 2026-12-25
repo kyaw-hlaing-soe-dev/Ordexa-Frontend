@@ -1,3 +1,4 @@
+import { LanguageSettings } from './components/language-settings'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -130,6 +131,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           }
         />
         <div className="mx-auto max-w-6xl space-y-6 p-panel [overflow-wrap:anywhere] md:p-6">
+          {section === 'settings' && <LanguageSettings />}
           {children}
         </div>
       </main>

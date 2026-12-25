@@ -87,5 +87,5 @@ export function getDestinationTitle(destination: WorkspaceDestination, lang: Lan
 export function canOpenModule(path: string, role?: import('@/features/auth').BusinessRole) {
   if (!role || role === 'OWNER') return true
   if (['members', 'sales-assistant'].includes(path)) return false
-  return role === 'MANAGER' || ['dashboard', 'orders', 'products', 'profile'].includes(path)
+  return role === 'MANAGER' || ['dashboard', 'orders', 'products', 'profile', 'settings'].includes(path)
 }
