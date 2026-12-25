@@ -105,22 +105,14 @@ export function ShopDirectory({
               <Button
                 onClick={() => {
                   save.reset()
+                  setProductAction('edit')
                   setOpen('')
                 }}
               >
-                {my ? 'အသစ်ထည့်မယ်' : 'Add new'}
+                {kind === 'products' ? t('addProduct') : my ? 'အသစ်ထည့်မယ်' : 'Add new'}
               </Button>
-            )}
-            <Button
-              onClick={() => {
-                save.reset()
-                setProductAction('edit')
-                setOpen('')
-              }}
-            >
-              {kind === 'products' ? t('addProduct') : my ? 'အသစ်ထည့်မယ်' : 'Add new'}
-            </Button>
-          </div>
+            </div>
+          )
         }
       />
       <div className="mx-auto flex max-w-6xl flex-col gap-4 p-panel md:p-6">
