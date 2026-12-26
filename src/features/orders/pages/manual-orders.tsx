@@ -319,7 +319,10 @@ export function ManualOrders({
             </button>
           )}
           {message && (
-            <p className="rounded-xl bg-red-50 p-3 text-red-800" role="alert">
+            <p
+              className="rounded-xl border-l-4 border-black bg-neutral-100 p-3 text-black"
+              role="alert"
+            >
               {message}
             </p>
           )}
@@ -341,7 +344,7 @@ export function ManualOrders({
             />
           ) : (
             <section className="justify-items-center py-16!">
-              <ClipboardList size={38} color="#7992aa" />
+              <ClipboardList size={38} color="#666666" />
               {t(
                 'Choose an order to see details or start a new order.',
                 'အော်ဒါတစ်ခုရွေးပါ သို့မဟုတ် အသစ်တင်ပါ။',

@@ -63,7 +63,7 @@ export function ManualDetail({
           <MapPin size={15} />
           {o.deliveryAddress}
         </div>
-        {o.notes && <p className="mt-2 rounded-lg bg-amber-50 p-2">{o.notes}</p>}
+        {o.notes && <p className="mt-2 rounded-lg bg-neutral-100 p-2">{o.notes}</p>}
       </div>
       <div className="order-lines">
         {o.items.map((i) => (
