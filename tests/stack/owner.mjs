@@ -46,11 +46,22 @@ try {
     },
   })) {
     await page.goto(prefix + kind)
-    await page.getByRole('button', { name: 'Add new' }).click()
-    for (const [name, value] of Object.entries(fields))
-      await page.locator('form input[name=' + name + ']').fill(value)
+    if (kind === 'products') {
+      await page.getByRole('button', { name: 'Add product', exact: true }).click()
+      const dialog = page.getByRole('dialog')
+      await dialog.getByLabel('Product name').fill(fields.name)
+      await dialog.getByLabel('SKU').fill(sku)
+      await dialog.getByLabel('Price (MMK)').fill(fields.price)
+      await dialog.getByLabel('Opening stock').fill(fields.stock)
+    } else {
+      await page.getByRole('button', { name: 'Add new' }).click()
+      for (const [name, value] of Object.entries(fields))
+        await page.locator('form input[name=' + name + ']').fill(value)
+    }
     const saved = page.waitForResponse(
-      (r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/' + kind),
+      (r) =>
+        r.request().method() === 'POST' &&
+        new URL(r.url()).pathname.endsWith(kind === 'products' ? '/products/batch' : '/customers'),
     )
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     expect((await saved).status()).toBe(201)
@@ -61,10 +72,19 @@ try {
     )
     await page.reload()
     expect((await reloaded).ok()).toBe(true)
-    await expect(page.getByText(fields.name, { exact: false }).first()).toBeVisible()
+    await expect(
+      page.getByText(fields.name, { exact: false }).filter({ visible: true }).first(),
+    ).toBeVisible()
   }
   await verifyOrder(page, prefix, sku)
-  for (const name of ['dashboard', 'orders', 'members', 'profile', 'sales-assistant']) {
+  for (const name of [
+    'dashboard',
+    'orders',
+    'sales-overview',
+    'members',
+    'profile',
+    'sales-assistant',
+  ]) {
     await page.goto(prefix + name)
     await page.waitForLoadState('networkidle')
     await expect(page.locator('main')).toBeVisible()
@@ -78,8 +98,7 @@ try {
     'orders',
     'members',
     'profile',
-    'performance',
-    'marketing-planner/plans',
+    'sales-overview',
     'sales-assistant/configuration',
   ]) {
     expect(reads.has(scope + path), 'Missing authenticated read for ' + path).toBe(true)
@@ -115,8 +134,15 @@ try {
     await expect(staff.getByLabel('Customer name')).toBeVisible()
     expect(deniedReads).toEqual([])
     await staff.goto(prefix + 'products')
-    await expect(staff.getByText(new RegExp('တီရှပ် ' + sku)).first()).toBeVisible()
-    await expect(staff.getByRole('button', { name: /Add new|Adjust stock/ })).toHaveCount(0)
+    await expect(
+      staff
+        .getByText(new RegExp('တီရှပ် ' + sku))
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible()
+    await expect(
+      staff.getByRole('button', { name: /Add new|Add product|Adjust stock/ }),
+    ).toHaveCount(0)
     await staff.goto(prefix + 'members')
     await staff.waitForURL(prefix + 'dashboard')
     await expect(staff.locator('a[href$="/members"]')).toHaveCount(0)
