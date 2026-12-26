@@ -1,3 +1,4 @@
+import { TableToolbar } from '@/shared/components/data-table/data-table'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
@@ -67,7 +68,7 @@ function SalesDateRangeControls({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <TableToolbar>
         <div className="min-w-0 flex-1">
           {showLabel ? (
             <p className="mb-2 text-sm font-semibold text-label">{t('dateRange.label')}</p>
@@ -93,7 +94,7 @@ function SalesDateRangeControls({
           </div>
         </div>
         <div className="ml-auto shrink-0">{actions}</div>
-      </div>
+      </TableToolbar>
 
       {dateRange.preset === 'custom' ? (
         <fieldset className="min-w-0">

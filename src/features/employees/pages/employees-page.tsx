@@ -1,3 +1,4 @@
+import { Table } from '@/shared/components/data-table/table'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/shared/components/feedback/empty-state'
@@ -45,8 +46,8 @@ export function EmployeesPage({
         ) : members.length === 0 ? (
           <EmptyState title={t('empty')} />
         ) : (
-          <div className="overflow-x-auto rounded-ds-lg border bg-surface">
-            <table className="w-full min-w-[42rem] text-left text-sm">
+          <div className="@container overflow-hidden rounded-ds-lg border bg-surface">
+            <Table className="member-table">
               <thead className="border-b bg-surface-shell text-muted-text">
                 <tr>
                   {['employee', 'email', 'role', 'status', 'joined', 'manage'].map((key) => (
@@ -61,9 +62,13 @@ export function EmployeesPage({
                   const editable = member.role !== 'OWNER' && member.userId !== currentUserId
                   return (
                     <tr key={member.id}>
-                      <td className="px-4 py-3 font-medium">{member.name}</td>
-                      <td className="px-4 py-3">{member.email ?? '—'}</td>
-                      <td className="px-4 py-3">
+                      <td data-label={t('employee')} className="px-4 py-3 font-medium">
+                        {member.name}
+                      </td>
+                      <td data-label={t('email')} className="px-4 py-3">
+                        {member.email ?? '—'}
+                      </td>
+                      <td data-label={t('role')} className="px-4 py-3">
                         {editable ? (
                           <select
                             className="field-control min-w-32"
@@ -84,13 +89,15 @@ export function EmployeesPage({
                           t(member.role)
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label={t('status')} className="px-4 py-3">
                         <Badge variant={member.status === 'ACTIVE' ? 'success' : 'danger'}>
                           {t(member.status === 'ACTIVE' ? 'active' : 'suspended')}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3">{formatYangonDate(member.joinedAt, lang)}</td>
-                      <td className="px-4 py-3">
+                      <td data-label={t('joined')} className="px-4 py-3">
+                        {formatYangonDate(member.joinedAt, lang)}
+                      </td>
+                      <td data-label={t('manage')} className="px-4 py-3">
                         {editable && (
                           <Button
                             variant={member.status === 'ACTIVE' ? 'outline' : 'default'}
@@ -106,7 +113,7 @@ export function EmployeesPage({
                   )
                 })}
               </tbody>
-            </table>
+            </Table>
           </div>
         )}
         {mutation.isError && (

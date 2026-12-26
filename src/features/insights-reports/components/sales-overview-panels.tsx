@@ -1,3 +1,4 @@
+import { Table } from '@/shared/components/data-table/table'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MoneyDisplay } from '@/shared/components/common/money-display'
@@ -128,7 +129,7 @@ export function SalesTransactionsTable({
       {transactions.length ? (
         <>
           <div className="mt-4 hidden overflow-x-auto @5xl:block">
-            <table className="w-full border-collapse text-left text-sm">
+            <Table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-y border-border-card bg-surface-shell text-xs font-semibold text-label">
                   <th scope="col" className="px-3 py-2.5">
@@ -165,7 +166,7 @@ export function SalesTransactionsTable({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
 
           <div className="grid gap-3 px-panel pb-panel @xl:grid-cols-2 @5xl:hidden">
