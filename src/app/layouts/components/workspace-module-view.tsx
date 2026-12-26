@@ -90,18 +90,16 @@ export function WorkspaceModuleView({
       )
 
     case 'customers':
-      return liveBusiness ? (
+      return (
         <Suspense fallback={<LoadingState label={title} />}>
           <ShopDirectory
-            key={liveBusiness.id + module}
+            key={businessId + module}
             kind="customers"
-            businessId={liveBusiness.id}
+            businessId={businessId}
             title={title}
             menuButton={menuButton}
           />
         </Suspense>
-      ) : (
-        <WorkspaceModulePage title={title} />
       )
 
     case 'members':

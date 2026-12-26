@@ -1,28 +1,22 @@
 import { apiClient } from '@/shared/api/client'
 import { command } from '@/shared/api/command'
-import type { operations } from '@/shared/api/generated/schema'
-export type Change = operations['previewCorrection']['requestBody']['content']['application/json']
-export type Profile =
-  operations['getCustomer']['responses'][200]['content']['application/json']['data']
-export type Buyer =
-  operations['createCustomer']['responses'][201]['content']['application/json']['data']
-export type PastOrder = Profile['history']['rows'][number]
-export type Address = Buyer['addresses'][number]
-export type Review =
-  operations['previewCorrection']['responses'][201]['content']['application/json']['data']
+import type { Change, Profile, Buyer, Address, Review } from '../types/customer'
+export type { Change, Profile, Buyer, Address, Review, PastOrder } from '../types/customer'
 const directory = (shop: string) => '/businesses/' + encodeURIComponent(shop) + '/customers'
 export async function profile(shop: string, id: string, page = 1) {
+  if (shop === 'demo') return (await import('./customer-preview')).profile(id, page)
   return (
     await apiClient.get<{ data: Profile }>(
       directory(shop) + '/' + encodeURIComponent(id) + '?page=' + page,
     )
   ).data
 }
-export function saveCustomer(
+export async function saveCustomer(
   shop: string,
   input: { name: string; phone?: string | null; addresses: Address[]; version?: number },
   id?: string,
 ) {
+  if (shop === 'demo') return (await import('./customer-preview')).save(input, id)
   const path = directory(shop) + (id ? '/' + id : '')
   return command(
     shop,
@@ -38,10 +32,12 @@ export function saveCustomer(
   )
 }
 export async function previewCorrection(shop: string, id: string, change: Change) {
+  if (shop === 'demo') return (await import('./customer-preview')).review(id, change)
   return (await apiClient.post<{ data: Review }>(directory(shop) + '/' + id + '/preview', change))
     .data
 }
-export function applyCorrection(shop: string, id: string, input: Change, preview: string) {
+export async function applyCorrection(shop: string, id: string, input: Change, preview: string) {
+  if (shop === 'demo') return (await import('./customer-preview')).apply(id, input, preview)
   const path = directory(shop) + '/' + id + '/correct'
   return command(
     shop,

@@ -14,6 +14,7 @@ import { SidebarControls } from './components/sidebar-controls'
 import { WorkspaceModuleView } from './components/workspace-module-view'
 
 const HEADER_MODULES = new Set([
+  'customers',
   'products',
   'orders',
   'profile',
@@ -75,7 +76,7 @@ export function DashboardLayout() {
 
   if (live && !canOpenModule(module, live.role))
     return <Navigate replace to={APP_PATHS.businessModule(businessId, 'dashboard')} />
-  const hasPageHeader = HEADER_MODULES.has(module) || (module === 'customers' && !!live)
+  const hasPageHeader = HEADER_MODULES.has(module)
   const menuButton = (
     <button
       ref={openerRef}
