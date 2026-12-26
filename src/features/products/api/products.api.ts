@@ -202,3 +202,18 @@ export async function updateVariant(
     { idempotencyKey },
   )
 }
+export function createBatch(
+  id: string,
+  input: {
+    name: string
+    parentId?: string
+    categoryId?: string
+    warehouseId?: string
+    reorder: number
+    locationAlerts?: Record<string, number>
+    variants: import('../types/catalog').VariantDraft[]
+  },
+  idempotencyKey: string,
+) {
+  return apiClient.post(business(id) + '/products/batch', input, { idempotencyKey })
+}

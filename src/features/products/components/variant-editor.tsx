@@ -13,7 +13,7 @@ import {
 import { optionLabel } from '../types/catalog'
 
 export function VariantEditor(props: FormProps) {
-  const { panel, save, rows, demo, warehouses, categories } = props
+  const { panel, save, rows, warehouses, categories } = props
   const { t } = useTranslation('products')
   const [options, setOptions] = useState<string[]>([])
   const [labelsById, setLabelsById] = useState<Record<string, string>>({})
@@ -63,13 +63,11 @@ export function VariantEditor(props: FormProps) {
           warehouseId: get('warehouseId') || undefined,
           reorder: Number(get('reorder')),
           variants: items,
-          locationAlerts: demo
-            ? Object.fromEntries(
-                warehouses.flatMap((w) =>
-                  get('alert' + w.id) ? [[w.id, Number(get('alert' + w.id))]] : [],
-                ),
-              )
-            : undefined,
+          locationAlerts: Object.fromEntries(
+            warehouses.flatMap((w) =>
+              get('alert' + w.id) ? [[w.id, Number(get('alert' + w.id))]] : [],
+            ),
+          ),
         })
       }}
     >
@@ -191,22 +189,20 @@ export function VariantEditor(props: FormProps) {
           </div>
         </fieldset>
       ))}
-      {options.length > 0 &&
-        (demo ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setVariants([...variants, crypto.randomUUID()])}
-          >
-            <Plus size={16} />
-            {t('addVariant')}
-          </Button>
-        ) : (
-          <p className="type-secondary">{t('oneVariant')}</p>
-        ))}
+      {options.length > 0 && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={variants.length >= 100}
+          onClick={() => setVariants([...variants, crypto.randomUUID()])}
+        >
+          <Plus size={16} />
+          {t('addVariant')}
+        </Button>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <WarehouseSelect locations={warehouses} />
-        <Field label={t(demo ? 'reorder' : 'localReorder')}>
+        <Field label={t('reorder')}>
           <Input
             name="reorder"
             type="number"
@@ -218,7 +214,7 @@ export function VariantEditor(props: FormProps) {
           />
         </Field>
       </div>
-      {demo && warehouses.length > 1 && (
+      {warehouses.length > 1 && (
         <details>
           <summary className="cursor-pointer font-medium">{t('locationAlerts')}</summary>
           <p className="type-secondary my-2">{t('alertsHint')}</p>

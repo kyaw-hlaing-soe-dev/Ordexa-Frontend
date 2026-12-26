@@ -92,34 +92,33 @@ describe('catalog writes', () => {
       'key',
     )
     expect(client.post).toHaveBeenCalledWith(
-      '/businesses/shop/products',
+      '/businesses/shop/products/batch',
       {
         name: 'အင်္ကျီ',
         categoryId: 'shirts',
         warehouseId: 'default',
         reorder: 4,
-        price: '12500',
-        sku: 'LIN-1',
-        stock: 12,
-        label: 'Fit Slim',
+        variants: [variant],
       },
       { idempotencyKey: 'key' },
     )
   })
-  it('does not split a batch into independent writes', async () => {
-    await expect(
-      saveCatalog(
-        'shop',
-        {
-          action: 'create',
-          name: 'Shirt',
-          reorder: 4,
-          variants: [variant, { ...variant, sku: 'LIN-2' }],
-        },
-        'key',
-      ),
-    ).rejects.toThrow('invalid')
-    expect(client.post).not.toHaveBeenCalled()
+  it('sends one atomic batch with separate warehouse thresholds', async () => {
+    const variants = [
+      variant,
+      { ...variant, sku: 'LIN-2', options: [{ name: 'Fit', value: 'Wide' }] },
+    ]
+    await saveCatalog(
+      'shop',
+      { action: 'create', name: 'Shirt', reorder: 4, locationAlerts: { main: 0 }, variants },
+      'key',
+    )
+    expect(client.post).toHaveBeenCalledTimes(1)
+    expect(client.post).toHaveBeenCalledWith(
+      '/businesses/shop/products/batch',
+      expect.objectContaining({ variants, locationAlerts: { main: 0 } }),
+      { idempotencyKey: 'key' },
+    )
   })
   it('separates parent updates from price changes', async () => {
     await saveCatalog(
