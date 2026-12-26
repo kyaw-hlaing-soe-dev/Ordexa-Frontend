@@ -55,7 +55,10 @@ it('keeps staff read-only, including inside details', async () => {
 })
 
 it('keeps an uncertain adjustment in the form and retries with the same key', async () => {
-  client.post.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: {} })
+  client.post
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce({ data: { committed: false } })
+    .mockResolvedValueOnce({ data: {} })
   show()
   fireEvent.click((await screen.findAllByRole('button', { name: 'Adjust stock CF1' }))[0])
   const form = within(screen.getByRole('dialog'))
@@ -65,11 +68,12 @@ it('keeps an uncertain adjustment in the form and retries with the same key', as
   await form.findByRole('alert')
   fireEvent.click(form.getByText('Save'))
   await screen.findByText('Changes saved')
-  expect(client.post).toHaveBeenCalledTimes(2)
+  expect(client.post).toHaveBeenCalledTimes(3)
   expect(client.post.mock.calls[0]).toEqual([
     '/businesses/store/inventory/adjustments',
     { variantId: 'v1', warehouseId: 'main', delta: 4, reason: 'Delivery' },
     { idempotencyKey: expect.any(String) },
   ])
-  expect(client.post.mock.calls[1]).toEqual(client.post.mock.calls[0])
+  expect(client.post.mock.calls[1][0]).toContain('/inventory/receipt')
+  expect(client.post.mock.calls[2]).toEqual(client.post.mock.calls[0])
 })

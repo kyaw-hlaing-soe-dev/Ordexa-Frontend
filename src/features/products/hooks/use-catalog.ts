@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef } from 'react'
+import { command } from '@/shared/api/command'
 import {
   listStockMovements,
   listProducts,
@@ -38,17 +38,14 @@ export function useCatalog(id: string, readOnly: boolean) {
     queryFn: () => (demo ? readPreview().warehouses : listWarehouses(id)),
     enabled: !readOnly,
   })
-  const intent = useRef<{ body: string; key: string } | null>(null)
   const save = useMutation({
     mutationFn: async (cmd: CatalogCommand) => {
       if (readOnly) throw Error('forbidden')
       if (demo) return savePreview(cmd)
-      const body = JSON.stringify([id, cmd])
-      if (intent.current?.body !== body) intent.current = { body, key: crypto.randomUUID() }
-      await saveCatalog(id, cmd, intent.current.key)
+      const intent = 'row' in cmd ? { ...cmd, row: cmd.row.id } : cmd
+      await command(id, intent, (key) => saveCatalog(id, cmd, key))
     },
     onSuccess: async () => {
-      intent.current = null
       await client.invalidateQueries({ queryKey: ['businesses', id] })
     },
   })

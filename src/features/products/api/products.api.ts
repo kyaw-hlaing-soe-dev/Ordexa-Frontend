@@ -211,7 +211,12 @@ export function createBatch(
     warehouseId?: string
     reorder: number
     locationAlerts?: Record<string, number>
-    variants: import('../types/catalog').VariantDraft[]
+    variants: {
+      sku: string
+      price: string
+      stock: number
+      options: NonNullable<ProductRow['options']>
+    }[]
   },
   idempotencyKey: string,
 ) {
