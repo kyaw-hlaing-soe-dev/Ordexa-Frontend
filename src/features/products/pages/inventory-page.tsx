@@ -34,12 +34,12 @@ const titles = {
 export function InventoryPage({
   title,
   menuButton,
-  businessId = 'demo',
+  businessId,
   readOnly = false,
 }: {
   title: string
   menuButton: ReactNode
-  businessId?: string
+  businessId: string
   readOnly?: boolean
 }) {
   const { t } = useTranslation('products')

@@ -85,7 +85,7 @@ export function WorkspaceModuleView({
       }
       return (
         <Suspense fallback={<LoadingState label={title} />}>
-          <InventoryPage title={title} menuButton={menuButton} />
+          <InventoryPage businessId="demo" title={title} menuButton={menuButton} />
         </Suspense>
       )
 
