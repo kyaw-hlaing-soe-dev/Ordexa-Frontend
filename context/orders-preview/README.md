@@ -11,3 +11,9 @@ Balances use the filtered orders' creation dates in Asia/Yangon. Historical reco
 Local Chrome screenshots use synthetic data. See [desktop](orders-wide.png), [Myanmar phone queue](orders-my.png) and [phone checkout](orders-phone.png). Tests passed for 96 frontend cases and 32 Chrome regressions. Type checking, lint, formatting, generated types and production build passed. The build still warns about chunks over 500 kB. The production dependency scan reported zero known issues. No TODO or FIXME markers remain in the orders feature.
 
 For the authenticated loopback fixture, run the backend test:stack script against the disposable ordexa_stack database with ORDEXA_BROWSER_TEST set to the absolute path of tests/stack/manual-local.mjs in this repository. The fixture uses Chrome, Vite, the real API and PostgreSQL with test identities. It covers COD through settlement and staff evidence through manager verification. Real Clerk, private staging, hosted rollbacks, slow uploads and comprehensive keyboard and assistive technology checks remain open.
+
+## Monochrome order screens
+
+The [demo desktop list](demo.png) and [Myanmar mobile list](demo-my.png) use a single summary row, collapsible filters and clickable order numbers. Signed-in shops retain the staff or manager workflow. Both views use text and icons for state, black primary actions and neutral separators. Payment evidence keeps its original colors.
+
+Verified the demo in Chrome at 360, 768, 1280 and 1440 pixels in both languages. The signed-in fixture passed COD settlement and payment review with local test identities. All 96 unit tests passed. The changes are local and require a frontend deployment for hosted users.
