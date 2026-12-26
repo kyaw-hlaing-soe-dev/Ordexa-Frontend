@@ -22,15 +22,19 @@ export function OnboardingPage({ organizationName, onRetry }: OnboardingPageProp
             <h1 className="type-page">{my ? 'လုပ်ငန်းခွင်ကို ချိတ်ဆက်နေသည်' : 'Finish workspace setup'}</h1>
             <CardDescription>
               {my
-                ? `${organizationName ?? 'ဤလုပ်ငန်းခွင်'} အတွက် Ordexa ဆိုင်ကို ရှာမတွေ့ပါ။`
-                : `No Ordexa shop is linked to ${organizationName ?? 'this organization'} yet.`}
+                ? organizationName
+                  ? `${organizationName} အတွက် Ordexa ဆိုင်ကို ရှာမတွေ့ပါ။`
+                  : 'ဤအကောင့်နှင့် Ordexa ဆိုင် ချိတ်ဆက်မထားပါ။'
+                : organizationName
+                  ? `No Ordexa shop is linked to ${organizationName} yet.`
+                  : 'No Ordexa shop is linked to this account.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-[var(--color-muted-text)]">
               {my
-                ? 'ဆိုင်ကို စီမံခန့်ခွဲသူထံမှ ချိတ်ဆက်ပေးရန် တောင်းဆိုပါ၊ သို့မဟုတ် အခြားလုပ်ငန်းခွင်ကို ရွေးပါ။'
-                : 'Ask an Ordexa administrator to link a shop to this organization, or select a different organization.'}
+                ? 'ဆိုင်ပိုင်ရှင်ထံမှ လုပ်ငန်းခွင်ဖိတ်ကြားချက် တောင်းဆိုပါ။'
+                : 'Ask the shop owner to invite you to the organization.'}
             </p>
             <Button onClick={onRetry}>{my ? 'ထပ်စစ်မည်' : 'Check again'}</Button>
           </CardContent>

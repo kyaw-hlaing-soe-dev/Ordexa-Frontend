@@ -46,9 +46,13 @@ export function AppRouter() {
       <Route
         path={APP_PATHS.register}
         element={
-          <AuthLayout>
-            <RegisterPage />
-          </AuthLayout>
+          import.meta.env.PROD ? (
+            <Navigate replace to={APP_PATHS.login} />
+          ) : (
+            <AuthLayout>
+              <RegisterPage />
+            </AuthLayout>
+          )
         }
       />
       <Route path={APP_PATHS.onboarding} element={<OnboardingPage />} />
