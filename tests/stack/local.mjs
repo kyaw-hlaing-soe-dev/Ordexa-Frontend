@@ -30,7 +30,8 @@ const server = await createServer({
 })
 await server.listen()
 try {
-  await import('./owner.mjs')
+  if (process.env.ORDEXA_PILOT_TEST) await import('./pilot.mjs')
+  else await import('./owner.mjs')
 } finally {
   await server.close()
 }
