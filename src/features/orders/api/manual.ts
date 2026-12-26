@@ -1,0 +1,95 @@
+import { apiClient } from '@/shared/api/client'
+import { command } from '@/shared/api/command'
+import type { Order } from '../types/order.types'
+export type Product = { id: string; name: string; sku: string; price: string; remaining: number }
+export type Quote = { discount: number; amount: number; fee: number; units: Record<string, number> }
+export type Receipt = Order & {
+  version: number
+  legacy: boolean
+  events: {
+    id: string
+    actor: string
+    createdAt: string
+    kind: string
+    data: {
+      reason?: string
+      reference?: string
+      amount?: number
+      courier?: string
+      tracking?: string
+    }
+  }[]
+  workflow: {
+    payment: string
+    shipping?: string
+    courier?: string
+    courierKey?: string
+    tracking?: string
+    waiting?: boolean
+    pending?: Quote
+    refunded?: number
+    units?: Record<string, number>
+    excluded?: Record<string, number>
+  }
+}
+export function manualApi(shop: string) {
+  const root = '/businesses/' + shop
+  const base = root + '/orders'
+  async function get<T>(path: string) {
+    return (await apiClient.get<{ data: T }>(path)).data
+  }
+  function write<T>(path: string, body: unknown) {
+    return command(
+      shop,
+      [path, body],
+      async (idempotencyKey) =>
+        (await apiClient.post<{ data: T }>(base + path, body, { idempotencyKey })).data,
+      undefined,
+      true,
+    )
+  }
+  return {
+    orders: (staff: boolean) => get<Receipt[]>(base + (staff ? '/mine' : '')),
+    products: () => get<Product[]>(root + '/products'),
+    warehouses: () => get<{ id: string; name: string }[]>(root + '/warehouses'),
+    contact: async (phone: string) =>
+      (
+        await apiClient.post<{ data: { name: string; address: string } | null }>(
+          base + '/contact',
+          { phone },
+        )
+      ).data,
+    evidence: (id: string, event: string) => get<string>(base + '/' + id + '/evidence/' + event),
+    create: (body: unknown) => write<Receipt>('', body),
+    act: (o: Receipt, action: string, fields: object) =>
+      ['confirm', 'cancel', 'pack', 'deliver'].includes(action)
+        ? write<Receipt>('/' + o.id + '/' + action, { version: o.version })
+        : write<Quote | { version: number }>('/' + o.id + '/workflow', {
+            action,
+            version: o.version,
+            ...fields,
+          }),
+  }
+}
+export async function compress(file: File) {
+  if (file.size > 8000000 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+    throw Error()
+  const img = await createImageBitmap(file)
+  try {
+    const canvas = document.createElement('canvas')
+    for (const size of [1350, 1050, 850, 620]) {
+      const scale = Math.min(1, size / Math.max(img.width, img.height))
+      canvas.width = img.width * scale
+      canvas.height = img.height * scale
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = 'white'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      const encoded = canvas.toDataURL('image/jpeg', 0.78).split(',')[1]
+      if (encoded && encoded.length <= 94000) return encoded
+    }
+    throw Error()
+  } finally {
+    img.close()
+  }
+}

@@ -1,3 +1,4 @@
+import type { Receipt } from '../api/manual'
 import { formatYangonDateTime } from '@/shared/lib/date'
 import type { Order } from '../types/order.types'
 
@@ -22,6 +23,7 @@ const EXPORT_HEADERS = [
 ]
 
 function orderToRow(order: Order): string[] {
+  const workflow = (order as Partial<Receipt>).workflow
   const productsSummary = order.items
     .map((item) => `${item.productName} x${item.quantity}`)
     .join('; ')
@@ -32,23 +34,25 @@ function orderToRow(order: Order): string[] {
     order.customerName,
     order.phone,
     order.telegramUsername ?? '',
-    order.deliveryAddress,
+    order.deliveryAddress ?? '',
     order.source,
     productsSummary,
     String(order.subtotal),
     String(order.discount),
     String(order.deliveryFee),
     String(order.totalAmount),
-    order.orderStatus,
+    workflow?.shipping ?? order.orderStatus,
     order.paymentMethod,
-    order.paymentStatus,
-    order.paymentScreenshot?.verificationStatus ?? 'None',
+    workflow?.payment ?? order.paymentStatus,
+    workflow?.payment === 'paid'
+      ? 'Verified'
+      : (order.paymentScreenshot?.verificationStatus ?? 'None'),
     order.notes ?? '',
   ]
 }
 
 function escapeCsvCell(value: string): string {
-  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+  const safe = /^\s*[=+\-@]/.test(value) ? `'${value}` : value
   if (/[",\n\r]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`
   }

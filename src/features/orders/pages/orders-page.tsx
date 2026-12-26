@@ -1,3 +1,4 @@
+import { ManualOrders } from './manual-orders'
 import { OrderActionDialog } from '../components/order-action-dialog'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +26,12 @@ interface OrdersPageProps {
   checkoutOnly?: boolean
 }
 
-export function OrdersPage({ businessId, menuButton, checkoutOnly = false }: OrdersPageProps) {
+export function OrdersPage(props: OrdersPageProps) {
+  if (props.businessId !== 'demo')
+    return <ManualOrders key={props.businessId + String(props.checkoutOnly)} {...props} />
+  return <DemoOrders {...props} />
+}
+function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPageProps) {
   const { t } = useTranslation('orders')
   const { filters, updateFilters, clearFilters, hasActiveFilters } = useOrderFilters()
   const ordersQuery = useOrders(businessId, filters, !checkoutOnly)
