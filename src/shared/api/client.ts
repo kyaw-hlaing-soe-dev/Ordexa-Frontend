@@ -17,8 +17,10 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
 
 function buildUrl(path: string): string {
   const base = env.apiBaseUrl.replace(/\/+$/, '')
+  // Allow either http://localhost:3000 or http://localhost:3000/api/v1 in env.
+  const normalizedBase = /^https?:\/\/[^/]+$/i.test(base) ? `${base}/api/v1` : base
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  return `${base}${normalizedPath}`
+  return `${normalizedBase}${normalizedPath}`
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
