@@ -164,6 +164,7 @@ export function CustomerProfile(props: Props & { id: string }) {
   if (mode === 'edit')
     return (
       <Editor
+        key={c.version}
         {...props}
         buyer={c}
         cancel={cancel}

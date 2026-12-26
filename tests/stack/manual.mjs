@@ -112,6 +112,8 @@ try {
   await expect(page.locator('main dd').first()).toHaveText('75,000 MMK')
   await page.getByRole('table').last().getByRole('link').first().click()
   await expect(page.locator('.order-detail')).toBeVisible()
+  const { verifyCustomers } = await import('./customer.mjs')
+  await verifyCustomers(page, staff, prefix)
 } finally {
   await browser.close()
 }

@@ -1,5 +1,5 @@
 import { customerOrderStatus, addressLabel } from '@/shared/lib/customer-labels'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { manualApi, type Contact, type Product } from '../api/manual'
 export type Translate = (en: string, my: string) => string
 export function ManualEntry({
@@ -23,6 +23,12 @@ export function ManualEntry({
   const [index, setIndex] = useState(-1)
   const [busy, setBusy] = useState(false)
   const request = useRef(0)
+  useEffect(
+    () => () => {
+      request.current++
+    },
+    [shop],
+  )
   function resetBuyer() {
     if (selected) {
       setName('')
@@ -37,6 +43,13 @@ export function ManualEntry({
     setBusy(false)
   }
   async function lookup(id?: string) {
+    if (id) {
+      setSelected(null)
+      setName('')
+      setAddress('')
+      setIndex(-1)
+      setNewBuyer(false)
+    }
     const current = ++request.current
     setBusy(true)
     setMessage('')
@@ -99,213 +112,215 @@ export function ManualEntry({
       }}
     >
       <h2>{t('New order', 'အော်ဒါအသစ်')}</h2>
-      <div className="flex items-end gap-2">
-        <label className="min-w-0 flex-1">
-          {t('Phone', 'ဖုန်း')}
-          <input
-            required
-            minLength={5}
-            maxLength={32}
-            type="tel"
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value)
-              resetBuyer()
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          disabled={busy || phone.trim().length < 5}
-          onClick={() => {
-            resetBuyer()
-            void lookup()
-          }}
-        >
-          {t('Find customer', 'ဝယ်သူရှာရန်')}
-        </button>
-      </div>
-      <span role="status" aria-live="polite">
-        {busy ? t('Looking up…', 'ရှာနေသည်…') : message}
-      </span>
-      {matches.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {matches.map((c) => (
-            <button
-              type="button"
-              key={c.id}
-              disabled={busy}
-              aria-pressed={selected?.id === c.id}
-              onClick={() => void lookup(c.id)}
-            >
-              {c.name} · {c.id.slice(0, 6)}
-            </button>
-          ))}
-          <button
-            type="button"
-            disabled={busy}
-            aria-pressed={newBuyer}
-            onClick={() => {
-              if (selected) {
-                setName('')
-                setAddress('')
-              }
-              setSelected(null)
-              setIndex(-1)
-              setNewBuyer(true)
-              setMessage(t('New customer', 'ဝယ်သူအသစ်'))
-            }}
-          >
-            {t('Create separate profile', 'သီးခြားဖန်တီးရန်')}
-          </button>
-        </div>
-      )}
-      {selected && (
-        <>
-          {selected.recent.length > 0 && (
-            <details>
-              <summary>{t('Recent orders', 'လတ်တလော အော်ဒါများ')}</summary>
-              {selected.recent.map((o) => (
-                <p key={o.number}>
-                  {o.number} ·{' '}
-                  {new Date(o.createdAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Yangon' })} ·{' '}
-                  {customerOrderStatus(t, o.status)}
-                </p>
-              ))}
-            </details>
-          )}
-          <label>
-            {t('Saved addresses', 'သိမ်းထားသောလိပ်စာများ')}
-            <select
-              value={index}
-              onChange={(e) => {
-                const i = Number(e.target.value)
-                setIndex(i)
-                setAddress(selected.addresses[i]?.value ?? '')
-              }}
-            >
-              {selected.addresses.map((a, i) => (
-                <option key={i} value={i}>
-                  {addressLabel(t, a.label)} {i === 0 ? t('(Default)', '(မူလ)') : ''}
-                </option>
-              ))}
-              <option value={-1}>{t('One-time address', 'တစ်ကြိမ်သုံး လိပ်စာ')}</option>
-            </select>
-          </label>
-        </>
-      )}
-      <label>
-        {t('Customer name', 'ဝယ်သူအမည်')}
-        <input
-          required
-          readOnly={!!selected}
-          maxLength={180}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label>
-        {t('Delivery address', 'ပို့ရမည့်လိပ်စာ')}
-        <input
-          required
-          maxLength={500}
-          readOnly={index >= 0}
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-        />
-      </label>
-      <label>
-        {t('Find items by name or SKU', 'ပစ္စည်းအမည် သို့ SKU ရှာရန်')}
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </label>
-      <div className="product-picker">
-        {products
-          .filter((p) => (p.sku + ' ' + p.name).toLowerCase().includes(search.toLowerCase()))
-          .map((p) => (
-            <button
-              className="w-full text-left"
-              key={p.id}
-              type="button"
-              onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })}
-            >
-              <span className="order-split">
-                <span>
-                  {p.name}
-                  <small>
-                    {p.sku} · {t('Available', 'လက်ကျန်')} {p.remaining}
-                  </small>
-                </span>
-                <span>
-                  {Number(p.price).toLocaleString()} <b>＋</b>
-                </span>
-              </span>
-            </button>
-          ))}
-      </div>
-      {lines.map((p) => (
-        <div className="flex items-end gap-2" key={p.id}>
-          <label className="flex-1">
-            {p.name} × {p.price}
+      <fieldset className="contents" disabled={busy}>
+        <div className="flex items-end gap-2">
+          <label className="min-w-0 flex-1">
+            {t('Phone', 'ဖုန်း')}
             <input
-              type="number"
               required
-              min={1}
-              max={100000}
-              value={cart[p.id] || ''}
-              onChange={(e) => setCart({ ...cart, [p.id]: Number(e.target.value) })}
+              minLength={5}
+              maxLength={32}
+              type="tel"
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value)
+                resetBuyer()
+              }}
             />
           </label>
           <button
             type="button"
+            disabled={busy || phone.trim().length < 5}
             onClick={() => {
-              const next = { ...cart }
-              delete next[p.id]
-              setCart(next)
+              resetBuyer()
+              void lookup()
             }}
           >
-            {t('Remove', 'ဖယ်ရန်')}
+            {t('Find customer', 'ဝယ်သူရှာရန်')}
           </button>
         </div>
-      ))}
-      <div className="grid grid-cols-2 gap-3">
+        <span role="status" aria-live="polite">
+          {busy ? t('Looking up…', 'ရှာနေသည်…') : message}
+        </span>
+        {matches.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {matches.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                disabled={busy}
+                aria-pressed={selected?.id === c.id}
+                onClick={() => void lookup(c.id)}
+              >
+                {c.name} · {c.id.slice(0, 6)}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={busy}
+              aria-pressed={newBuyer}
+              onClick={() => {
+                if (selected) {
+                  setName('')
+                  setAddress('')
+                }
+                setSelected(null)
+                setIndex(-1)
+                setNewBuyer(true)
+                setMessage(t('New customer', 'ဝယ်သူအသစ်'))
+              }}
+            >
+              {t('Create separate profile', 'သီးခြားဖန်တီးရန်')}
+            </button>
+          </div>
+        )}
+        {selected && (
+          <>
+            {selected.recent.length > 0 && (
+              <details>
+                <summary>{t('Recent orders', 'လတ်တလော အော်ဒါများ')}</summary>
+                {selected.recent.map((o) => (
+                  <p key={o.number}>
+                    {o.number} ·{' '}
+                    {new Date(o.createdAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Yangon' })}{' '}
+                    · {customerOrderStatus(t, o.status)}
+                  </p>
+                ))}
+              </details>
+            )}
+            <label>
+              {t('Saved addresses', 'သိမ်းထားသောလိပ်စာများ')}
+              <select
+                value={index}
+                onChange={(e) => {
+                  const i = Number(e.target.value)
+                  setIndex(i)
+                  setAddress(selected.addresses[i]?.value ?? '')
+                }}
+              >
+                {selected.addresses.map((a, i) => (
+                  <option key={i} value={i}>
+                    {addressLabel(t, a.label)} {i === 0 ? t('(Default)', '(မူလ)') : ''}
+                  </option>
+                ))}
+                <option value={-1}>{t('One-time address', 'တစ်ကြိမ်သုံး လိပ်စာ')}</option>
+              </select>
+            </label>
+          </>
+        )}
         <label>
-          {t('Discount', 'လျှော့စျေး')}
+          {t('Customer name', 'ဝယ်သူအမည်')}
           <input
-            type="number"
-            min={0}
-            max={subtotal}
-            onChange={(e) => setDiscount(Number(e.target.value))}
+            required
+            readOnly={!!selected}
+            maxLength={180}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </label>
         <label>
-          {t('Delivery fee', 'ပို့ခ')}
-          <input type="number" min={0} onChange={(e) => setFee(Number(e.target.value))} />
+          {t('Delivery address', 'ပို့ရမည့်လိပ်စာ')}
+          <input
+            required
+            maxLength={500}
+            readOnly={index >= 0}
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
         </label>
-      </div>
-      <label>
-        {t('Payment', 'ငွေပေးချေမှု')}
-        <select name="method">
-          <option value="Cash on Delivery">COD</option>
-          <option value="KPay">KBZPay</option>
-          <option>WavePay</option>
-          <option value="Bank Transfer">{t('Bank transfer', 'ဘဏ်လွှဲ')}</option>
-        </select>
-      </label>
-      <label>
-        {t('Notes', 'မှတ်ချက်')}
-        <input name="notes" />
-      </label>
-      <div className="checkout-bar">
-        <strong aria-live="polite">
-          {t('Total', 'စုစုပေါင်း')} · {(subtotal - discount + deliveryFee).toLocaleString()} MMK
-        </strong>
-        <button
-          className="primary"
-          disabled={busy || !lines.length || subtotal - discount + deliveryFee <= 0}
-        >
-          {t('Submit for approval', 'အတည်ပြုရန် တင်မည်')}
-        </button>
-      </div>
+        <label>
+          {t('Find items by name or SKU', 'ပစ္စည်းအမည် သို့ SKU ရှာရန်')}
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </label>
+        <div className="product-picker">
+          {products
+            .filter((p) => (p.sku + ' ' + p.name).toLowerCase().includes(search.toLowerCase()))
+            .map((p) => (
+              <button
+                className="w-full text-left"
+                key={p.id}
+                type="button"
+                onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })}
+              >
+                <span className="order-split">
+                  <span>
+                    {p.name}
+                    <small>
+                      {p.sku} · {t('Available', 'လက်ကျန်')} {p.remaining}
+                    </small>
+                  </span>
+                  <span>
+                    {Number(p.price).toLocaleString()} <b>＋</b>
+                  </span>
+                </span>
+              </button>
+            ))}
+        </div>
+        {lines.map((p) => (
+          <div className="flex items-end gap-2" key={p.id}>
+            <label className="flex-1">
+              {p.name} × {p.price}
+              <input
+                type="number"
+                required
+                min={1}
+                max={100000}
+                value={cart[p.id] || ''}
+                onChange={(e) => setCart({ ...cart, [p.id]: Number(e.target.value) })}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const next = { ...cart }
+                delete next[p.id]
+                setCart(next)
+              }}
+            >
+              {t('Remove', 'ဖယ်ရန်')}
+            </button>
+          </div>
+        ))}
+        <div className="grid grid-cols-2 gap-3">
+          <label>
+            {t('Discount', 'လျှော့စျေး')}
+            <input
+              type="number"
+              min={0}
+              max={subtotal}
+              onChange={(e) => setDiscount(Number(e.target.value))}
+            />
+          </label>
+          <label>
+            {t('Delivery fee', 'ပို့ခ')}
+            <input type="number" min={0} onChange={(e) => setFee(Number(e.target.value))} />
+          </label>
+        </div>
+        <label>
+          {t('Payment', 'ငွေပေးချေမှု')}
+          <select name="method">
+            <option value="Cash on Delivery">COD</option>
+            <option value="KPay">KBZPay</option>
+            <option>WavePay</option>
+            <option value="Bank Transfer">{t('Bank transfer', 'ဘဏ်လွှဲ')}</option>
+          </select>
+        </label>
+        <label>
+          {t('Notes', 'မှတ်ချက်')}
+          <input name="notes" />
+        </label>
+        <div className="checkout-bar">
+          <strong aria-live="polite">
+            {t('Total', 'စုစုပေါင်း')} · {(subtotal - discount + deliveryFee).toLocaleString()} MMK
+          </strong>
+          <button
+            className="primary"
+            disabled={busy || !lines.length || subtotal - discount + deliveryFee <= 0}
+          >
+            {t('Submit for approval', 'အတည်ပြုရန် တင်မည်')}
+          </button>
+        </div>
+      </fieldset>
     </form>
   )
 }
