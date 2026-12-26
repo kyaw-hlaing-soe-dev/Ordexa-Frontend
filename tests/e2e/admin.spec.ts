@@ -127,12 +127,14 @@ test('invalid local snapshot can be reset', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Reset demo' }).click()
   await expect(page.getByRole('link', { name: 'Thazin Fashion' })).toBeVisible()
 })
-test('account link opens only the demo and platform routes deny access', async ({ page }) => {
+test('account menu exits the demo and platform routes deny access', async ({ page }) => {
   await page.goto('/businesses/demo/dashboard')
   await page.getByRole('button', { name: 'Demo account' }).first().click()
-  await page.getByRole('link', { name: 'Admin demo' }).click()
-  await expect(page).toHaveURL(base)
-  await expect(page.getByRole('link', { name: 'Thazin Fashion' })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to home' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(
+    page.getByRole('navigation', { name: 'Navigation' }).getByRole('link', { name: 'Sign in' }),
+  ).toBeVisible()
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
     (route) => route.fulfill({ status: 401, json: {} }),

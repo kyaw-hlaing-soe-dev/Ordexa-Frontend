@@ -8,10 +8,14 @@ import { NotFoundPage } from '@/app/errors/not-found-page'
 import { AuthLayout } from '@/app/layouts/auth-layout'
 import { useLanguage } from '@/app/providers/language-context'
 import { LoginPage, RegisterPage } from '@/features/auth'
-import { OnboardingPage } from '@/app/pages/onboarding-page'
-import { LandingPage } from '@/features/landing'
 import { APP_PATHS } from './paths'
 
+const LandingPage = lazy(async () => ({
+  default: (await import('@/features/landing')).LandingPage,
+}))
+const OnboardingPage = lazy(async () => ({
+  default: (await import('@/app/pages/onboarding-page')).OnboardingPage,
+}))
 const DashboardLayout = lazy(async () => ({
   default: (await import('@/app/layouts/dashboard-layout')).DashboardLayout,
 }))
@@ -24,7 +28,11 @@ export function AppRouter() {
     <Routes>
       <Route
         path={APP_PATHS.home}
-        element={<LandingPage lang={lang} onToggleLanguage={toggleLanguage} />}
+        element={
+          <Suspense fallback={<LoadingState label={t('loading')} />}>
+            <LandingPage lang={lang} onToggleLanguage={toggleLanguage} />
+          </Suspense>
+        }
       />
       {import.meta.env.PROD && (
         <>
@@ -55,7 +63,14 @@ export function AppRouter() {
           )
         }
       />
-      <Route path={APP_PATHS.onboarding} element={<OnboardingPage />} />
+      <Route
+        path={APP_PATHS.onboarding}
+        element={
+          <Suspense fallback={<LoadingState label={t('loading')} />}>
+            <OnboardingPage />
+          </Suspense>
+        }
+      />
       <Route
         path="/businesses/:businessId/:module"
         element={

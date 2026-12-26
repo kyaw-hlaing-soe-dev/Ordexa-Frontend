@@ -356,3 +356,9 @@ Targeted Prettier, ESLint, TypeScript, production build and whitespace checks pa
 
 
 The shop settings implementation is on `main`; the backend validates selected payment methods, delivery enablement and tenant-owned warehouse IDs, and uses the configured prefix for new order numbers. Settings are persisted in the business profile record. Currency remains MMK and timezone Asia/Yangon; language remains per-user. Hosted verification is still open. The attempted Playwright suite could not start because an existing Vite process held the project lock, so no new browser E2E scenarios ran.
+
+## 2026-12-27 — Local release checks
+
+Route-loaded landing and onboarding pages now use `React.lazy` under route-level loading boundaries. The landing page is emitted as a 26.06 kB chunk. Final local checks passed: ESLint, Prettier, TypeScript, 106 Vitest tests, 37 Chrome browser regressions, production build, generated API type drift check, and `git diff --check`. The main JavaScript chunk remains 758.20 kB and exceeds Vite's 500 kB warning threshold. The browser check updated a stale demo-account expectation to the current Back to home menu. Frontend production dependency audit found no known vulnerabilities.
+
+Hosted authenticated verification, actual-device and 200% zoom checks, print/Excel checks on the shop computer, and the staging/production release remain unverified. No production Clerk instance, hosted staging domain, or deployment credentials are configured in this checkout.
