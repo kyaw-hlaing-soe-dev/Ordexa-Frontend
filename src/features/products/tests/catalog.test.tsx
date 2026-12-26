@@ -77,3 +77,75 @@ it('keeps an uncertain adjustment in the form and retries with the same key', as
   expect(client.post.mock.calls[1][0]).toContain('/inventory/receipt')
   expect(client.post.mock.calls[2]).toEqual(client.post.mock.calls[0])
 })
+
+it('previews a count, preserves zero, and sends corrections only on confirmation', async () => {
+  show()
+  fireEvent.click(await screen.findByRole('button', { name: 'Stock count' }))
+  const dialog = within(screen.getByRole('dialog'))
+  const snapshot = {
+    id: 'count',
+    version: 0,
+    warehouseId: 'main',
+    rows: [
+      { variantId: 'v1', sku: 'CF1', name: 'Coffee', current: 8, changed: false, quantity: null },
+    ],
+  }
+  client.post
+    .mockResolvedValueOnce({ data: snapshot })
+    .mockResolvedValueOnce({ data: { done: true } })
+  fireEvent.click(dialog.getByText('Start or resume count'))
+  const amount = await dialog.findByLabelText('Counted CF1')
+  fireEvent.change(amount, { target: { value: '0' } })
+  fireEvent.click(dialog.getByText('Review'))
+  expect(client.post).toHaveBeenCalledTimes(1)
+  expect(dialog.getByText('-8')).toBeVisible()
+  fireEvent.click(dialog.getByText('Confirm count'))
+  await screen.findByText('Changes saved')
+  expect(client.post.mock.calls[1][1]).toEqual({
+    id: 'count',
+    action: 'review',
+    confirm: true,
+    quantities: { v1: 0 },
+    version: 0,
+  })
+})
+it('defaults imported matches to skip and requires explicit replacement', async () => {
+  show()
+  fireEvent.click(await screen.findByRole('button', { name: 'Import file' }))
+  const dialog = within(screen.getByRole('dialog'))
+  const file = new File(['csv'], 'stock.csv')
+  Object.defineProperty(file, 'arrayBuffer', { value: async () => new Uint8Array([65]).buffer })
+  client.post
+    .mockResolvedValueOnce({
+      data: {
+        id: 'batch',
+        rows: [
+          {
+            line: 2,
+            name: 'Coffee',
+            sku: 'CF1',
+            variantId: 'v1',
+            warehouse: 'MAIN',
+            current: 8,
+            quantity: 15,
+            price: '3000',
+            options: [],
+          },
+        ],
+      },
+    })
+    .mockResolvedValueOnce({ data: { done: true } })
+  fireEvent.change(dialog.getByLabelText('Import file'), { target: { files: [file] } })
+  const choice = await dialog.findByRole('combobox')
+  expect(choice).toHaveValue('skip')
+  fireEvent.change(choice, { target: { value: 'replace' } })
+  fireEvent.click(dialog.getByRole('button', { name: /Review/ }))
+  expect(client.post).toHaveBeenCalledTimes(1)
+  fireEvent.click(dialog.getByRole('button', { name: /Confirm import/ }))
+  await screen.findByText('Changes saved')
+  expect(client.post.mock.calls[1][1]).toEqual({
+    action: 'apply',
+    id: 'batch',
+    choices: ['replace'],
+  })
+})

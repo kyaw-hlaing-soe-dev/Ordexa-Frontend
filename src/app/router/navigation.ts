@@ -85,7 +85,8 @@ export function getDestinationTitle(destination: WorkspaceDestination, lang: Lan
 
 /** Backend guards remain authoritative. The demo has no Clerk membership. */
 export function canOpenModule(path: string, role?: import('@/features/auth').BusinessRole) {
-  if (role && import.meta.env.VITE_INVENTORY_PILOT === 'true') return ['dashboard','products','settings'].includes(path)
+  if (role && import.meta.env.VITE_INVENTORY_PILOT === 'true')
+    return ['dashboard', 'products', 'settings'].includes(path)
   if (!role || role === 'OWNER') return true
   if (['members', 'sales-assistant'].includes(path)) return false
   return (

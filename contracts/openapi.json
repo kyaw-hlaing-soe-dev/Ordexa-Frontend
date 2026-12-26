@@ -116,29 +116,17 @@
                                 "maxLength": 180
                               }
                             },
-                            "required": [
-                              "name",
-                              "value"
-                            ],
+                            "required": ["name", "value"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "sku",
-                        "price",
-                        "stock",
-                        "options"
-                      ],
+                      "required": ["sku", "price", "stock", "options"],
                       "additionalProperties": false
                     }
                   }
                 },
-                "required": [
-                  "name",
-                  "reorder",
-                  "variants"
-                ],
+                "required": ["name", "reorder", "variants"],
                 "additionalProperties": false
               }
             }
@@ -219,10 +207,7 @@
                     "properties": {
                       "format": {
                         "type": "string",
-                        "enum": [
-                          "csv",
-                          "xlsx"
-                        ]
+                        "enum": ["csv", "xlsx"]
                       },
                       "file": {
                         "type": "string",
@@ -234,16 +219,10 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "preview"
-                        ]
+                        "enum": ["preview"]
                       }
                     },
-                    "required": [
-                      "format",
-                      "file",
-                      "action"
-                    ],
+                    "required": ["format", "file", "action"],
                     "additionalProperties": false
                   },
                   {
@@ -260,26 +239,15 @@
                         "type": "array",
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "new",
-                            "skip",
-                            "details",
-                            "replace"
-                          ]
+                          "enum": ["new", "skip", "details", "replace"]
                         }
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "apply"
-                        ]
+                        "enum": ["apply"]
                       }
                     },
-                    "required": [
-                      "id",
-                      "choices",
-                      "action"
-                    ],
+                    "required": ["id", "choices", "action"],
                     "additionalProperties": false
                   },
                   {
@@ -292,15 +260,10 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "start"
-                        ]
+                        "enum": ["start"]
                       }
                     },
-                    "required": [
-                      "warehouseId",
-                      "action"
-                    ],
+                    "required": ["warehouseId", "action"],
                     "additionalProperties": false
                   },
                   {
@@ -330,18 +293,10 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "review"
-                        ]
+                        "enum": ["review"]
                       }
                     },
-                    "required": [
-                      "id",
-                      "version",
-                      "quantities",
-                      "confirm",
-                      "action"
-                    ],
+                    "required": ["id", "version", "quantities", "confirm", "action"],
                     "additionalProperties": false
                   }
                 ]
