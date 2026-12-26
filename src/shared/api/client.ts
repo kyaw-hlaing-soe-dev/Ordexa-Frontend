@@ -13,7 +13,10 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   idempotencyKey?: string
   csrfToken?: string
   responseType?: 'json' | 'text' | 'blob'
+  timeoutMs?: number
 }
+
+export const DEFAULT_REQUEST_TIMEOUT_MS = 15_000
 
 function buildUrl(path: string): string {
   const base = env.apiBaseUrl.replace(/\/+$/, '')
@@ -30,6 +33,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     idempotencyKey,
     csrfToken,
     responseType = 'json',
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
+    signal,
     ...init
   } = options
   const headers = new Headers(customHeaders)
@@ -55,26 +60,49 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const serializedBody: BodyInit | undefined =
     body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
 
-  const response = await fetch(buildUrl(path), {
-    ...init,
-    credentials: 'include',
-    headers,
-    body: serializedBody,
-  })
+  const timeout = new AbortController()
+  const onAbort = () => timeout.abort(signal?.reason)
+  if (signal?.aborted) onAbort()
+  else signal?.addEventListener('abort', onAbort, { once: true })
+  const timer = setTimeout(
+    () => timeout.abort(new DOMException('Request timed out', 'TimeoutError')),
+    timeoutMs,
+  )
+  try {
+    const response = await fetch(buildUrl(path), {
+      ...init,
+      credentials: 'include',
+      headers,
+      body: serializedBody,
+      signal: timeout.signal,
+    })
 
-  if (!response.ok) {
-    throw await ApiError.fromResponse(response)
+    if (!response.ok) {
+      throw await ApiError.fromResponse(response)
+    }
+
+    if (response.status === 204) {
+      return undefined as T
+    }
+
+    if (responseType === 'blob') return (await response.blob()) as T
+    if (responseType === 'text') return (await response.text()) as T
+
+    const text = await response.text()
+    return (text ? JSON.parse(text) : undefined) as T
+  } catch (error) {
+    if (timeout.signal.aborted && !signal?.aborted) {
+      throw new ApiError({
+        status: 408,
+        code: 'REQUEST_TIMEOUT',
+        message: 'The request timed out. Try again.',
+      })
+    }
+    throw error
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onAbort)
   }
-
-  if (response.status === 204) {
-    return undefined as T
-  }
-
-  if (responseType === 'blob') return (await response.blob()) as T
-  if (responseType === 'text') return (await response.text()) as T
-
-  const text = await response.text()
-  return (text ? JSON.parse(text) : undefined) as T
 }
 
 export const apiClient = {
