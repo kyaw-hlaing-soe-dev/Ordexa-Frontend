@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from 'react-router'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -11,6 +12,8 @@ import { InventoryPage } from './inventory-page'
 import { listCustomers, downloadCustomerExport } from '../api/customers.api'
 import { CustomerProfile, Editor } from './customer-profile'
 
+// Back from an order restores the buyer. A fresh page load starts at the directory.
+const directorySession = performance.timeOrigin
 type DirectoryProps = {
   businessId: string
   readOnly?: boolean
@@ -28,7 +31,18 @@ export function ShopDirectory(props: DirectoryProps) {
 function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: DirectoryProps) {
   const { i18n } = useTranslation()
   const t = (en: string, my: string) => (i18n.language.startsWith('my') ? my : en)
-  const [active, open] = useState<string>()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const active =
+    location.state?.customerShop === shop && location.state.directorySession === directorySession
+      ? (location.state.customerId as string | undefined)
+      : undefined
+  function open(customerId?: string) {
+    void navigate(location.pathname + location.search, {
+      replace: true,
+      state: { customerShop: shop, customerId, directorySession },
+    })
+  }
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState('')
   const [page, setPage] = useState(1)
@@ -79,6 +93,14 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
         }
       />
       <div className="@container mx-auto max-w-6xl space-y-4 p-panel wrap-anywhere md:p-6">
+        {shop === 'demo' && (
+          <p className="type-secondary">
+            {t(
+              'Demo customers · Changes reset on reload.',
+              'နမူနာဖောက်သည်များ · စာမျက်နှာပြန်ဖွင့်လျှင် ပြောင်းလဲမှုများ ပျောက်ပါမည်။',
+            )}
+          </p>
+        )}
         {active === 'new' ? (
           <Editor t={t} shop={shop} cancel={back} done={refresh} />
         ) : active ? (

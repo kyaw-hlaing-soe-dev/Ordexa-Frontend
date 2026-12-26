@@ -152,7 +152,7 @@ export function LandingPage({
             }}
           >
             <a href="#features">{text.features}</a>
-            <a href="#demo">{text.demo}</a>
+            {!import.meta.env.PROD && <a href="#demo">{text.demo}</a>}
             <a href="#questions">{text.questions}</a>
             <button type="button" onClick={onToggleLanguage} lang={text.switchLangAttr}>
               {text.switchLabel}
@@ -182,8 +182,11 @@ export function LandingPage({
                 {text.start}
                 <ArrowRight size={18} aria-hidden="true" />
               </a>
-              <Link className="shop-action action-dashboard" to="/businesses/demo/dashboard">
-                {text.more}
+              <Link
+                className="shop-action action-dashboard"
+                to={import.meta.env.PROD ? '/login' : '/businesses/demo/dashboard'}
+              >
+                {import.meta.env.PROD ? text.signIn : text.more}
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
@@ -224,7 +227,7 @@ export function LandingPage({
             ))}
           </div>
         </section>
-        <StockDemo text={text} />
+        {!import.meta.env.PROD && <StockDemo text={text} />}
         <section id="questions" className="questions-section">
           <h2>{text.faq}</h2>
           <div>
@@ -239,8 +242,11 @@ export function LandingPage({
         <section className="closing-section">
           <h2>{text.cta}</h2>
           <p>{text.ctaBody}</p>
-          <Link className="shop-action action-dashboard" to="/businesses/demo/dashboard">
-            {text.previewCta}
+          <Link
+            className="shop-action action-dashboard"
+            to={import.meta.env.PROD ? '/login' : '/businesses/demo/dashboard'}
+          >
+            {import.meta.env.PROD ? text.signIn : text.previewCta}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </section>

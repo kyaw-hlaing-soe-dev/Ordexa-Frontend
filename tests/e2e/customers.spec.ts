@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test'
+
+test('Demo customers keep shared phones separate and preserve the original order', async ({
+  page,
+}) => {
+  const calls: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/businesses/demo/customers')) calls.push(request.url())
+  })
+  await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
+  await page.goto('/businesses/demo/customers')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Add new').click()
+  const field = (name: string) => page.locator('form input[name=' + name + ']')
+  await field('name').fill('Aye Aye')
+  await field('phone').fill('09784512390')
+  await field('address').fill('Yangon')
+  await button('Add address').click()
+  await field('address1').fill('Mandalay')
+  await button('Make default').click()
+  await button('Save').click()
+  await button('Edit customer').click()
+  await expect(field('address')).toHaveValue('Mandalay')
+  await button('All customers').click()
+  await expect(button('Aye Aye')).toBeVisible()
+  await button('Su Myat Noe').click()
+  await expect(page.locator('main dd').first()).toHaveText('0 MMK')
+  await button('Reassign').click()
+  await page.getByRole('button', { name: /Aye Aye/ }).click()
+  await page.getByLabel('Reason').fill('Selected wrong customer')
+  await button('Preview changes').click()
+  await button('Confirm reassignment').click()
+  await expect(page.locator('main h2').first()).toHaveText('Aye Aye')
+  await page.getByRole('link', { name: 'ORD-2026-1001' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Su Myat Noe')
+  await page.goBack()
+  await expect(page.locator('main h2').first()).toHaveText('Aye Aye')
+  await page.reload()
+  await expect(button('Su Myat Noe')).toBeVisible()
+  await expect(button('Aye Aye')).toHaveCount(0)
+  expect(calls).toEqual([])
+})

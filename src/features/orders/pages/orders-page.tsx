@@ -44,7 +44,9 @@ function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPage
     mode: 'edit' | 'delete'
     businessId: string
   } | null>(null)
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get('order'),
+  )
   const [screenshotOrderId, setScreenshotOrderId] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [actionFeedback, setActionFeedback] = useState<string | null>(null)

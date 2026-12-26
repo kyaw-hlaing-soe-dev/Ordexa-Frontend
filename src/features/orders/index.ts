@@ -9,3 +9,4 @@ export type {
   PaymentStatus,
   PaymentVerificationStatus,
 } from './types/order.types'
+export { listDemoOrders } from './api/orders.demo'

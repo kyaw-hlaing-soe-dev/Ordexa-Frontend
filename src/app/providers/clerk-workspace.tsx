@@ -83,10 +83,19 @@ function Access({ children }: { children: ReactNode }) {
         <TaskChooseOrganization redirectUrlComplete="/onboarding" />
       </AuthLayout>
     )
+  if (!isSignedIn && import.meta.env.PROD && pathname === APP_PATHS.register)
+    return <Navigate replace to={APP_PATHS.login} />
   if (!isSignedIn)
     return (
       <AuthLayout>
-        {pathname === '/register' ? <SignUp routing="hash" /> : <SignIn routing="hash" />}
+        {pathname === '/register' ? (
+          <SignUp routing="hash" />
+        ) : (
+          <SignIn
+            routing="hash"
+            appearance={import.meta.env.PROD ? { elements: { footerAction: 'hidden' } } : undefined}
+          />
+        )}
       </AuthLayout>
     )
   if (q.isPending) return <LoadingState label="Ordexa" />
