@@ -92,6 +92,7 @@ export function OrderActionDialog({ products, order, mode, onClose, onSave, pend
       }}
     >
       <DialogContent
+        data-order-dialog=""
         closeLabel={t('actions.close')}
         className={deleting ? 'max-w-md' : 'w-[min(92vw,42rem)]'}
       >

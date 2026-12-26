@@ -63,7 +63,7 @@ export function OrderTable({
           type="button"
           size="icon"
           variant="ghost"
-          className="size-8"
+          className="size-9"
           onClick={click}
           title={label}
           aria-label={`${label} ${order.orderNumber}`}
@@ -76,7 +76,7 @@ export function OrderTable({
   return (
     <>
       <WorkspaceCard
-        className="hidden @5xl:block overflow-hidden"
+        className="hidden @5xl:block overflow-hidden rounded-lg"
         contentClassName="overflow-x-auto p-0 sm:p-0"
       >
         <table className="w-full border-collapse text-left text-sm">
@@ -98,16 +98,22 @@ export function OrderTable({
               return (
                 <tr key={order.id} className="transition-colors hover:bg-[var(--color-row-hover)]">
                   <td className="whitespace-nowrap px-3 py-2.5 font-medium text-[var(--color-text-body)]">
-                    {order.orderNumber}
+                    <button
+                      type="button"
+                      className="font-semibold hover:underline"
+                      onClick={() => onViewOrder(order)}
+                    >
+                      {order.orderNumber}
+                    </button>
                     <div className="type-secondary font-normal">
                       {formatYangonDateTime(order.createdAt, lang)}
                     </div>
-                    <OrderSourceBadge source={order.source} />
                   </td>
                   <td className="min-w-36 wrap-anywhere px-3 py-2.5">
                     <div className="font-medium text-[var(--color-text-body)]">
                       {order.customerName}
                     </div>
+                    <OrderSourceBadge source={order.source} />
                   </td>
                   <td className="wrap-anywhere max-w-52 px-3 py-2.5 text-[var(--color-text-body)]">
                     <span className="line-clamp-2">{summarizeProducts(order)}</span>
@@ -130,13 +136,23 @@ export function OrderTable({
         </table>
       </WorkspaceCard>
 
-      <div className="grid gap-3 @xl:grid-cols-2 @5xl:hidden">
+      <div className="grid divide-y divide-neutral-200 border-y border-neutral-200 @5xl:hidden">
         {orders.map((order) => {
           return (
-            <WorkspaceCard key={order.id} contentClassName="space-y-3 wrap-anywhere text-sm">
+            <WorkspaceCard
+              key={order.id}
+              className="rounded-none border-0"
+              contentClassName="space-y-2 wrap-anywhere text-sm px-0 sm:px-0"
+            >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-[var(--color-text-body)]">{order.orderNumber}</p>
+                  <button
+                    type="button"
+                    onClick={() => onViewOrder(order)}
+                    className="font-semibold hover:underline"
+                  >
+                    {order.orderNumber}
+                  </button>
                   <p className="text-xs text-[var(--color-muted-text)]">
                     {formatYangonDateTime(order.createdAt, lang)}
                   </p>

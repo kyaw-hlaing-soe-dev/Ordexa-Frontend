@@ -121,6 +121,7 @@ export function CreateManualOrderDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        data-order-dialog=""
         closeLabel={t('actions.close')}
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
