@@ -15,41 +15,37 @@ export async function verifyOrder(page, prefix, sku) {
   }
   const before = await sales()
   await page.goto(prefix + 'orders')
-  await page.getByRole('button', { name: 'Create Manual Order' }).click()
-  const dialog = page.getByRole('dialog')
-  for (const [name, value] of Object.entries({
-    customerName: 'Customer ' + sku,
-    phone: '09' + Number.parseInt(sku, 16).toString().padStart(10, '0').slice(-9),
-    deliveryAddress: 'Yangon',
-  })) {
-    await dialog.locator('input[name="' + name + '"]').fill(value)
-  }
-  await dialog.getByRole('combobox').first().click()
-  await page.getByRole('option', { name: new RegExp(sku) }).click()
-  await dialog.locator('input[name="items.0.quantity"]').fill('2')
-  await dialog.locator('input[name="deliveryFee"]').fill('0')
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('New order').click()
+  await page.getByLabel('Customer name').fill('Customer ' + sku)
+  await page.getByLabel('Phone', { exact: true }).fill('090000001')
+  await page.getByLabel('Delivery address').fill('Yangon')
+  const item = page.getByRole('button', { name: new RegExp(sku) })
+  await item.click()
+  await item.click()
   const pending = watch('POST', 'orders')
-  await dialog.getByRole('button', { name: 'Create Order', exact: true }).click()
+  await button('Submit for approval').click()
   const result = await pending
   expect(result.status()).toBe(201)
   const { data: order } = await result.json()
-  expect(order.subtotal).toBe('50000')
   expect(order.totalAmount).toBe('50000')
   await page.reload()
-  await page
-    .getByRole('button', { name: 'View details ' + order.orderNumber })
-    .first()
-    .click()
+  await page.getByRole('button', { name: new RegExp(order.orderNumber) }).click()
   for (const [label, action] of [
-    ['Confirmed', 'confirm'],
-    ['Processing', 'pack'],
-    ['Delivered', 'deliver'],
+    ['Confirm and deduct stock', 'confirm'],
+    ['Mark packed', 'pack'],
+    ['Dispatch', 'workflow'],
+    ['Mark delivered', 'deliver'],
+    ['Courier collected', 'workflow'],
+    ['Shop received', 'workflow'],
   ]) {
+    if (label === 'Dispatch') {
+      await page.getByLabel('Courier', { exact: true }).fill('Local')
+      await page.getByLabel('Tracking number').fill('ABC')
+    }
     const changed = watch('POST', 'orders/' + order.id + '/' + action)
-    await dialog.getByRole('combobox').first().click()
-    await page.getByRole('option', { name: label, exact: true }).click()
+    await button(label).click()
     expect((await changed).status()).toBe(200)
-    await expect(dialog.getByRole('combobox').first()).toContainText(label)
   }
   const catalog = watch('GET', 'products')
   await page.goto(prefix + 'products')

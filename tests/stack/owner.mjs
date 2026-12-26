@@ -111,8 +111,8 @@ try {
         : null,
     )
     await staff.goto(prefix + 'orders')
-    await staff.getByRole('button', { name: 'Create Manual Order' }).click()
-    await expect(staff.getByRole('dialog')).toBeVisible()
+    await staff.getByRole('button', { name: 'New order' }).click()
+    await expect(staff.getByLabel('Customer name')).toBeVisible()
     expect(deniedReads).toEqual([])
     await staff.goto(prefix + 'products')
     await expect(staff.getByText(new RegExp('တီရှပ် ' + sku)).first()).toBeVisible()

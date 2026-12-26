@@ -1,0 +1,36 @@
+import type { Translate } from '../components/manual-entry'
+export function statusLabel(t: Translate, key: string) {
+  const labels: Record<string, string> = {
+    due: t('Awaiting payment', 'ငွေစောင့်နေသည်'),
+    review: t('Check transfer', 'ငွေလွှဲစစ်ရန်'),
+    rejected: t('Evidence rejected', 'အထောက်အထား ပယ်ထားသည်'),
+    paid: t('Verified', 'ငွေစစ်ပြီး'),
+    courier: t('Courier collected', 'ပို့သူငွေရပြီး'),
+    settled: t('Shop received', 'ဆိုင်ငွေရပြီး'),
+    Pending: t('Pending', 'စောင့်ဆိုင်းဆဲ'),
+    Confirmed: t('Confirmed', 'အတည်ပြုပြီး'),
+    Processing: t('Packed', 'ထုပ်ပိုးပြီး'),
+    sent: t('Dispatched', 'ပို့ထားသည်'),
+    failed: t('Delivery failed', 'ပို့မရပါ'),
+    returning: t('Returning', 'ပြန်ပို့နေသည်'),
+    received: t('Inspect return', 'ပြန်ရပစ္စည်းစစ်ရန်'),
+    inspected: t('Inspected', 'စစ်ပြီး'),
+    delivered: t('Delivered', 'ပို့ပြီး'),
+    Cancelled: t('Cancelled', 'ပယ်ဖျက်ပြီး'),
+    submit: t('Payment proof', 'ငွေလွှဲအထောက်အထား'),
+    verify: t('Verified', 'စစ်ပြီး'),
+    reject: t('Rejected', 'ပယ်ထားသည်'),
+    wait: t('Waiting for stock', 'ပစ္စည်းစောင့်နေသည်'),
+    dispatch: t('Dispatch', 'ပို့မည်'),
+    fail: t('Delivery failed', 'ပို့မရပါ'),
+    return: t('Return', 'ပြန်ပို့မည်'),
+    receive: t('Parcel received', 'ပြန်ရပြီး'),
+    inspect: t('Inspection', 'ပစ္စည်းစစ်ခြင်း'),
+    collect: t('Courier collected', 'ပို့သူငွေရပြီး'),
+    settle: t('Shop received', 'ဆိုင်ငွေရပြီး'),
+    refund: t('Refund recorded', 'ပြန်အမ်းပြီး'),
+    request: t('Refund requested', 'ပြန်အမ်းရန်'),
+    voidRefund: t('Request cancelled', 'တောင်းဆိုမှု ပယ်ပြီး'),
+  }
+  return labels[key] ?? key
+}

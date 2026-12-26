@@ -40,9 +40,7 @@
                     "maxLength": 32
                   }
                 },
-                "required": [
-                  "phone"
-                ]
+                "required": ["phone"]
               }
             }
           }
@@ -262,9 +260,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "submit"
-                        ]
+                        "enum": ["submit"]
                       },
                       "reference": {
                         "type": "string",
@@ -285,13 +281,7 @@
                         "pattern": "^[A-Za-z0-9+/]+=*$"
                       }
                     },
-                    "required": [
-                      "version",
-                      "action",
-                      "reference",
-                      "amount",
-                      "image"
-                    ]
+                    "required": ["version", "action", "reference", "amount", "image"]
                   },
                   {
                     "type": "object",
@@ -303,9 +293,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "verify"
-                        ]
+                        "enum": ["verify"]
                       },
                       "account": {
                         "type": "string",
@@ -319,12 +307,7 @@
                         "maximum": 9007199254740991
                       }
                     },
-                    "required": [
-                      "version",
-                      "action",
-                      "account",
-                      "amount"
-                    ]
+                    "required": ["version", "action", "account", "amount"]
                   },
                   {
                     "type": "object",
@@ -336,11 +319,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "reject",
-                          "fail",
-                          "voidRefund"
-                        ]
+                        "enum": ["reject", "fail", "voidRefund"]
                       },
                       "reason": {
                         "type": "string",
@@ -348,11 +327,7 @@
                         "maxLength": 160
                       }
                     },
-                    "required": [
-                      "version",
-                      "action",
-                      "reason"
-                    ]
+                    "required": ["version", "action", "reason"]
                   },
                   {
                     "type": "object",
@@ -364,19 +339,10 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "wait",
-                          "return",
-                          "collect",
-                          "settle",
-                          "receive"
-                        ]
+                        "enum": ["wait", "return", "collect", "settle", "receive"]
                       }
                     },
-                    "required": [
-                      "version",
-                      "action"
-                    ]
+                    "required": ["version", "action"]
                   },
                   {
                     "type": "object",
@@ -388,9 +354,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "dispatch"
-                        ]
+                        "enum": ["dispatch"]
                       },
                       "courier": {
                         "type": "string",
@@ -403,12 +367,7 @@
                         "maxLength": 160
                       }
                     },
-                    "required": [
-                      "version",
-                      "action",
-                      "courier",
-                      "tracking"
-                    ]
+                    "required": ["version", "action", "courier", "tracking"]
                   },
                   {
                     "type": "object",
@@ -420,9 +379,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "inspect"
-                        ]
+                        "enum": ["inspect"]
                       },
                       "warehouseId": {
                         "type": "string",
@@ -470,10 +427,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "quote",
-                          "request"
-                        ]
+                        "enum": ["quote", "request"]
                       },
                       "units": {
                         "type": "object",
@@ -492,11 +446,7 @@
                         "maxLength": 160
                       }
                     },
-                    "required": [
-                      "version",
-                      "action",
-                      "units"
-                    ]
+                    "required": ["version", "action", "units"]
                   },
                   {
                     "type": "object",
@@ -508,9 +458,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "refund"
-                        ]
+                        "enum": ["refund"]
                       },
                       "amount": {
                         "type": "integer",
@@ -525,12 +473,7 @@
                         "pattern": "^[a-zA-Z0-9_.-]+$"
                       }
                     },
-                    "required": [
-                      "version",
-                      "action",
-                      "amount",
-                      "reference"
-                    ]
+                    "required": ["version", "action", "amount", "reference"]
                   }
                 ]
               }

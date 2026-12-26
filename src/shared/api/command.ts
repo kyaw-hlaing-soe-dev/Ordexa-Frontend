@@ -11,6 +11,7 @@ export async function command<T>(
   body: unknown,
   send: (key: string) => Promise<T>,
   recover?: (id: string) => Promise<T>,
+  replay = false,
 ): Promise<T | undefined> {
   const account = actor
   const bytes = new TextEncoder().encode(JSON.stringify([account, shop, body]))
@@ -21,7 +22,7 @@ export async function command<T>(
     Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('')
   const previous = sessionStorage.getItem(slot)
   const key = previous ?? crypto.randomUUID()
-  if (previous) {
+  if (previous && !replay) {
     const { data } = await apiClient.post<{ data: { committed: boolean; orderId?: string } }>(
       '/businesses/' + encodeURIComponent(shop) + '/inventory/receipt',
       undefined,
