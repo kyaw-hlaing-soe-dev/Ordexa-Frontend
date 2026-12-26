@@ -16,7 +16,14 @@ export type CatalogCommand =
       variants: VariantDraft[]
       locationAlerts?: Record<string, number>
     }
-  | { action: 'edit'; row: ProductRow; sku: string; price: string }
+  | {
+      action: 'edit'
+      row: ProductRow
+      sku: string
+      price: string
+      reorder?: number
+      locationAlerts?: Record<string, number | null>
+    }
   | { action: 'product'; row: ProductRow; name?: string; categoryId?: string | null }
   | { action: 'stock'; row: ProductRow; warehouseId: string; delta: number; reason: string }
   | { action: 'category'; name: string }

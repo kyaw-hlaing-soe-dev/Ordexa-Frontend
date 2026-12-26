@@ -14,7 +14,9 @@ export function Identity({ row }: { row: ProductRow }) {
         <Package size={20} aria-hidden />
       </div>
       <div className="min-w-0 [overflow-wrap:anywhere]">
-        <strong className="font-semibold text-text-primary">{row.name}</strong>
+        <strong className="font-semibold text-text-primary">
+          {row.options?.length ? (row.productName ?? row.name) : row.name}
+        </strong>
         <div className="type-secondary">
           {[row.sku, optionLabel(row.options ?? [])].filter(Boolean).join(' · ')}
         </div>

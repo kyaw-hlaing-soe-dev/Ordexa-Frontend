@@ -112,6 +112,9 @@ export function savePreview(cmd: CatalogCommand) {
       if (cmd.action === 'edit') {
         row.sku = cmd.sku
         row.price = cmd.price
+        row.reorder = cmd.reorder ?? row.reorder
+        if (cmd.locationAlerts)
+          for (const w of row.warehouses) w.alertAt = cmd.locationAlerts[w.id] ?? undefined
       } else {
         const w = row.warehouses.find((w) => w.id === cmd.warehouseId)
         if (!w || w.available + cmd.delta < 0) throw Error('shortage')

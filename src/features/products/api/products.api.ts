@@ -3,6 +3,7 @@ import { apiClient } from '@/shared/api/client'
 export interface ProductRow {
   id: string
   productId: string
+  productName?: string
   name: string
   sku: string
   price: string
@@ -189,7 +190,12 @@ export async function createVariant(
 export async function updateVariant(
   id: string,
   row: ProductRow,
-  input: { sku: string; price: string },
+  input: {
+    sku: string
+    price: string
+    reorder?: number
+    locationAlerts?: Record<string, number | null>
+  },
   idempotencyKey: string,
 ) {
   return apiClient.patch(

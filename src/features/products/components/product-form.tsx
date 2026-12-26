@@ -157,7 +157,19 @@ export function ProductForm(props: FormProps) {
             save({ action: 'warehouse', name, code: get('code') })
             break
           case 'edit':
-            save({ action: 'edit', row: panel.row, sku: get('sku'), price: get('price') })
+            save({
+              action: 'edit',
+              row: panel.row,
+              sku: get('sku'),
+              price: get('price'),
+              reorder: Number(get('reorder')),
+              locationAlerts: Object.fromEntries(
+                panel.row.warehouses.map((w) => [
+                  w.id,
+                  get('alert' + w.id) === '' ? null : Number(get('alert' + w.id)),
+                ]),
+              ),
+            })
             break
           case 'product':
             save({
@@ -193,6 +205,34 @@ export function ProductForm(props: FormProps) {
               pattern="[0-9]{1,12}"
             />
           </Field>
+          <Field label={t('reorder')}>
+            <Input
+              name="reorder"
+              type="number"
+              min={0}
+              max={10000000}
+              required
+              defaultValue={panel.row.reorder}
+            />
+          </Field>
+          {panel.row.warehouses.length > 1 && (
+            <details>
+              <summary>{t('locationAlerts')}</summary>
+              <p className="type-secondary">{t('alertsHint')}</p>
+              {panel.row.warehouses.map((w) => (
+                <Field key={w.id} label={w.name}>
+                  <Input
+                    name={'alert' + w.id}
+                    type="number"
+                    min={0}
+                    max={10000000}
+                    defaultValue={w.alertAt}
+                    placeholder={t('off')}
+                  />
+                </Field>
+              ))}
+            </details>
+          )}
         </>
       ) : (
         <>

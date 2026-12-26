@@ -15,7 +15,17 @@ export async function saveCatalog(id: string, cmd: CatalogCommand, key: string) 
     case 'warehouse':
       return createWarehouse(id, { code: cmd.code, name: cmd.name }, key)
     case 'edit':
-      return updateVariant(id, cmd.row, { sku: cmd.sku, price: cmd.price }, key)
+      return updateVariant(
+        id,
+        cmd.row,
+        {
+          sku: cmd.sku,
+          price: cmd.price,
+          reorder: cmd.reorder,
+          locationAlerts: cmd.locationAlerts,
+        },
+        key,
+      )
     case 'product':
       return updateProduct(
         id,
