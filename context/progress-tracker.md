@@ -324,6 +324,15 @@ Opening a historical order and using Back restores the selected profile within t
 ## Seven-day trial signup — 27 December 2026
 
 Clerk signup and organization creation are available in production routes. New owner organizations receive a seven-day shop trial from the backend; the authenticated shell shows the end date and switches to an English/Myanmar renewal screen at expiry. The backend rejects business-scoped requests after expiry. Updated the frontend OpenAPI snapshot and generated client types. No tests or live Clerk/database verification were run. Production Clerk signup settings, local migration application and an actionable renewal contact are still pending.
+## Private access and employee invitations — 27 December 2026
+
+On main, production registration routes lead to sign-in, production Clerk signup routing is omitted, and unlinked accounts are directed to request a shop invitation. Public demo workspace routes remain blocked in production; test fixtures and development demos remain available. Trial messaging is removed from the signed-in UI, while server-side expiry remains enforced.
+
+Owners can invite employees by email with Manager or Staff roles, review pending Clerk invitations, and revoke them. Accepted Clerk invitations provision memberships through the existing session sync. The invitation operations are tenant-scoped and audited, with duplicate pending emails rejected. Frontend and backend OpenAPI artifacts are synchronized.
+
+The shared API client now aborts requests after 15 seconds by default, supports a per-request timeout and preserves caller cancellation. Timeout failures are returned as retryable 408 API errors.
+
+Frontend lint, formatting, typecheck, 104 Vitest tests and production build passed. Backend lint, typecheck, 108 Vitest tests and Nest build passed. Vite reports a 783.64 kB main chunk. Real Clerk email delivery, acceptance, revoke behavior and provider-side public signup configuration remain unverified because only the Ordexa development Clerk instance is connected.
 
 ## Private shop access gate — 27 December 2026
 

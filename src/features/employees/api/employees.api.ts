@@ -10,7 +10,17 @@ export type Employee = {
   joinedAt: string
 }
 
-const base = (businessId: string) => '/businesses/' + businessId + '/members'
+export type EmployeeInvitation = {
+  id: string
+  email: string
+  role: 'MANAGER' | 'STAFF'
+  status: 'pending'
+  createdAt: string
+  expiresAt: string
+}
+
+const businessBase = (businessId: string) => '/businesses/' + businessId
+const base = (businessId: string) => businessBase(businessId) + '/members'
 
 export const employeesApi = {
   async list(businessId: string) {
@@ -23,5 +33,25 @@ export const employeesApi = {
   ) {
     return (await apiClient.patch<{ data: Employee }>(base(businessId) + '/' + memberId, change))
       .data
+  },
+  async invitations(businessId: string) {
+    return (
+      await apiClient.get<{ data: EmployeeInvitation[] }>(businessBase(businessId) + '/invitations')
+    ).data
+  },
+  async invite(businessId: string, input: { email: string; role: 'MANAGER' | 'STAFF' }) {
+    return (
+      await apiClient.post<{ data: EmployeeInvitation }>(
+        businessBase(businessId) + '/invitations',
+        input,
+      )
+    ).data
+  },
+  async revokeInvitation(businessId: string, invitationId: string) {
+    return (
+      await apiClient.delete<{ data: { id: string; status: 'revoked' } }>(
+        businessBase(businessId) + '/invitations/' + invitationId,
+      )
+    ).data
   },
 }

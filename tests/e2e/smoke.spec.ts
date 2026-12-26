@@ -9,7 +9,10 @@ test.describe('Landing and sign-in smoke test', () => {
     await page.getByRole('button', { name: /English/ }).click()
     await expect(page.getByRole('heading', { name: /The sale is in the chat/i })).toBeVisible()
 
-    await page.getByRole('link', { name: /^Sign in$/i }).first().click()
+    await page
+      .getByRole('link', { name: /^Sign in$/i })
+      .first()
+      .click()
     await expect(page).toHaveURL(/\/login$/)
   })
 })

@@ -10,7 +10,7 @@ import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { formatYangonDate } from '@/shared/lib/date'
 import { useEmployees } from '../hooks/use-employees'
-import type { Employee } from '../api/employees.api'
+import type { Employee, EmployeeInvitation } from '../api/employees.api'
 
 export function EmployeesPage({
   businessId,
@@ -24,16 +24,135 @@ export function EmployeesPage({
   menuButton: ReactNode
 }) {
   const { t, i18n } = useTranslation('employees')
-  const { query, mutation } = useEmployees(businessId)
+  const { query, mutation, invitations, inviteMutation, revokeInvitationMutation } =
+    useEmployees(businessId)
   const [pendingStatus, setPendingStatus] = useState<Employee | null>(null)
+  const [pendingInvitation, setPendingInvitation] = useState<EmployeeInvitation | null>(null)
+  const [inviteOpen, setInviteOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [role, setRole] = useState<'MANAGER' | 'STAFF'>('STAFF')
   const lang = i18n.language === 'my' ? 'my' : 'en'
   const members = query.data ?? []
 
   return (
     <>
-      <PageHeader title={title} menuButton={menuButton} actions={null} />
+      <PageHeader
+        title={title}
+        menuButton={menuButton}
+        actions={<Button onClick={() => setInviteOpen(true)}>{t('inviteEmployee')}</Button>}
+      />
       <div className="space-y-panel p-panel md:p-6">
         <p className="type-secondary">{t('ownerOnly')}</p>
+        {inviteOpen && (
+          <form
+            className="space-y-4 rounded-ds-lg border bg-surface p-4"
+            onSubmit={(event) => {
+              event.preventDefault()
+              inviteMutation.mutate(
+                { email, role },
+                {
+                  onSuccess: () => {
+                    setEmail('')
+                    setInviteOpen(false)
+                  },
+                },
+              )
+            }}
+          >
+            <h2 className="type-section">{t('inviteTitle')}</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-sm font-medium">
+                {t('email')}
+                <input
+                  className="field-control"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-1 text-sm font-medium">
+                {t('role')}
+                <select
+                  className="field-control"
+                  value={role}
+                  onChange={(event) => setRole(event.target.value as 'MANAGER' | 'STAFF')}
+                >
+                  <option value="STAFF">{t('STAFF')}</option>
+                  <option value="MANAGER">{t('MANAGER')}</option>
+                </select>
+              </label>
+            </div>
+            <p className="text-sm text-muted-text">{t('inviteHelp')}</p>
+            {inviteMutation.isError && (
+              <p role="alert" className="text-danger">
+                {t('inviteError')}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={inviteMutation.isPending}>
+                {inviteMutation.isPending ? t('sendingInvite') : t('sendInvite')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={inviteMutation.isPending}
+                onClick={() => setInviteOpen(false)}
+              >
+                {t('cancel')}
+              </Button>
+            </div>
+          </form>
+        )}
+        {invitations.isPending ? (
+          <LoadingState label={t('loadingInvitations')} />
+        ) : invitations.isError ? (
+          <ErrorState
+            title={t('invitationsUnavailable')}
+            description={t('loadError')}
+            retryLabel={t('retry')}
+            onRetry={() => void invitations.refetch()}
+          />
+        ) : (invitations.data?.length ?? 0) > 0 ? (
+          <section className="space-y-3" aria-labelledby="pending-invitations-title">
+            <h2 id="pending-invitations-title" className="type-section">
+              {t('pendingInvitations')}
+            </h2>
+            <div className="divide-y rounded-ds-lg border bg-surface">
+              {invitations.data?.map((invitation) => (
+                <div
+                  key={invitation.id}
+                  className="flex flex-wrap items-center justify-between gap-3 p-4"
+                >
+                  <div>
+                    <p className="font-medium">{invitation.email}</p>
+                    <p className="text-sm text-muted-text">
+                      {t(invitation.role)} ·{' '}
+                      {t('invitationExpires', {
+                        date: formatYangonDate(invitation.expiresAt, lang),
+                      })}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={revokeInvitationMutation.isPending}
+                    onClick={() => setPendingInvitation(invitation)}
+                  >
+                    {t('revokeInvite')}
+                  </Button>
+                </div>
+              ))}
+            </div>
+            {revokeInvitationMutation.isError && (
+              <p role="alert" className="text-danger">
+                {t('revokeError')}
+              </p>
+            )}
+          </section>
+        ) : null}
         {query.isPending ? (
           <LoadingState label={t('loading')} />
         ) : query.isError ? (
@@ -147,6 +266,24 @@ export function EmployeesPage({
             },
             { onSuccess: () => setPendingStatus(null) },
           )
+        }}
+      />
+      <ConfirmDialog
+        open={pendingInvitation !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingInvitation(null)
+        }}
+        title={t('revokeInvite')}
+        description={t('confirmRevokeInvite', { email: pendingInvitation?.email ?? '' })}
+        confirmLabel={t('confirm')}
+        cancelLabel={t('cancel')}
+        destructive
+        loading={revokeInvitationMutation.isPending}
+        onConfirm={() => {
+          if (!pendingInvitation) return
+          revokeInvitationMutation.mutate(pendingInvitation.id, {
+            onSuccess: () => setPendingInvitation(null),
+          })
         }}
       />
     </>

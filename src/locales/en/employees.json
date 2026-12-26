@@ -23,5 +23,18 @@
   "cancel": "Cancel",
   "roleFor": "Role for {{name}}",
   "saveError": "Could not update employee access. Reload and retry.",
-  "saved": "Employee access updated."
+  "saved": "Employee access updated.",
+  "inviteEmployee": "Invite employee",
+  "inviteTitle": "Send an employee invitation",
+  "inviteHelp": "Ordexa sends a Clerk invitation email. The employee joins after accepting it.",
+  "sendInvite": "Send invitation",
+  "sendingInvite": "Sending…",
+  "inviteError": "Could not send the invitation. Check for an existing pending invite and retry.",
+  "pendingInvitations": "Pending invitations",
+  "loadingInvitations": "Loading invitations…",
+  "invitationsUnavailable": "Invitations unavailable",
+  "invitationExpires": "Expires {{date}}",
+  "revokeInvite": "Revoke invitation",
+  "confirmRevokeInvite": "Revoke the invitation sent to {{email}}?",
+  "revokeError": "Could not revoke the invitation. Reload and retry."
 }

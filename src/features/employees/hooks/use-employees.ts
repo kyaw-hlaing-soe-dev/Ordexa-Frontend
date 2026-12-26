@@ -20,5 +20,22 @@ export function useEmployees(businessId: string) {
     }) => employeesApi.update(businessId, memberId, change),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: employeeKeys.all(businessId) }),
   })
-  return { query, mutation }
+  const invitations = useQuery({
+    queryKey: employeeKeys.invitations(businessId),
+    queryFn: () => employeesApi.invitations(businessId),
+    enabled: Boolean(businessId),
+    retry: false,
+  })
+  const inviteMutation = useMutation({
+    mutationFn: (input: { email: string; role: 'MANAGER' | 'STAFF' }) =>
+      employeesApi.invite(businessId, input),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: employeeKeys.invitations(businessId) }),
+  })
+  const revokeInvitationMutation = useMutation({
+    mutationFn: (invitationId: string) => employeesApi.revokeInvitation(businessId, invitationId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: employeeKeys.invitations(businessId) }),
+  })
+  return { query, mutation, invitations, inviteMutation, revokeInvitationMutation }
 }
