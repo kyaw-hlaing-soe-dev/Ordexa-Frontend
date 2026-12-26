@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/businesses/{businessId}/sales-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["salesOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/sales-overview/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["salesOverviewExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/businesses/{businessId}/orders/contact": {
         parameters: {
             query?: never;
@@ -1189,6 +1221,214 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    salesOverview: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                search?: string;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            generated: string;
+                            sales: string;
+                            fees: string;
+                            orders: number;
+                            average: string | null;
+                            digital: string;
+                            cod: string;
+                            refunds: string;
+                            customerDue: string;
+                            courierDue: string;
+                            unknown: number;
+                            daily: {
+                                date: string;
+                                sales: string;
+                            }[];
+                            products: {
+                                id: string;
+                                name: string;
+                                units: number;
+                                sales: string;
+                            }[];
+                            count: number;
+                            rows: {
+                                id: string;
+                                orderId: string;
+                                number: string;
+                                at: string;
+                                /** @enum {string} */
+                                kind: "sale" | "verify" | "collect" | "settle" | "refund";
+                                method: string;
+                                amount: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient shop access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Resource unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflicting change */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salesOverviewExport: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                search?: string;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            generated: string;
+                            sales: string;
+                            fees: string;
+                            orders: number;
+                            average: string | null;
+                            digital: string;
+                            cod: string;
+                            refunds: string;
+                            customerDue: string;
+                            courierDue: string;
+                            unknown: number;
+                            daily: {
+                                date: string;
+                                sales: string;
+                            }[];
+                            products: {
+                                id: string;
+                                name: string;
+                                units: number;
+                                sales: string;
+                            }[];
+                            count: number;
+                            rows: {
+                                id: string;
+                                orderId: string;
+                                number: string;
+                                at: string;
+                                /** @enum {string} */
+                                kind: "sale" | "verify" | "collect" | "settle" | "refund";
+                                method: string;
+                                amount: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient shop access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Resource unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflicting change */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     lookupOrderContact: {
         parameters: {
             query?: never;
