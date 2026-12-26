@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { localTime, money, salesCsv, salesExcel } from '../sales-files'
+import { localTime, money, salesCsv, salesExcel, salesPrint } from '../sales-files'
 
 it('preserves exact MMK amounts and uses Yangon dates at midnight', () => {
   expect(money('9007199254740993')).toBe('9,007,199,254,740,993 MMK')
@@ -12,4 +12,23 @@ it('exports Unicode and literal spreadsheet cells without executable formulas', 
   expect([...xml.getElementsByTagName('Data')].map((cell) => cell.textContent)).toEqual(row)
   expect(xml.querySelector('parsererror')).toBeNull()
   expect(salesCsv([row])).toContain(`"'=2+2","' @SUM(A1)","a,""b"""`)
+})
+
+it('keeps printable section headings and escapes product names even without transactions', () => {
+  const print = new DOMParser().parseFromString(
+    salesPrint([
+      ['Sales', 'MMK'],
+      ['Total', '0'],
+      [],
+      ['Products'],
+      ['<img src=x>'],
+      [],
+      ['ID', 'Date', 'Event', 'Method', 'Amount'],
+    ]),
+    'text/html',
+  )
+  expect(print.querySelectorAll('thead')).toHaveLength(3)
+  expect(print.querySelector('img')).toBeNull()
+  expect(print.body.textContent).toContain('<img src=x>')
+  expect(print.querySelector('table:last-child tbody')?.children).toHaveLength(0)
 })

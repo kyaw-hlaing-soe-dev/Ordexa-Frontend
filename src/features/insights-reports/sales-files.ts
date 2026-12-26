@@ -89,6 +89,29 @@ export function salesExcel(rows: string[][]) {
     '</Table></Worksheet></Workbook>'
   )
 }
+export function salesPrint(rows: string[][]) {
+  const sections: string[][][] = [[]]
+  for (const row of rows) {
+    if (row.length) sections[sections.length - 1].push(row)
+    else sections.push([])
+  }
+  const table = (values: string[][]) =>
+    '<table><thead><tr>' +
+    values[0].map((v) => '<th>' + escape(v) + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    values
+      .slice(1)
+      .map((row) => '<tr>' + row.map((v) => '<td>' + escape(v) + '</td>').join('') + '</tr>')
+      .join('') +
+    '</tbody></table>'
+  return (
+    '<style>table{width:100%;border-collapse:collapse;margin-bottom:20px;font:14px/1.6 sans-serif}td,th{padding:5px;border-bottom:1px solid #999;overflow-wrap:anywhere;text-align:left}tr{break-inside:avoid}thead{display:table-header-group}</style>' +
+    sections
+      .filter((group) => group.length)
+      .map(table)
+      .join('')
+  )
+}
 export function saveReport(rows: string[][], kind: 'csv' | 'excel' | 'print', filter: Filter) {
   if (kind === 'print') {
     const frame = document.createElement('iframe')
@@ -96,20 +119,7 @@ export function saveReport(rows: string[][], kind: 'csv' | 'excel' | 'print', fi
     document.body.append(frame)
     const win = frame.contentWindow!
     const doc = win.document
-    const head = rows.findIndex((row) => row.length === 5)
-    const table = (values: string[][]) =>
-      '<table><thead><tr>' +
-      values[0].map((v) => '<th>' + escape(v) + '</th>').join('') +
-      '</tr></thead><tbody>' +
-      values
-        .slice(1)
-        .map((row) => '<tr>' + row.map((v) => '<td>' + escape(v) + '</td>').join('') + '</tr>')
-        .join('') +
-      '</tbody></table>'
-    doc.body.innerHTML =
-      '<style>table{width:100%;border-collapse:collapse;margin-bottom:20px;font:14px/1.6 sans-serif}td,th{padding:5px;border-bottom:1px solid #999;overflow-wrap:anywhere;text-align:left}tr{break-inside:avoid}thead{display:table-header-group}</style>' +
-      table(rows.slice(0, head)) +
-      table(rows.slice(head))
+    doc.body.innerHTML = salesPrint(rows)
     win.onafterprint = () => frame.remove()
     win.focus()
     win.print()
