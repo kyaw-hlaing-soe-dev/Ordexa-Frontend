@@ -339,3 +339,18 @@ Frontend lint, formatting, typecheck, 104 Vitest tests and production build pass
 Production frontend builds now send the registration route to sign-in, omit Clerk sign-up routing, and do not offer new organization creation to signed-in accounts without an organization. Unlinked accounts get bilingual instructions to ask the shop owner for an invitation. Public production demo workspace routes already redirected to sign-in. Removed the visible trial-end label and changed the expired-access screen to a neutral bilingual shop-access message; backend expiry enforcement remains active. The marketing landing page contains no live workspace preview button or interactive stock demo.
 
 Targeted Prettier, ESLint, TypeScript, production build and whitespace checks passed. The build retains the existing 780.89 kB main-chunk warning. No automated tests or hosted provider checks were run. Clerk dashboard self-sign-up and organization creation settings still need to be disabled and checked in the private staging instance; this frontend change does not configure Clerk. The current backend still assigns seven-day trial dates to newly synchronized owner organizations.
+
+## Production roadmap status — 27 December 2026
+
+| Roadmap phase | Local implementation status | Remaining gate |
+|---|---|---|
+| 1 · Access and demo removal | Production demo routes and public signup entry points are gated; bilingual private-shop access guidance is present. | Verify Clerk provider signup and organization-creation settings in a private staging instance. |
+| 2 · Shop setup and authorization | Owner employee invitation UI, role choice, pending invitation list and revocation are connected to the API. Profile setup persists basic shop identity/contact data. | Payment methods, delivery settings and order-number configuration do not have a complete shop settings workflow. Verify invitation delivery, acceptance and role revocation with staging Clerk. |
+| 3 · API and real data | Business-scoped operational pages use API adapters; generated schema is synchronized; the shared client has a 15-second default timeout. Demo data remains confined to demo routes. | Verify every real workflow against hosted authenticated data, including expired sessions, retries and cross-shop cache isolation. |
+| 4–6 · Operations, finance and reporting | Local product, inventory, customer, order, payment and sales-report workflows are implemented and have automated/local-stack coverage documented above. | Hosted end-to-end reconciliation and real shop acceptance remain pending. |
+| 7 · UI and responsive behavior | Local Chrome viewport and bilingual checks are documented above. | Physical-device, 200% zoom and shop-computer print/Excel checks remain pending. |
+| 8 · Security | Production route gates, scoped API use and local role/isolation checks are present. | Provider MFA/session policy, hosted security configuration and complete cross-tenant verification remain pending. |
+| 9 · Hosted staging | Local Docker/staging image and protected workflow preparation exist. | No private hosted staging deployment or domain is verified in this checkout. |
+| 10 · Production QA | Unit, build and local browser/database scenarios are documented above. | Hosted authenticated E2E, load targets and real business scenario sign-off remain pending. |
+| 11 · Monitoring and recovery | Local backup/restore rehearsal is documented in the backend tracker. | External alerting, provider retention/PITR and production restoration rehearsal remain pending. |
+| 12 · Production and pilot | No production deployment is recorded. | Requires production provider/hosting configuration, owner data setup, monitored release and the seven-day owner pilot. |
