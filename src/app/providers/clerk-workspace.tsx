@@ -1,7 +1,6 @@
 import { setCommandActor } from '@/shared/api/command'
 import { clerkMyanmar } from './clerk-myanmar'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import {
   ClerkProvider,
   SignIn,
@@ -43,7 +42,7 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
       publishableKey={key}
       localization={lang === 'my' ? clerkMyanmar : undefined}
       signInUrl="/login"
-      signUpUrl="/register"
+      signUpUrl={import.meta.env.PROD ? undefined : '/register'}
       signInFallbackRedirectUrl="/onboarding"
       signUpFallbackRedirectUrl="/onboarding"
       afterSignOutUrl="/"
@@ -84,16 +83,15 @@ function Access({ children }: { children: ReactNode }) {
   const [expiredTrialKey, setExpiredTrialKey] = useState<string | null>(null)
   useEffect(() => {
     if (!trialEndsAt || !trialKey) return
-    const remaining = Date.parse(trialEndsAt) - Date.now()
-    if (remaining <= 0) return
-    const timer = window.setTimeout(() => setExpiredTrialKey(trialKey), remaining)
-    return () => window.clearTimeout(timer)
+    const timer = window.setInterval(() => {
+      if (Date.parse(trialEndsAt) <= Date.now()) {
+        setExpiredTrialKey(trialKey)
+        window.clearInterval(timer)
+      }
+    }, 60_000)
+    return () => window.clearInterval(timer)
   }, [trialEndsAt, trialKey])
-  const trialExpired = Boolean(
-    trialEndsAt &&
-      trialKey &&
-      (Date.parse(trialEndsAt) <= Date.now() || expiredTrialKey === trialKey),
-  )
+  const trialExpired = Boolean(trialKey && expiredTrialKey === trialKey)
   if (!isLoaded) return <LoadingState label="Ordexa" />
   if (session?.status === 'pending' && session.currentTask?.key === 'choose-organization')
     return (
@@ -104,7 +102,7 @@ function Access({ children }: { children: ReactNode }) {
   if (!isSignedIn)
     return (
       <AuthLayout>
-        {pathname === '/register' ? (
+        {pathname === '/register' && !import.meta.env.PROD ? (
           <SignUp routing="hash" />
         ) : (
           <SignIn routing="hash" />
@@ -143,13 +141,19 @@ function Access({ children }: { children: ReactNode }) {
           afterCreateOrganizationUrl="/onboarding"
         />
       )}
-      {trialEndsAt && !trialExpired && <TrialEndsLabel trialEndsAt={trialEndsAt} lang={lang} />}
       <UserButton />
     </div>
   )
   if (!pathname.startsWith('/admin')) {
     if (!orgId) {
       if (pathname !== APP_PATHS.onboarding) return <Navigate replace to={APP_PATHS.onboarding} />
+      if (import.meta.env.PROD)
+        return (
+          <>
+            {workspaceControls}
+            <OnboardingPage onRetry={() => void q.refetch()} />
+          </>
+        )
       return (
         <>
           {workspaceControls}
@@ -178,7 +182,7 @@ function Access({ children }: { children: ReactNode }) {
       return (
         <>
           {workspaceControls}
-          <TrialExpiredPage trialEndsAt={trialEndsAt} />
+          <TrialExpiredPage />
         </>
       )
     if (!pathname.startsWith('/businesses/')) return <Navigate replace to={workspacePath} />
@@ -201,18 +205,5 @@ function Access({ children }: { children: ReactNode }) {
       {shop ? workspaceControls : controls}
       {children}
     </SessionContext.Provider>
-  )
-}
-
-function TrialEndsLabel({ trialEndsAt, lang }: { trialEndsAt: string; lang: string }) {
-  const { t } = useTranslation('auth')
-  const date = new Intl.DateTimeFormat(lang === 'my' ? 'my-MM' : 'en', {
-    dateStyle: 'medium',
-    timeZone: 'Asia/Yangon',
-  }).format(new Date(trialEndsAt))
-  return (
-    <span className="text-sm text-[var(--color-muted-text)]">
-      {t('trialEndsOn', { date })}
-    </span>
   )
 }

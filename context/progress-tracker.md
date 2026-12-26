@@ -324,3 +324,9 @@ Opening a historical order and using Back restores the selected profile within t
 ## Seven-day trial signup — 27 December 2026
 
 Clerk signup and organization creation are available in production routes. New owner organizations receive a seven-day shop trial from the backend; the authenticated shell shows the end date and switches to an English/Myanmar renewal screen at expiry. The backend rejects business-scoped requests after expiry. Updated the frontend OpenAPI snapshot and generated client types. No tests or live Clerk/database verification were run. Production Clerk signup settings, local migration application and an actionable renewal contact are still pending.
+
+## Private shop access gate — 27 December 2026
+
+Production frontend builds now send the registration route to sign-in, omit Clerk sign-up routing, and do not offer new organization creation to signed-in accounts without an organization. Unlinked accounts get bilingual instructions to ask the shop owner for an invitation. Public production demo workspace routes already redirected to sign-in. Removed the visible trial-end label and changed the expired-access screen to a neutral bilingual shop-access message; backend expiry enforcement remains active. The marketing landing page contains no live workspace preview button or interactive stock demo.
+
+Targeted Prettier, ESLint, TypeScript, production build and whitespace checks passed. The build retains the existing 780.89 kB main-chunk warning. No automated tests or hosted provider checks were run. Clerk dashboard self-sign-up and organization creation settings still need to be disabled and checked in the private staging instance; this frontend change does not configure Clerk. The current backend still assigns seven-day trial dates to newly synchronized owner organizations.
