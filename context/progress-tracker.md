@@ -314,3 +314,9 @@ Local lint, formatting, type checks, API type regeneration, 99 unit tests and th
 - **Staging.** The local Docker build used both pilot flags and a dummy publishable key. Never promote that image. Use the protected staging workflow with the test Clerk instance and same-origin API. Follow the backend customer pilot runbook. The ordinary demo stays independent. Hosted authentication, package publication, the private host, and production activation remain unverified.
 
 The standard workspace Chrome fixture now uses the current product dialog and batch endpoint, checks the customer after reload and opens Sales Overview. Owner, staff and admin checks passed locally after integration with the API base URL alias. Performance and marketing plans remain covered by backend HTTP tests because the current sidebar has no corresponding pages. Nginx in the local staging image passed its config check, served the health endpoint and returned the customer SPA.
+
+## Customer directory follow-up
+
+The demo Customers route now opens the shared directory. Sample order links, edits, corrections, audit entries and CSV exports are local to the page session. Reload clears demo changes. Sample purchases count delivered orders only. The demo flags incomplete payment history because its order fixtures lack a collection ledger and refund amounts. Use the authenticated stack for payment reconciliation.
+
+Opening a historical order and using Back restores the selected profile within the same shop and page session. A fresh load starts at the directory. The browser regression covers shared numbers, a default address change, order reassignment, original buyer details and reset without customer API traffic.

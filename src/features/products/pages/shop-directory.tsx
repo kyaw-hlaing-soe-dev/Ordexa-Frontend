@@ -12,8 +12,8 @@ import { InventoryPage } from './inventory-page'
 import { listCustomers, downloadCustomerExport } from '../api/customers.api'
 import { CustomerProfile, Editor } from './customer-profile'
 
-// A reload discards demo edits. Ignore history entries from the previous demo session.
-const demoSession = crypto.randomUUID()
+// Back from an order restores the buyer. A fresh page load starts at the directory.
+const directorySession = performance.timeOrigin
 type DirectoryProps = {
   businessId: string
   readOnly?: boolean
@@ -34,14 +34,13 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
   const location = useLocation()
   const navigate = useNavigate()
   const active =
-    location.state?.customerShop === shop &&
-    (shop !== 'demo' || location.state.demoSession === demoSession)
+    location.state?.customerShop === shop && location.state.directorySession === directorySession
       ? (location.state.customerId as string | undefined)
       : undefined
   function open(customerId?: string) {
     void navigate(location.pathname + location.search, {
       replace: true,
-      state: { customerShop: shop, customerId, demoSession },
+      state: { customerShop: shop, customerId, directorySession },
     })
   }
   const [search, setSearch] = useState('')
