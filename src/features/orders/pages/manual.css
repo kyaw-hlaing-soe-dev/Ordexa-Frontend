@@ -14,7 +14,7 @@
 }
 .manual-orders :is(section, form) {
   background: white;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1rem;
   align-content: start;
@@ -28,7 +28,7 @@
   background: white;
   padding: 0.6rem 0.8rem;
   border-radius: 7px;
-  border: 1px solid #d2d2d2;
+  border: 1px solid var(--color-border-control);
   min-height: 44px;
 }
 .manual-orders :is(input, select) {
@@ -118,7 +118,7 @@
   color: #151515;
   padding: 0.8rem;
   border-color: transparent;
-  border-bottom-color: #e3e3e3;
+  border-bottom-color: var(--border);
 }
 .manual-orders .queue-item[aria-pressed='true'] {
   background: #f6f6f6;
@@ -167,7 +167,7 @@
 }
 .manual-orders .order-lines {
   padding: 0.85rem 0;
-  border-block: 1px solid #e3e3e3;
+  border-block: 1px solid var(--border);
   display: grid;
   gap: 0.8rem;
 }
@@ -192,7 +192,7 @@
   line-height: 1.9;
 }
 .manual-orders .order-total {
-  border-top: 1px solid #e3e3e3;
+  border-top: 1px solid var(--border);
   margin-top: 0.4rem;
   padding-top: 0.35rem;
   font-size: 1.2rem;
@@ -204,7 +204,7 @@
 }
 .manual-orders .product-picker button {
   border: 0;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--border);
 }
 .manual-orders .checkout-bar {
   display: grid;
@@ -212,7 +212,7 @@
   position: sticky;
   bottom: 0;
   background: white;
-  border-top: 1px solid #e3e3e3;
+  border-top: 1px solid var(--border);
   padding: 0.8rem 0;
 }
 @media (max-width: 1023px) {
@@ -236,7 +236,7 @@
   .manual-orders .queue-item[aria-pressed='true'] {
     background: white;
     border-color: transparent;
-    border-bottom-color: #e3e3e3;
+    border-bottom-color: var(--border);
     box-shadow: none;
   }
 }

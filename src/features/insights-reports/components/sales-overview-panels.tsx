@@ -1,3 +1,4 @@
+import { DataTable } from '@/shared/components/data-table/data-table'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MoneyDisplay } from '@/shared/components/common/money-display'
@@ -126,66 +127,26 @@ export function SalesTransactionsTable({
       </div>
 
       {transactions.length ? (
-        <>
-          <div className="mt-4 hidden overflow-x-auto @5xl:block">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-y border-border-card bg-surface-shell text-xs font-semibold text-label">
-                  <th scope="col" className="px-3 py-2.5">
-                    {t('transactions.orderId')}
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
-                    {t('transactions.date')}
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
-                    {t('transactions.customer')}
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
-                    {t('transactions.items')}
-                  </th>
-                  <th scope="col" className="px-3 py-2.5 text-right">
-                    {t('transactions.totalAmount')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-card">
-                {transactions.map((order) => (
-                  <tr key={order.orderId} className="hover:bg-row-hover">
-                    <td className="whitespace-nowrap px-3 py-3 font-medium">{order.orderId}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-muted-text">
-                      {formatYangonDateTime(order.createdAt, lang)}
-                    </td>
-                    <td className="px-3 py-3">{order.customer}</td>
-                    <td className="min-w-64 max-w-md px-3 py-3 text-muted-text">
-                      {summarizeItems(order.items)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right font-semibold">
-                      <MoneyDisplay amount={order.totalAmount} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="grid gap-3 px-panel pb-panel @xl:grid-cols-2 @5xl:hidden">
-            {transactions.map((order) => (
-              <article key={order.orderId} className="rounded-ds-md border border-border-card p-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold">{order.orderId}</h3>
-                    <p className="type-secondary mt-1">
-                      {formatYangonDateTime(order.createdAt, lang)}
-                    </p>
-                  </div>
-                  <MoneyDisplay amount={order.totalAmount} className="text-sm font-semibold" />
-                </div>
-                <p className="mt-3 text-sm font-medium">{order.customer}</p>
-                <p className="type-secondary mt-1 wrap-anywhere">{summarizeItems(order.items)}</p>
-              </article>
-            ))}
-          </div>
-        </>
+        <div className="mt-4">
+          <DataTable
+            label={t('transactions.title')}
+            rows={transactions.map((o) => ({ ...o, id: o.orderId }))}
+            columns={[
+              { label: t('transactions.orderId'), cell: (o) => o.orderId },
+              {
+                label: t('transactions.date'),
+                cell: (o) => formatYangonDateTime(o.createdAt, lang),
+              },
+              { label: t('transactions.customer'), cell: (o) => o.customer },
+              { label: t('transactions.items'), cell: (o) => summarizeItems(o.items) },
+              {
+                label: t('transactions.totalAmount'),
+                numeric: true,
+                cell: (o) => <MoneyDisplay amount={o.totalAmount} />,
+              },
+            ]}
+          />
+        </div>
       ) : (
         <div className="p-panel pt-4 sm:px-5">
           <EmptyState

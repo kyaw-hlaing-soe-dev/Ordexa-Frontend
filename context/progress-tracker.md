@@ -285,3 +285,20 @@ The desktop table and mobile cards share SKU search, category filters, stock cou
 The isolated demo supports multiple variants in one save and optional location alerts. Changes reset on reload. Live writes use one variant per request and store custom options as a display label. A batch transaction, editable structured options and independent alert thresholds still require API support. Live aggregate thresholds follow the server. Telegram remains deferred.
 
 Local typecheck, lint, formatting, 93 Vitest tests and the production build passed. Vite flagged a 785.22 kB main chunk. Chrome passed 29 of 32 scenarios, including all four new catalog tests and both inventory layout tests. Screenshots cover English and Myanmar at widths 375, 768, 1280 and 1440. The three previously failing scenarios remain open. The Myanmar dashboard hint differs from the test. Barcode search for 100001 returns no match. The older duplicate SKU test stops at its free-text category selector, which is now a category dropdown. The new form test covers duplicate SKU recovery. No hosted Clerk, database write or manual order was exercised.
+
+## Sales Overview and shared surfaces
+
+[Signed-in desktop preview](sales-preview/sales-en1280.png) · [Myanmar phone preview](sales-preview/sales-my360.png)
+
+Owners and managers can view shop reports, search by order number and open the matching order. The live report uses a single date range for all sections. Sales follow delivery dates and include fees. Completed refunds revise the original delivery and appear as cash returns on the refund date. Net cash includes verified digital receipts and settled COD less refunds paid. Daily values remain available in a table. The demo keeps its separate sample dataset.
+
+CSV and Excel-compatible SpreadsheetML (.xml) download every matching transaction. Spreadsheet cells use text to preserve identifiers and exact MMK. Each export queries a new snapshot. Print uses a separate document with section headings. No payment proofs or customer contact details are included.
+
+### Surface coverage
+
+- Dashboard, Products and Inventory, Orders and Members use shared table styling. Orders retains its queue and detail view. Members stacks labeled rows on narrow screens. Sales uses one column definition for desktop and mobile transactions.
+- Customers, Sales Assistant, Profile, Settings, Payments, Expenses, Reports and Subscription inherit common workspace styles. Placeholder routes remain placeholders. Shared card borders, control focus, headings and separators use the neutral palette. Admin and landing retain their own navigation and task layouts.
+- Chrome checked all 13 demo routes at 360, 640, 768, 1280 and 1440 CSS pixels for page overflow in both languages. The 36 browser tests also cover Admin, landing and rendered contrast samples. Local signed-in fixture checks covered both languages at four widths, staff denial, an empty search, recovery from a 503, downloads and opening an order. Both downloaded files reconciled to 75,000 MMK for two deliveries. The 34 rows agreed apart from separately generated timestamps.
+- Before rollout, test each dialog at actual 200% zoom, a physical print preview and Excel on the shop computer. The local width sweep checks page overflow only. Verify real Clerk sessions, revocation, slow connections, failed exports and a second shop against private staging with VITE_INVENTORY_PILOT and VITE_MANUAL_ORDERS enabled. Match the API switches in the backend release record. No hosted or production deployment was performed.
+
+Local lint, formatting, type checks, API type regeneration, 99 unit tests and the production build passed. Vite reported a bundle above 500 kB. Hosted CI and deployment remain unverified.

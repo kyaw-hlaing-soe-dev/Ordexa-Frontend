@@ -1,3 +1,4 @@
+import { LiveSales } from './live-sales'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -30,10 +31,18 @@ import {
 } from '../sales-transactions-export'
 
 interface SalesOverviewPageProps {
+  businessId?: string
   menuButton: ReactNode
 }
 
-export function SalesOverviewPage({ menuButton }: SalesOverviewPageProps) {
+export function SalesOverviewPage({ menuButton, businessId = 'demo' }: SalesOverviewPageProps) {
+  return businessId === 'demo' ? (
+    <DemoSales menuButton={menuButton} />
+  ) : (
+    <LiveSales shop={businessId} menuButton={menuButton} />
+  )
+}
+function DemoSales({ menuButton }: SalesOverviewPageProps) {
   const { t, i18n } = useTranslation('insightsReports')
   const lang = i18n.resolvedLanguage === 'my' ? 'my' : 'en'
   const countLocale = i18n.resolvedLanguage === 'my' ? 'my-MM' : 'en-US'

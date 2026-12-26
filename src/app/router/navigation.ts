@@ -88,7 +88,8 @@ export function canOpenModule(path: string, role?: import('@/features/auth').Bus
   if (role && import.meta.env.VITE_INVENTORY_PILOT === 'true')
     return (
       ['dashboard', 'products', 'settings'].includes(path) ||
-      (path === 'orders' && import.meta.env.VITE_MANUAL_ORDERS === 'true')
+      ((path === 'orders' || (path === 'sales-overview' && role !== 'STAFF')) &&
+        import.meta.env.VITE_MANUAL_ORDERS === 'true')
     )
   if (!role || role === 'OWNER') return true
   if (['members', 'sales-assistant'].includes(path)) return false

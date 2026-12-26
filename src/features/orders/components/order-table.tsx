@@ -1,3 +1,4 @@
+import { Table } from '@/shared/components/data-table/table'
 import { useTranslation } from 'react-i18next'
 import { Check, Eye, Pencil, Trash2 } from 'lucide-react'
 import { MoneyDisplay } from '@/shared/components/common/money-display'
@@ -79,7 +80,7 @@ export function OrderTable({
         className="hidden @5xl:block overflow-hidden rounded-lg"
         contentClassName="overflow-x-auto p-0 sm:p-0"
       >
-        <table className="w-full border-collapse text-left text-sm">
+        <Table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border-card)] bg-[var(--color-surface-shell)] text-xs font-semibold text-[var(--color-label)]">
               <th className="px-3 py-2.5">{t('table.orderId')}</th>
@@ -133,7 +134,7 @@ export function OrderTable({
               )
             })}
           </tbody>
-        </table>
+        </Table>
       </WorkspaceCard>
 
       <div className="grid divide-y divide-neutral-200 border-y border-neutral-200 @5xl:hidden">

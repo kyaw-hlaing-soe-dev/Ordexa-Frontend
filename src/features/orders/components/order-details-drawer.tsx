@@ -1,3 +1,4 @@
+import { Table } from '@/shared/components/data-table/table'
 import { useTranslation } from 'react-i18next'
 import { Check, CheckCircle2, Image as ImageIcon } from 'lucide-react'
 import { MoneyDisplay } from '@/shared/components/common/money-display'
@@ -146,7 +147,7 @@ export function OrderDetailsDrawer({
             {t('details.orderItems')}
           </h3>
           <div className="overflow-hidden rounded-ds-base border border-[var(--color-border-card)]">
-            <table className="w-full border-collapse text-sm">
+            <Table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border-card)] bg-[var(--color-surface-shell)] text-xs text-[var(--color-label)]">
                   <th className="px-3 py-2 text-left font-medium">{t('details.product')}</th>
@@ -169,7 +170,7 @@ export function OrderDetailsDrawer({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         </section>
 

@@ -39,15 +39,16 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                 <CartesianGrid stroke="var(--color-border-card)" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: 'var(--color-muted-text)', fontSize: 12 }}
+                  tick={{ fill: 'var(--color-muted-text)', fontSize: 14 }}
                   tickLine={false}
                   axisLine={{ stroke: 'var(--color-border-card)' }}
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  width={58}
+                  allowDecimals={false}
+                  width={90}
                   tickFormatter={(value: number) => formatMmk(value, { withCurrency: false })}
-                  tick={{ fill: 'var(--color-muted-text)', fontSize: 11 }}
+                  tick={{ fill: 'var(--color-muted-text)', fontSize: 14 }}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -61,7 +62,9 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                   labelStyle={{ color: 'var(--color-muted-text)' }}
                 />
                 <Area
-                  type="monotone"
+                  isAnimationActive={false}
+                  dot={data.length === 1}
+                  type="linear"
                   dataKey="sales"
                   name={t('chart.salesLabel')}
                   stroke="var(--color-brand)"

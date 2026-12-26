@@ -1,10 +1,11 @@
+import { Table } from '@/shared/components/data-table/table'
 import { useTranslation } from 'react-i18next'
 import type { ProductRow } from '../api/products.api'
 import { Identity, Status, RowActions, type Actions } from './product-card'
 export function ProductTable({ rows, ...actions }: Actions & { rows: ProductRow[] }) {
   const { t } = useTranslation('products')
   return (
-    <table aria-label={t('title')} className="w-full text-left text-sm">
+    <Table aria-label={t('title')} className="w-full text-left text-sm">
       <thead className="bg-surface-shell text-muted-text">
         <tr>
           {['product', 'price', 'stock', 'status'].map((k) => (
@@ -43,6 +44,6 @@ export function ProductTable({ rows, ...actions }: Actions & { rows: ProductRow[
           </tr>
         ))}
       </tbody>
-    </table>
+    </Table>
   )
 }

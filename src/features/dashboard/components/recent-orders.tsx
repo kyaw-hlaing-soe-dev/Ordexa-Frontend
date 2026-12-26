@@ -1,3 +1,4 @@
+import { Table } from '@/shared/components/data-table/table'
 import { ReceiptText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { MoneyDisplay } from '@/shared/components/common/money-display'
@@ -19,7 +20,7 @@ export function RecentOrders({ orders }: { orders?: RecentOrder[] }) {
       {!orders?.length ? (
         <p className="type-secondary">{t(orders ? 'empty' : 'ordersHint')}</p>
       ) : (
-        <table aria-label={t('recent')} className="block w-full @xl:table">
+        <Table aria-label={t('recent')} className="block w-full @xl:table">
           <thead className="sr-only @xl:not-sr-only">
             <tr className="*:text-muted-text">
               <th scope="col" className="pl-0">
@@ -51,7 +52,7 @@ export function RecentOrders({ orders }: { orders?: RecentOrder[] }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       )}
     </DashboardCard>
   )

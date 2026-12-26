@@ -23,7 +23,9 @@ export function ManualOrders({
 }) {
   const { i18n } = useTranslation()
   const t: Translate = (en, my) => (i18n.language.startsWith('my') ? my : en)
-  const [selected, select] = useState(''),
+  const [selected, select] = useState(
+      () => new URLSearchParams(window.location.search).get('order') ?? '',
+    ),
     [search, setSearch] = useState(''),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState('')
