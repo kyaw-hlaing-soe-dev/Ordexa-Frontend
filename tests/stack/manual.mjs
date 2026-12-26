@@ -73,6 +73,45 @@ try {
   await page.locator('.queue-item').first().waitFor()
   await page.screenshot({ path: '/private/tmp/orders-my.png' })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await staff.goto(prefix + 'sales-overview')
+  await staff.waitForURL(/dashboard$/)
+  for (const lang of ['my', 'en']) {
+    await page.evaluate((value) => localStorage.setItem('landing-language', value), lang)
+    await page.goto(prefix + 'sales-overview')
+    await expect(page.locator('main dd').first()).toHaveText('75,000 MMK')
+    await expect(page.locator('main')).toContainText('Cotton shirt')
+    for (const width of [360, 768, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 960 })
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForTimeout(350)
+      await page.screenshot({ path: '/private/tmp/sales-' + lang + width + '.png' })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      )
+    }
+  }
+  for (const name of ['CSV', 'Excel']) {
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name, exact: true }).click()
+    const file = await download
+    expect(await file.failure()).toBeNull()
+    await file.saveAs('/private/tmp/sales-check-' + name)
+  }
+  const search = page.locator('main input[type=search]')
+  await search.fill('no-matching-order')
+  await search.press('Enter')
+  await expect(page.getByText('No deliveries match these filters.')).toBeVisible()
+  await page.getByRole('button', { name: /Clear ·/ }).click()
+  await expect(page.locator('main dd').first()).toHaveText('75,000 MMK')
+  await page.route('**/sales-overview?*', (route) => route.fulfill({ status: 503, json: {} }), {
+    times: 1,
+  })
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'CSV', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.locator('main dd').first()).toHaveText('75,000 MMK')
+  await page.getByRole('table').last().getByRole('link').first().click()
+  await expect(page.locator('.order-detail')).toBeVisible()
 } finally {
   await browser.close()
 }

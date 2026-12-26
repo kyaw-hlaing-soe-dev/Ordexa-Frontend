@@ -69,3 +69,27 @@ for (const lang of ['en', 'my']) {
     await sidebar.screenshot({ path: testInfo.outputPath('sidebar.png') })
   })
 }
+
+for (const lang of ['my', 'en']) {
+  test('sales cards, controls and shared tables in ' + lang, async ({ page }) => {
+    await page.addInitScript((language) => localStorage.setItem('landing-language', language), lang)
+    await page.goto(
+      '/businesses/demo/sales-overview?salesRange=custom&salesFrom=2026-12-01&salesTo=2026-12-31&transactionsRange=custom&transactionsFrom=2026-12-01&transactionsTo=2026-12-31',
+    )
+    await page.locator('main dd').first().waitFor()
+    for (const selector of ['main dt', 'main dd', 'main th', 'main td']) {
+      const cell = page.locator(selector).first()
+      await expect(cell).toBeVisible()
+      expect(await contrast(cell)).toBeGreaterThanOrEqual(4.5)
+    }
+    const control = page.locator('main input').first()
+    expect(await contrast(control, undefined, 'borderTopColor')).toBeGreaterThanOrEqual(3)
+    await page.keyboard.press('Tab')
+    for (const width of [360, 768, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 850 })
+      await expect
+        .poll(() => page.locator('html').evaluate((el) => el.scrollWidth - el.clientWidth))
+        .toBeLessThanOrEqual(0)
+    }
+  })
+}
