@@ -45,6 +45,7 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                   interval="preserveStartEnd"
                 />
                 <YAxis
+                  allowDecimals={false}
                   width={90}
                   tickFormatter={(value: number) => formatMmk(value, { withCurrency: false })}
                   tick={{ fill: 'var(--color-muted-text)', fontSize: 14 }}
@@ -61,7 +62,9 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                   labelStyle={{ color: 'var(--color-muted-text)' }}
                 />
                 <Area
-                  type="monotone"
+                  isAnimationActive={false}
+                  dot={data.length === 1}
+                  type="linear"
                   dataKey="sales"
                   name={t('chart.salesLabel')}
                   stroke="var(--color-brand)"

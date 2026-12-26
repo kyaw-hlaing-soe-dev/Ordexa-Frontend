@@ -93,7 +93,7 @@ function SalesDateRangeControls({
             ))}
           </div>
         </div>
-        <div className="ml-auto shrink-0">{actions}</div>
+        {actions && <div className="ml-auto max-w-full">{actions}</div>}
       </TableToolbar>
 
       {dateRange.preset === 'custom' ? (
