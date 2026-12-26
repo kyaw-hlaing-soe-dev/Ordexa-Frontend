@@ -8,7 +8,7 @@ export function BusinessGuard({ children }: { children: ReactNode }) {
   const { businessId } = useParams()
   const { session, isLoading } = useAppSession()
 
-  if (businessId === appConfig.demoBusinessId) {
+  if (appConfig.isDemoWorkspace(businessId)) {
     return <>{children}</>
   }
 

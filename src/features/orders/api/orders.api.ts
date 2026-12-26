@@ -10,6 +10,7 @@ import type {
   OrderStatus,
 } from '../types/order.types'
 import { computeOrderOverview, filterOrders, filterOrdersByDate } from '../utils/order-filters'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import {
   changeDemoOrder as applyDemoChange,
   type OrderChange,
@@ -20,8 +21,6 @@ import {
   updateDemoOrderStatus,
   verifyDemoOrderPayment,
 } from './orders.demo'
-
-const DEMO_BUSINESS_ID = 'demo'
 
 function decodeOrder(row: Order): Order {
   return {
@@ -51,10 +50,9 @@ export async function listOrders(
   businessId: string,
   filters: OrderFilters,
 ): Promise<OrdersListResult> {
-  const allOrders =
-    businessId === DEMO_BUSINESS_ID
-      ? listDemoOrders(businessId)
-      : (await apiClient.get<{ data: Order[] }>(base(businessId))).data.map(decodeOrder)
+  const allOrders = isDemoWorkspace(businessId)
+    ? listDemoOrders(businessId)
+    : (await apiClient.get<{ data: Order[] }>(base(businessId))).data.map(decodeOrder)
   const dateScoped = filterOrdersByDate(
     allOrders,
     filters.datePreset,
@@ -69,7 +67,7 @@ export async function listOrders(
 }
 
 export async function getOrderById(businessId: string, orderId: string): Promise<Order | null> {
-  if (businessId === DEMO_BUSINESS_ID) {
+  if (isDemoWorkspace(businessId)) {
     return getDemoOrderById(businessId, orderId)
   }
   try {
@@ -83,7 +81,7 @@ export async function getOrderById(businessId: string, orderId: string): Promise
 }
 
 export async function listOrderProducts(businessId: string): Promise<OrderProductOption[]> {
-  if (businessId === DEMO_BUSINESS_ID) {
+  if (isDemoWorkspace(businessId)) {
     return listDemoOrderProducts()
   }
   const res = await apiClient.get<{ data: { id: string; name: string; price: string }[] }>(
@@ -96,7 +94,7 @@ export async function createManualOrder(
   businessId: string,
   payload: CreateManualOrderPayload,
 ): Promise<Order> {
-  if (businessId === DEMO_BUSINESS_ID) {
+  if (isDemoWorkspace(businessId)) {
     return createDemoManualOrder(businessId, payload)
   }
   const result = await command(
@@ -119,7 +117,7 @@ export async function updateOrderStatus(
   nextStatus: OrderStatus,
   note?: string,
 ): Promise<Order> {
-  if (businessId === DEMO_BUSINESS_ID) {
+  if (isDemoWorkspace(businessId)) {
     return updateDemoOrderStatus(businessId, orderId, nextStatus, note)
   }
   if (nextStatus === 'Pending') {
@@ -149,13 +147,13 @@ export async function confirmTelegramOrder(businessId: string, orderId: string):
 }
 
 export async function verifyOrderPayment(businessId: string, orderId: string): Promise<Order> {
-  if (businessId !== DEMO_BUSINESS_ID) throw new Error('No payment evidence')
+  if (!isDemoWorkspace(businessId)) throw new Error('No payment evidence')
   return verifyDemoOrderPayment(businessId, orderId)
 }
 
 export type { OrderChange }
 
 export async function changeDemoOrder(businessId: string, orderId: string, change: OrderChange) {
-  if (businessId !== DEMO_BUSINESS_ID) throw new Error('Order changes are demo-only')
+  if (!isDemoWorkspace(businessId)) throw new Error('Order changes are demo-only')
   return applyDemoChange(businessId, orderId, change)
 }

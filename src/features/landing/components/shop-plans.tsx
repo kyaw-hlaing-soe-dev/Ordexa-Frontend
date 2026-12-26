@@ -17,7 +17,7 @@ export function ShopPlans({ text }: { text: LandingCopy }) {
           </h2>
           <a
             className="inline-flex min-h-10 items-center gap-2 rounded-ds-md border border-border-control px-4 py-2 font-medium text-brand hover:bg-brand-soft"
-            href="#demo"
+            href="#features"
           >
             {text.start}
             <ArrowUpRight size={16} aria-hidden="true" />

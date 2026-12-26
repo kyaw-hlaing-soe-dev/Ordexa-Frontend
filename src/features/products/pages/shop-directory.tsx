@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Download, Search, ArrowLeft } from 'lucide-react'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { DataTable, Pagination, TableToolbar } from '@/shared/components/data-table/data-table'
@@ -93,7 +94,7 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
         }
       />
       <div className="@container mx-auto max-w-6xl space-y-4 p-panel wrap-anywhere md:p-6">
-        {shop === 'demo' && (
+        {isDemoWorkspace(shop) && (
           <p className="type-secondary">
             {t(
               'Demo customers · Changes reset on reload.',

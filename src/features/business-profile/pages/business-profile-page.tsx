@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { Button } from '@/shared/components/ui/button'
 import { ErrorState } from '@/shared/components/feedback/error-state'
@@ -22,7 +23,7 @@ export function BusinessProfilePage(props: Props) {
   const [saved, setSaved] = useState(false)
   const damaged = query.error instanceof InvalidProfile
   const profile = query.data
-  const live = props.businessId !== 'demo'
+  const live = !isDemoWorkspace(props.businessId)
   const canEdit = props.canEdit ?? true
   if (canEdit && (editing || damaged || (query.isSuccess && !profile)))
     return (

@@ -4836,7 +4836,7 @@
       "BusinessRole": { "type": "string", "enum": ["OWNER", "MANAGER", "STAFF"] },
       "BusinessSummary": {
         "type": "object",
-        "required": ["id", "name", "slug", "currency", "timezone", "language", "role"],
+        "required": ["id", "name", "slug", "currency", "timezone", "language", "role", "trialEndsAt"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "name": { "type": "string" },
@@ -4845,7 +4845,8 @@
           "currency": { "type": "string", "enum": ["MMK"] },
           "timezone": { "type": "string", "enum": ["Asia/Yangon"] },
           "language": { "type": "string", "enum": ["my", "en"] },
-          "role": { "$ref": "#/components/schemas/BusinessRole" }
+          "role": { "$ref": "#/components/schemas/BusinessRole" },
+          "trialEndsAt": { "type": ["string", "null"], "format": "date-time" }
         }
       },
       "UserProfile": {

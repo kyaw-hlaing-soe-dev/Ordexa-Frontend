@@ -29,17 +29,18 @@ import {
   downloadSalesTransactionsCsv,
   salesTransactionsExportFilename,
 } from '../sales-transactions-export'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 
 interface SalesOverviewPageProps {
   businessId?: string
   menuButton: ReactNode
 }
 
-export function SalesOverviewPage({ menuButton, businessId = 'demo' }: SalesOverviewPageProps) {
-  return businessId === 'demo' ? (
+export function SalesOverviewPage({ menuButton, businessId }: SalesOverviewPageProps) {
+  return isDemoWorkspace(businessId) ? (
     <DemoSales menuButton={menuButton} />
   ) : (
-    <LiveSales shop={businessId} menuButton={menuButton} />
+    <LiveSales shop={businessId ?? ''} menuButton={menuButton} />
   )
 }
 function DemoSales({ menuButton }: SalesOverviewPageProps) {

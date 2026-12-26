@@ -1,10 +1,11 @@
 import { apiClient } from '@/shared/api/client'
 import { command } from '@/shared/api/command'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import type { Change, Profile, Buyer, Address, Review } from '../types/customer'
 export type { Change, Profile, Buyer, Address, Review, PastOrder } from '../types/customer'
 const directory = (shop: string) => '/businesses/' + encodeURIComponent(shop) + '/customers'
 export async function profile(shop: string, id: string, page = 1) {
-  if (shop === 'demo') return (await import('./customer-preview')).profile(id, page)
+  if (isDemoWorkspace(shop)) return (await import('./customer-preview')).profile(id, page)
   return (
     await apiClient.get<{ data: Profile }>(
       directory(shop) + '/' + encodeURIComponent(id) + '?page=' + page,
@@ -16,7 +17,7 @@ export async function saveCustomer(
   input: { name: string; phone?: string | null; addresses: Address[]; version?: number },
   id?: string,
 ) {
-  if (shop === 'demo') return (await import('./customer-preview')).save(input, id)
+  if (isDemoWorkspace(shop)) return (await import('./customer-preview')).save(input, id)
   const path = directory(shop) + (id ? '/' + id : '')
   return command(
     shop,
@@ -32,12 +33,12 @@ export async function saveCustomer(
   )
 }
 export async function previewCorrection(shop: string, id: string, change: Change) {
-  if (shop === 'demo') return (await import('./customer-preview')).review(id, change)
+  if (isDemoWorkspace(shop)) return (await import('./customer-preview')).review(id, change)
   return (await apiClient.post<{ data: Review }>(directory(shop) + '/' + id + '/preview', change))
     .data
 }
 export async function applyCorrection(shop: string, id: string, input: Change, preview: string) {
-  if (shop === 'demo') return (await import('./customer-preview')).apply(id, input, preview)
+  if (isDemoWorkspace(shop)) return (await import('./customer-preview')).apply(id, input, preview)
   const path = directory(shop) + '/' + id + '/correct'
   return command(
     shop,

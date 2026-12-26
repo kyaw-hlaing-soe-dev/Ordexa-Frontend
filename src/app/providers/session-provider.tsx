@@ -7,24 +7,28 @@ import { APP_PATHS } from '@/app/router/paths'
 import { SessionContext } from './session-context'
 
 function isPublicOrDemoPath(pathname: string): boolean {
+  const demoAllowed = !import.meta.env.PROD
   return (
     pathname === '/' ||
-    pathname === APP_PATHS.adminDemo ||
-    pathname.startsWith(APP_PATHS.adminDemo + '/') ||
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === APP_PATHS.onboarding ||
-    pathname.startsWith(`/businesses/${appConfig.demoBusinessId}/`)
+    (demoAllowed &&
+      (pathname === APP_PATHS.adminDemo ||
+        pathname.startsWith(APP_PATHS.adminDemo + '/') ||
+        pathname.startsWith(`/businesses/${appConfig.demoBusinessId}/`)))
   )
 }
 
 const ClerkWorkspace = lazy(() => import('./clerk-workspace'))
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
+  const clerkEnabled = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
   if (
-    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY &&
-    (['/login', '/register', '/onboarding'].includes(pathname) ||
-      (!isPublicOrDemoPath(pathname) && /^\/(admin|businesses)(\/|$)/.test(pathname)))
+    ['/login', '/register'].includes(pathname) ||
+    (clerkEnabled &&
+      (pathname === APP_PATHS.onboarding ||
+        (!isPublicOrDemoPath(pathname) && /^\/(admin|businesses)(\/|$)/.test(pathname))))
   )
     return (
       <Suspense fallback={null}>

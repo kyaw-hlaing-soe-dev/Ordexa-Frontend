@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { command } from '@/shared/api/command'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import {
   listStockMovements,
   listProducts,
@@ -15,14 +16,14 @@ export function useMovements(id: string, variantId: string, enabled: boolean) {
     queryKey: ['businesses', id, 'inventory', 'history', variantId],
     enabled,
     queryFn: async () =>
-      id === 'demo'
+      isDemoWorkspace(id)
         ? readPreview().history.filter((h) => h.variantId === variantId)
         : listStockMovements(id, undefined, variantId),
   })
 }
 export function useCatalog(id: string, readOnly: boolean) {
   const client = useQueryClient()
-  const demo = id === 'demo'
+  const demo = isDemoWorkspace(id)
   const base = ['businesses', id, 'products']
   const rows = useQuery({
     queryKey: [...base, 'catalog'],

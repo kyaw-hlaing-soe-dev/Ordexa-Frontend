@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { ArrowRight, Check, Menu, Search, Send, ShieldCheck, Snowflake, X } from 'lucide-react'
 import type { Language } from '@/shared/types/common.types'
 import { BrandMark } from '../components/brand-mark'
-import { StockDemo } from '../components/stock-demo'
 import { TelegramOrderScene } from '../components/telegram-mascot'
 import { landingCopy, type LandingCopy } from '../data/landing-copy'
 import '../landing.css'
@@ -152,7 +151,6 @@ export function LandingPage({
             }}
           >
             <a href="#features">{text.features}</a>
-            {!import.meta.env.PROD && <a href="#demo">{text.demo}</a>}
             <a href="#questions">{text.questions}</a>
             <button type="button" onClick={onToggleLanguage} lang={text.switchLangAttr}>
               {text.switchLabel}
@@ -182,11 +180,8 @@ export function LandingPage({
                 {text.start}
                 <ArrowRight size={18} aria-hidden="true" />
               </a>
-              <Link
-                className="shop-action action-dashboard"
-                to={import.meta.env.PROD ? '/login' : '/businesses/demo/dashboard'}
-              >
-                {import.meta.env.PROD ? text.signIn : text.more}
+              <Link className="shop-action action-dashboard" to="/login">
+                {text.signIn}
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
@@ -227,7 +222,6 @@ export function LandingPage({
             ))}
           </div>
         </section>
-        {!import.meta.env.PROD && <StockDemo text={text} />}
         <section id="questions" className="questions-section">
           <h2>{text.faq}</h2>
           <div>
@@ -242,11 +236,8 @@ export function LandingPage({
         <section className="closing-section">
           <h2>{text.cta}</h2>
           <p>{text.ctaBody}</p>
-          <Link
-            className="shop-action action-dashboard"
-            to={import.meta.env.PROD ? '/login' : '/businesses/demo/dashboard'}
-          >
-            {import.meta.env.PROD ? text.signIn : text.previewCta}
+          <Link className="shop-action action-dashboard" to="/login">
+            {text.signIn}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </section>

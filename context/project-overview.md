@@ -11,8 +11,8 @@ The earlier POS, expense, subscription, payment and platform administration prop
 
 Use the [delivery plan](TASKS.md) for acceptance and the [audit](AUDIT.md) for current capability.
 
-## Public admin preview
+## Local admin preview
 
-The frontend-only admin demo is an exception to the deferred platform scope. Open **Demo account → Admin demo** or visit `/admin/demo`. Exit admin returns to the demo dashboard. Anyone with the URL can try the fictional Super Admin account.
+The frontend-only admin preview is local development and test functionality. Production builds do not expose `/admin/demo` or the demo workspace. Do not use the preview for real shop operations.
 
-The preview uses the browser-local key `ordexa:admin:demo:v1`. Settings → Reset demo replaces only that snapshot. Never enter real customer details or sensitive suspension reasons. All demo visitors sharing one browser profile see the same changes. The activity log is editable browser data. Production authorization, real billing and AI limits remain outside this preview.
+The preview uses the browser-local key `ordexa:admin:demo:v1`. Settings → Reset demo replaces only that snapshot. Never enter real customer details or sensitive suspension reasons. The activity log is editable browser data. Production authorization, real billing and AI limits remain outside this preview.

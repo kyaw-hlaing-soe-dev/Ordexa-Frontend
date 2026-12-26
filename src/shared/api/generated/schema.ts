@@ -1074,6 +1074,8 @@ export interface components {
             /** @enum {string} */
             language: "my" | "en";
             role: components["schemas"]["BusinessRole"];
+            /** Format: date-time */
+            trialEndsAt: string | null;
         };
         UserProfile: {
             /** Format: uuid */
