@@ -108,3 +108,24 @@ test('seller workflow fits both languages on mobile and desktop and respects red
     }
   }
 })
+
+test('starts in Myanmar and remembers language changes from Settings', async ({ page }) => {
+  await page.goto('/businesses/demo/dashboard')
+  await expect(page.getByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeVisible()
+  await page.getByRole('link', { name: 'ဆက်တင်များ' }).click()
+  const myanmar = page.getByRole('radio', { name: 'မြန်မာ' })
+  const english = page.getByRole('radio', { name: 'English' })
+  await expect(myanmar).toBeChecked()
+  await english.check()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+  await page.reload()
+  await expect(english).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.setViewportSize({ width: 375, height: 850 })
+  await page.goto('/admin/demo/settings')
+  await expect(english).toBeChecked()
+  await myanmar.check()
+  await page.goto('/businesses/demo/settings')
+  await expect(myanmar).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'my')
+})

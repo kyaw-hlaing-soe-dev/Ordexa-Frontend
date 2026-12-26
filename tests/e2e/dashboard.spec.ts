@@ -9,7 +9,7 @@ for (const lang of ['my', 'en']) {
     await expect(page.locator('main h2')).toHaveCount(3)
     await expect(
       page.getByText(
-        lang === 'my' ? 'Order အချက်အလက်တွေ မချိတ်ဆက်ရသေးပါ။' : 'Order data isn’t connected yet.',
+        lang === 'my' ? 'အော်ဒါ အချက်အလက်တွေ မချိတ်ဆက်ရသေးပါ။' : 'Order data isn’t connected yet.',
       ),
     ).toBeVisible()
     const week = lang === 'my' ? 'နောက်ဆုံး ၇ ရက်' : 'Last 7 days'

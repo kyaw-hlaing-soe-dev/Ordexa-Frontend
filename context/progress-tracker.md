@@ -273,3 +273,15 @@ Based on cd6827a. Repaired directory actions, sales date typing and demo order i
 ## Light appearance on macOS - 25 December 2026
 
 The document and root stylesheet request only light. Tailwind scans app sources and index.html so documentation examples no longer generate dark variants. The production CSS contained no prefers-color-scheme rule. The build, 86 unit tests and three Chrome smoke tests passed. Native macOS WebKit reported a dark device preference, light-only rendering, a white body and Myanmar on the homepage, login shell, demo dashboard and admin demo. The Safari profile, embedded authentication form and updated Vercel deployment remain unverified.
+
+## Language settings - 25 December 2026
+
+First visits use Myanmar. Workspace Settings (including staff) and admin Settings share the existing browser preference. English persists across reloads on the same origin. Production build, 87 unit tests and four local Chrome smoke tests passed. Hosted settings remain unverified.
+
+## Products and Inventory interface — 26 December 2026
+
+The desktop table and mobile cards share SKU search, category filters, stock counts, MMK prices and product details. Owners and managers can create products, add categories and locations, edit product and variant fields separately, and preview an adjustment before saving. Recent movements load on demand. Staff have a read-only view. A retry of the same pending form submission reuses the command key within the mounted workspace.
+
+The isolated demo supports multiple variants in one save and optional location alerts. Changes reset on reload. Live writes use one variant per request and store custom options as a display label. A batch transaction, editable structured options and independent alert thresholds still require API support. Live aggregate thresholds follow the server. Telegram remains deferred.
+
+Local typecheck, lint, formatting, 93 Vitest tests and the production build passed. Vite flagged a 785.22 kB main chunk. Chrome passed 29 of 32 scenarios, including all four new catalog tests and both inventory layout tests. Screenshots cover English and Myanmar at widths 375, 768, 1280 and 1440. The three previously failing scenarios remain open. The Myanmar dashboard hint differs from the test. Barcode search for 100001 returns no match. The older duplicate SKU test stops at its free-text category selector, which is now a category dropdown. The new form test covers duplicate SKU recovery. No hosted Clerk, database write or manual order was exercised.

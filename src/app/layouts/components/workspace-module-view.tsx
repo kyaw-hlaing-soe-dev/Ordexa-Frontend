@@ -1,3 +1,4 @@
+import { LanguageSettings } from './language-settings'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BusinessProfilePage, type useBusinessProfile } from '@/features/business-profile'
 import { DashboardPage, ShopDashboard, WorkspaceModulePage } from '@/features/dashboard'
@@ -46,6 +47,14 @@ export function WorkspaceModuleView({
   demoShop,
 }: WorkspaceModuleViewProps) {
   switch (module) {
+    case 'settings':
+      return (
+        <div className="mx-auto max-w-6xl space-y-6">
+          <h1 className="type-page">{title}</h1>
+          <LanguageSettings />
+        </div>
+      )
+
     case 'dashboard':
       return liveBusiness ? (
         <ShopDashboard
@@ -76,7 +85,7 @@ export function WorkspaceModuleView({
       }
       return (
         <Suspense fallback={<LoadingState label={title} />}>
-          <InventoryPage title={title} menuButton={menuButton} />
+          <InventoryPage businessId="demo" title={title} menuButton={menuButton} />
         </Suspense>
       )
 

@@ -1,3 +1,4 @@
+import { command } from '@/shared/api/command'
 import { ApiError } from '@/shared/api/api-error'
 import { apiClient } from '@/shared/api/client'
 import type {
@@ -98,10 +99,18 @@ export async function createManualOrder(
   if (businessId === DEMO_BUSINESS_ID) {
     return createDemoManualOrder(businessId, payload)
   }
-  const res = await apiClient.post<{ data: Order }>(base(businessId), payload, {
-    idempotencyKey: crypto.randomUUID(),
-  })
-  return decodeOrder(res.data)
+  const result = await command(
+    businessId,
+    ['order', payload],
+    async (idempotencyKey) =>
+      decodeOrder(
+        (await apiClient.post<{ data: Order }>(base(businessId), payload, { idempotencyKey })).data,
+      ),
+    async (id) =>
+      decodeOrder((await apiClient.get<{ data: Order }>(base(businessId) + '/' + id)).data),
+  )
+  if (!result) throw Error('Order not found')
+  return result
 }
 
 export async function updateOrderStatus(
@@ -117,12 +126,22 @@ export async function updateOrderStatus(
     throw new Error('Pending is not a valid order transition')
   }
   const action = STATUS_ACTIONS[nextStatus]
-  const res = await apiClient.post<{ data: Order }>(
-    base(businessId) + '/' + orderId + '/' + action,
-    undefined,
-    { idempotencyKey: crypto.randomUUID() },
+  const result = await command(
+    businessId,
+    ['transition', orderId, action],
+    async (idempotencyKey) =>
+      decodeOrder(
+        (
+          await apiClient.post<{ data: Order }>(
+            base(businessId) + '/' + orderId + '/' + action,
+            undefined,
+            { idempotencyKey },
+          )
+        ).data,
+      ),
   )
-  return decodeOrder(res.data)
+  if (!result) throw Error('Reload order')
+  return result
 }
 
 export async function confirmTelegramOrder(businessId: string, orderId: string): Promise<Order> {

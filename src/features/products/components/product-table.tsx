@@ -1,38 +1,48 @@
 import { useTranslation } from 'react-i18next'
-import { Details, Identity, Status, type Row } from './product-card'
-import type { Update } from './product-form'
-export function ProductTable({ rows, update }: { rows: Row[]; update: Update }) {
+import type { ProductRow } from '../api/products.api'
+import { Identity, Status, RowActions, type Actions } from './product-card'
+export function ProductTable({ rows, ...actions }: Actions & { rows: ProductRow[] }) {
   const { t } = useTranslation('products')
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-surface-shell">
-          <tr>
-            {['product', 'category', 'inStock', 'status', ''].map((k, i) => (
-              <th key={k} scope="col" className="p-3 [&:nth-child(3)]:text-right">
-                {i === 4 ? <span className="sr-only">{t('details')}</span> : t(k)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.sku} className="border-t border-border-card hover:bg-row-hover">
-              <td className="max-w-60 p-3">
-                <Identity row={row} />
-              </td>
-              <td className="max-w-48 break-words p-3">{row.category}</td>
-              <td className="p-3 text-right tabular-nums">{row.inStock}</td>
-              <td className="p-3">
-                <Status row={row} />
-              </td>
-              <td className="p-3 text-right">
-                <Details row={row} update={update} />
-              </td>
-            </tr>
+    <table aria-label={t('title')} className="w-full text-left text-sm">
+      <thead className="bg-surface-shell text-muted-text">
+        <tr>
+          {['product', 'price', 'stock', 'status'].map((k) => (
+            <th
+              key={k}
+              scope="col"
+              className="px-4 py-3 font-medium [&:nth-child(2)]:text-right [&:nth-child(3)]:text-right"
+            >
+              {t(k)}
+            </th>
           ))}
-        </tbody>
-      </table>
-    </div>
+          <th scope="col">
+            <span className="sr-only">{t('details')}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id} className="border-t border-border-card hover:bg-row-hover">
+            <td className="max-w-64 p-4">
+              <Identity row={row} />
+              {row.category && (
+                <p className="type-secondary ml-[52px] wrap-anywhere">{row.category}</p>
+              )}
+            </td>
+            <td className="px-4 text-right tabular-nums">
+              {Number(row.price).toLocaleString('en-US')} MMK
+            </td>
+            <td className="px-4 text-right font-semibold tabular-nums">{row.remaining}</td>
+            <td className="px-4">
+              <Status row={row} />
+            </td>
+            <td className="pr-3">
+              <RowActions row={row} {...actions} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }

@@ -1,175 +1,270 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useForm, Controller } from 'react-hook-form'
-import { z } from 'zod'
-import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-} from '@/shared/components/ui/select'
-import {
-  Dialog,
-  DialogTrigger,
-  DialogTitle,
-  DialogContent,
-  DialogDescription,
-} from '@/shared/components/ui/dialog'
-import type { Inventory } from '../types/inventory.types'
+import { Button } from '@/shared/components/ui/button'
+import type { ProductRow } from '../api/products.api'
 
-export type Update = (change: (draft: Inventory) => void) => string | undefined
-type Field = {
-  key: string
-  initial?: string
-  min?: number
-  optional?: boolean
-  options?: string[]
-  labels?: string[]
-}
-export function Choice({
-  label,
-  value,
-  options,
-  labels,
-  onChange,
-}: {
-  label: string
-  value: string
-  options: string[]
-  labels?: string[]
-  onChange: (s: string) => void
-}) {
+import { Identity, Status } from './product-card'
+import { MovementHistory } from './movement-history'
+import { VariantEditor } from './variant-editor'
+
+import {
+  Field,
+  WarehouseSelect,
+  CategorySelect,
+  FormFooter,
+  type FormProps,
+} from './catalog-fields'
+function StockFields({ row }: { row: ProductRow }) {
+  const { t } = useTranslation('products')
+  const [warehouse, setWarehouse] = useState(
+    (row.warehouses.find((w) => w.isDefault) ?? row.warehouses[0])?.id,
+  )
+  const [remove, setRemove] = useState(false)
+  const [amount, setAmount] = useState('')
+  const before = row.warehouses.find((w) => w.id === warehouse)?.available ?? 0
+  const after = before + (remove ? -1 : 1) * Number(amount)
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {options.map((o, i) => (
-            <SelectItem value={o} key={o}>
-              {labels?.[i] ?? o}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
+    <>
+      <WarehouseSelect locations={row.warehouses} onChange={setWarehouse} />
+      <div className="grid grid-cols-2 gap-1 rounded-ds-lg bg-surface-shell p-1">
+        {(['increase', 'decrease'] as const).map((key, i) => (
+          <Button
+            key={key}
+            type="button"
+            aria-pressed={remove === Boolean(i)}
+            variant="ghost"
+            className="aria-pressed:bg-surface aria-pressed:shadow-sm"
+            onClick={() => setRemove(Boolean(i))}
+          >
+            {t(key)}
+          </Button>
+        ))}
+      </div>
+      <input type="hidden" name="direction" value={remove ? -1 : 1} />
+      <Field label={t('quantity')}>
+        <Input
+          name="quantity"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={remove ? Math.min(before, 10000000) : 10000000}
+          required
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+      </Field>
+      <p aria-live="polite" className="rounded-ds-md bg-surface-shell p-3 text-sm">
+        {t('stockAfter')}{' '}
+        <strong className="tabular-nums">
+          {before} → {after}
+        </strong>
+        {after < 0 && <span className="block text-danger">{t('shortage')}</span>}
+      </p>
+      <Field label={t('reason')}>
+        <Input
+          name="reason"
+          placeholder={t('reasonExample')}
+          required
+          maxLength={180}
+          pattern=".*\S.*"
+        />
+      </Field>
+    </>
   )
 }
-export function ProductForm({
-  action,
-  fields,
-  update,
-  apply,
-  children,
-  primary = false,
-}: {
-  action: string
-  fields: Field[]
-  update: Update
-  apply: (draft: Inventory, values: Record<string, string>) => void
-  children?: ReactNode
-  primary?: boolean
-}) {
+
+export function ProductForm(props: FormProps) {
   const { t } = useTranslation('products')
-  const [open, setOpen] = useState(false)
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = useForm<Record<string, string>>()
-  const [error, setError] = useState('')
-  function submit(raw: Record<string, string>) {
-    const result = z.record(z.string(), z.string().trim()).safeParse(raw)
-    if (!result.success) return setError('invalid')
-    const values = result.data
-    for (const f of fields) {
-      const v = values[f.key]
-      if (!v && !f.optional) return setError('invalid')
-      if (
-        f.min !== undefined &&
-        !z.coerce.number().int().min(f.min).max(1000000000).safeParse(v).success
-      )
-        return setError('invalid')
-    }
-    try {
-      const issue = update((draft) => apply(draft, values))
-      if (issue) setError(issue)
-      else setOpen(false)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'invalid')
-    }
-  }
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) {
-          reset(Object.fromEntries(fields.map((f) => [f.key, f.initial ?? f.options?.[0] ?? ''])))
-          setError('')
-        }
-        setOpen(next)
-      }}
-    >
-      <DialogTrigger asChild>
-        <Button variant={primary ? 'default' : 'outline'} size={primary ? 'default' : 'sm'}>
-          {t(action)}
-        </Button>
-      </DialogTrigger>
-      <DialogContent closeLabel={t('close')}>
-        <DialogTitle>{t(action)}</DialogTitle>
-        <DialogDescription>{t('demo')}</DialogDescription>
-        {children}
-        <form className="grid min-w-0 gap-4" onSubmit={handleSubmit(submit)}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {fields.map((f) => (
-              <div key={f.key} className="flex min-w-0 flex-col gap-1">
-                <label className="text-sm font-semibold" htmlFor={f.options ? undefined : f.key}>
-                  {t(f.key)} {f.optional ? t('optional') : ''}
-                </label>
-                {f.options ? (
-                  <Controller
-                    control={control}
-                    name={f.key}
-                    render={({ field }) => (
-                      <Choice
-                        label={t(f.key)}
-                        options={f.options!}
-                        labels={f.labels}
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-                ) : (
-                  <Input
-                    id={f.key}
-                    required={!f.optional}
-                    type={f.min !== undefined ? 'number' : f.key === 'expiry' ? 'date' : 'text'}
-                    min={f.min}
-                    maxLength={f.key === 'serial' ? 4000 : 80}
-                    {...register(f.key)}
-                  />
+  const { panel, open, save, readOnly, categories } = props
+  const { row } = panel
+  if (panel.action === 'create') return <VariantEditor {...props} />
+  if (panel.action === 'details')
+    return (
+      <>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Identity row={panel.row} />
+          <Status row={panel.row} />
+        </div>
+        <div className="grid grid-cols-2 gap-4 rounded-ds-lg bg-surface-shell p-4">
+          {[
+            [t('price'), Number(panel.row.price).toLocaleString('en-US') + ' MMK'],
+            [t('inStock'), panel.row.remaining],
+            [t('category'), panel.row.category || t('uncategorized')],
+            [t('reorder'), panel.row.reorder],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <p className="type-secondary">{label}</p>
+              <strong className="wrap-anywhere">{value}</strong>
+            </div>
+          ))}
+        </div>
+        <div>
+          <h3 className="font-semibold">{t('locations')}</h3>
+          {panel.row.warehouses.map((w) => (
+            <div className="flex justify-between gap-2 border-b border-border-card py-2" key={w.id}>
+              <span className="wrap-anywhere">
+                {w.name}
+                {w.alertAt !== undefined && (
+                  <span className="type-secondary">
+                    {' '}
+                    · {t('reorder')} {w.alertAt}
+                  </span>
                 )}
-              </div>
+              </span>
+              <strong>{w.available}</strong>
+            </div>
+          ))}
+        </div>
+        <MovementHistory businessId={props.businessId} variantId={panel.row.id} />
+        {!readOnly && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(['stock', 'edit', 'product', 'create'] as const).map((action, i) => (
+              <Button
+                key={action}
+                variant={i ? 'outline' : 'default'}
+                onClick={() => open({ action, row: panel.row })}
+              >
+                {t(['recordStock', 'editPrice', 'editProduct', 'addVariant'][i])}
+              </Button>
             ))}
           </div>
-          {error && (
-            <p role="alert" className="text-danger">
-              {t(error)}
-            </p>
+        )}
+      </>
+    )
+  return (
+    <form
+      className="grid min-w-0 gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const values = new FormData(e.currentTarget)
+        const get = (key: string) => String(values.get(key) ?? '').trim()
+        const name = get('name')
+        switch (panel.action) {
+          case 'stock':
+            save({
+              action: 'stock',
+              row: panel.row,
+              warehouseId: get('warehouseId'),
+              delta: Number(get('quantity')) * Number(get('direction')),
+              reason: get('reason'),
+            })
+            break
+          case 'category':
+            save({ action: 'category', name })
+            break
+          case 'warehouse':
+            save({ action: 'warehouse', name, code: get('code') })
+            break
+          case 'edit':
+            save({
+              action: 'edit',
+              row: panel.row,
+              sku: get('sku'),
+              price: get('price'),
+              reorder: Number(get('reorder')),
+              locationAlerts: Object.fromEntries(
+                panel.row.warehouses.map((w) => [
+                  w.id,
+                  get('alert' + w.id) === '' ? null : Number(get('alert' + w.id)),
+                ]),
+              ),
+            })
+            break
+          case 'product':
+            save({
+              action: 'product',
+              row: panel.row,
+              name: name || undefined,
+              categoryId: get('categoryId') || null,
+            })
+            break
+        }
+      }}
+    >
+      {row && <Identity row={row} />}
+      {panel.action === 'stock' ? (
+        <StockFields row={panel.row} />
+      ) : panel.action === 'edit' ? (
+        <>
+          <Field label={t('sku')}>
+            <Input
+              name="sku"
+              defaultValue={panel.row.sku}
+              required
+              maxLength={180}
+              pattern=".*\S.*"
+            />
+          </Field>
+          <Field label={t('mmk')}>
+            <Input
+              name="price"
+              inputMode="numeric"
+              defaultValue={panel.row.price}
+              required
+              pattern="[0-9]{1,12}"
+            />
+          </Field>
+          <Field label={t('reorder')}>
+            <Input
+              name="reorder"
+              type="number"
+              min={0}
+              max={10000000}
+              required
+              defaultValue={panel.row.reorder}
+            />
+          </Field>
+          {panel.row.warehouses.length > 1 && (
+            <details>
+              <summary>{t('locationAlerts')}</summary>
+              <p className="type-secondary">{t('alertsHint')}</p>
+              {panel.row.warehouses.map((w) => (
+                <Field key={w.id} label={w.name}>
+                  <Input
+                    name={'alert' + w.id}
+                    type="number"
+                    min={0}
+                    max={10000000}
+                    defaultValue={w.alertAt}
+                    placeholder={t('off')}
+                  />
+                </Field>
+              ))}
+            </details>
           )}
-          <Button disabled={isSubmitting} type="submit">
-            {t(action)}
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </>
+      ) : (
+        <>
+          {panel.action === 'product' && <p className="type-secondary">{t('renameHint')}</p>}
+          <Field
+            label={t(
+              panel.action === 'warehouse'
+                ? 'warehouseId'
+                : panel.action === 'category'
+                  ? 'category'
+                  : 'name',
+            )}
+          >
+            <Input
+              name="name"
+              required={panel.action !== 'product'}
+              maxLength={panel.action === 'warehouse' ? 120 : 180}
+              pattern=".*\S.*"
+              placeholder={panel.action === 'product' ? t('unchanged') : undefined}
+            />
+          </Field>
+          {panel.action === 'product' && (
+            <CategorySelect categories={categories} current={panel.row.category} />
+          )}
+          {panel.action === 'warehouse' && (
+            <Field label={t('code')}>
+              <Input name="code" maxLength={24} required pattern=".*\S.*" />
+            </Field>
+          )}
+        </>
+      )}
+      <FormFooter {...props} />
+    </form>
   )
 }

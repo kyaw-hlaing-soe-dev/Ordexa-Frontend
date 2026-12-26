@@ -1,3 +1,4 @@
+import { setCommandActor } from '@/shared/api/command'
 import { clerkMyanmar } from './clerk-myanmar'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
@@ -64,6 +65,7 @@ function Access({ children }: { children: ReactNode }) {
       else void clearSessionQueries()
     }
 
+    setCommandActor(account)
     if (!account) return
     return installClerkSession(() => getToken())
   }, [account, getToken])

@@ -3,20 +3,21 @@ import { apiClient } from '@/shared/api/client'
 export interface ProductRow {
   id: string
   productId: string
+  productName?: string
   name: string
   sku: string
   price: string
   remaining: number
   reorder: number
   category: string | null
-  color?: string | null
-  size?: string | null
+  options?: { name: string; value: string }[]
   warehouses: {
     id: string
     code: string
     name: string
     isDefault: boolean
     available: number
+    alertAt?: number
     reorder: number
   }[]
 }
@@ -82,8 +83,11 @@ export async function listInventory(id: string, warehouseId?: string) {
     .data
 }
 
-export async function listStockMovements(id: string, warehouseId?: string) {
-  const query = warehouseId ? '?warehouseId=' + encodeURIComponent(warehouseId) : ''
+export async function listStockMovements(id: string, warehouseId?: string, variantId?: string) {
+  const params = new URLSearchParams()
+  if (warehouseId) params.set('warehouseId', warehouseId)
+  if (variantId) params.set('variantId', variantId)
+  const query = params.size ? '?' + params.toString() : ''
   return (
     await apiClient.get<{ data: StockMovement[] }>(business(id) + '/inventory/movements' + query)
   ).data
@@ -98,7 +102,6 @@ export async function createProduct(
     price: string
     stock: number
     reorder: number
-    category?: string
     categoryId?: string
     warehouseId?: string
   },
@@ -116,11 +119,11 @@ export async function createProduct(
 export async function updateProduct(
   id: string,
   productId: string,
-  input: { name?: string; category?: string; color?: string; size?: string },
+  input: { name?: string; categoryId?: string | null },
   idempotencyKey: string = crypto.randomUUID(),
 ) {
   return (
-    await apiClient.patch<{ data: ProductRow }>(
+    await apiClient.patch<{ data: { id: string; name: string; categoryId: string | null } }>(
       business(id) + '/products/' + encodeURIComponent(productId),
       input,
       { idempotencyKey },
@@ -166,4 +169,62 @@ export async function adjustInventory(
       { idempotencyKey },
     )
   ).data
+}
+
+export async function createVariant(
+  id: string,
+  productId: string,
+  input: Pick<
+    Parameters<typeof createProduct>[1],
+    'sku' | 'price' | 'label' | 'stock' | 'reorder' | 'warehouseId'
+  >,
+  idempotencyKey: string,
+) {
+  return apiClient.post(
+    business(id) + '/products/' + encodeURIComponent(productId) + '/variants',
+    input,
+    { idempotencyKey },
+  )
+}
+
+export async function updateVariant(
+  id: string,
+  row: ProductRow,
+  input: {
+    sku: string
+    price: string
+    reorder?: number
+    locationAlerts?: Record<string, number | null>
+  },
+  idempotencyKey: string,
+) {
+  return apiClient.patch(
+    business(id) +
+      '/products/' +
+      encodeURIComponent(row.productId) +
+      '/variants/' +
+      encodeURIComponent(row.id),
+    input,
+    { idempotencyKey },
+  )
+}
+export function createBatch(
+  id: string,
+  input: {
+    name: string
+    parentId?: string
+    categoryId?: string
+    warehouseId?: string
+    reorder: number
+    locationAlerts?: Record<string, number>
+    variants: {
+      sku: string
+      price: string
+      stock: number
+      options: NonNullable<ProductRow['options']>
+    }[]
+  },
+  idempotencyKey: string,
+) {
+  return apiClient.post(business(id) + '/products/batch', input, { idempotencyKey })
 }
