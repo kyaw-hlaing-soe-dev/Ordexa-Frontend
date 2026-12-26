@@ -11,7 +11,7 @@ import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, vi, beforeEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
 import { createInitialMockOrders } from '../api/mock-orders.data'
 import { DEFAULT_ORDER_FILTERS } from '../hooks/use-order-filters'
@@ -101,7 +101,11 @@ describe('Orders utilities', () => {
 })
 
 describe('OrdersPage integration', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
   beforeEach(async () => {
+    vi.setSystemTime(new Date(2026, 11, 15, 12))
     await i18n.changeLanguage('en')
   })
 
