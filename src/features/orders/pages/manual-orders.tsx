@@ -1,3 +1,5 @@
+import { Plus, RefreshCw, Search, ClipboardList } from 'lucide-react'
+import type { Receipt } from '../api/manual'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -36,11 +38,57 @@ export function ManualOrders({
     queryFn: api.warehouses,
   })
   const rows = orders.data ?? []
-  const o = rows.find((r) => r.id === selected)
+  const [filter, choose] = useState('all')
+  const needsRefund = (r: Receipt) =>
+    Boolean(
+      r.workflow.pending ||
+      (r.orderStatus === 'Cancelled' &&
+        r.workflow.payment === 'paid' &&
+        r.items.some((i) => (r.workflow.units?.[i.productId] ?? 0) < i.quantity) &&
+        Number(r.totalAmount) > (r.workflow.refunded ?? 0)),
+    )
+  const groups = [
+    { id: 'all', title: t('All', 'အားလုံး'), match: () => true },
+    {
+      id: 'review',
+      title: t('To review', 'စစ်ရန်'),
+      match: (r: Receipt) =>
+        r.orderStatus === 'Pending' ||
+        (r.orderStatus === 'Delivered' && ['due', 'courier'].includes(r.workflow.payment)) ||
+        needsRefund(r) ||
+        r.workflow.shipping === 'received',
+    },
+    {
+      id: 'ship',
+      title: t('Delivery', 'ပို့ရန်'),
+      match: (r: Receipt) => ['Confirmed', 'Processing'].includes(r.orderStatus),
+    },
+    {
+      id: 'closed',
+      title: t('Closed', 'ပြီးဆုံး'),
+      match: (r: Receipt) =>
+        ['Cancelled', 'Delivered'].includes(r.orderStatus) &&
+        !needsRefund(r) &&
+        (r.orderStatus === 'Cancelled' || ['paid', 'settled'].includes(r.workflow.payment)),
+    },
+  ]
+  const visible = rows
+    .filter(groups.find((g) => g.id === filter)!.match)
+    .filter((r) =>
+      search.startsWith('@')
+        ? r.workflow.payment === 'courier' &&
+          (r.workflow.courierKey ?? r.workflow.courier?.toLowerCase()) === search.slice(1)
+        : [r.customerName, r.phone, r.orderNumber, r.workflow.courier]
+            .join(' ')
+            .toLowerCase()
+            .includes(search.trim().toLowerCase()),
+    )
+  const o = selected ? rows.find((r) => r.id === selected) : visible[0]
+
   const balances = new Map<string, number>()
   for (const r of rows) {
     if (r.workflow.payment === 'courier' && r.workflow.courier) {
-      const key = r.workflow.courier.toLowerCase()
+      const key = r.workflow.courierKey ?? r.workflow.courier.toLowerCase()
       balances.set(key, (balances.get(key) ?? 0) + Number(r.totalAmount))
     }
   }
@@ -52,6 +100,7 @@ export function ManualOrders({
         action === 'new' ? await api.create(data) : o ? await api.act(o, action, data) : undefined
       if (result && 'fee' in result) return result
       if (result && 'id' in result && typeof result.id === 'string') select(result.id)
+      if (action !== 'new' && o) select(o.id)
       await client.invalidateQueries({ queryKey: scope })
     } catch {
       setMessage(
@@ -76,13 +125,19 @@ export function ManualOrders({
   }
   return (
     <div className="manual-orders">
-      <div className="mb-5 flex flex-wrap items-center gap-3">
+      <div className="order-header mb-5 flex flex-wrap items-center gap-3">
         {menuButton}
         <h1 className="mr-auto text-2xl font-semibold">
           {staff ? t('My orders', 'ကျွန်ုပ်၏ အော်ဒါများ') : t('Orders', 'အော်ဒါများ')}
         </h1>
-        <button onClick={() => orders.refetch()}>{t('Refresh', 'ပြန်ဖွင့်ရန်')}</button>
+        <button
+          aria-label={t('Refresh', 'ပြန်ဖွင့်ရန်')}
+          onClick={() => client.invalidateQueries({ queryKey: scope })}
+        >
+          <RefreshCw size={17} className={orders.isFetching ? 'animate-spin' : ''} />
+        </button>
         <button className="primary" onClick={() => go('new')}>
+          <Plus size={18} aria-hidden />
           {t('New order', 'အော်ဒါအသစ်')}
         </button>
       </div>
@@ -92,54 +147,91 @@ export function ManualOrders({
       {orders.isLoading && <p role="status">{t('Loading…', 'ခဏစောင့်ပါ')}</p>}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section className={selected ? 'hidden! lg:grid!' : ''}>
-          <input
-            type="search"
-            placeholder={t('Name, phone, order or courier', 'အမည်၊ ဖုန်း၊ အော်ဒါ၊ ပို့သူ')}
-            aria-label={t('Search orders', 'အော်ဒါရှာရန်')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          <label className="queue-search">
+            <Search size={17} />
+            <input
+              type="search"
+              placeholder={t('Name, phone, order or courier', 'အမည်၊ ဖုန်း၊ အော်ဒါ၊ ပို့သူ')}
+              aria-label={t('Search orders', 'အော်ဒါရှာရန်')}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                if (selected !== 'new') go('')
+              }}
+            />
+          </label>
+          <div className="queue-filters">
+            {groups.map((g) => (
+              <button
+                key={g.id}
+                aria-pressed={filter === g.id}
+                onClick={() => {
+                  choose(g.id)
+                  go('')
+                }}
+              >
+                {g.title} <span>{rows.filter(g.match).length}</span>
+              </button>
+            ))}
+          </div>
           {!staff &&
             Array.from(balances, ([name, total]) => (
-              <button key={name} onClick={() => setSearch('@' + name)}>
+              <button
+                key={name}
+                onClick={() => {
+                  choose('all')
+                  go('')
+                  setSearch('@' + name)
+                }}
+              >
                 {t('Due from', 'ရရန်')} {name} · {total.toLocaleString()} MMK
               </button>
             ))}
-          <div className="grid max-h-[65vh] gap-2 overflow-auto p-1">
-            {rows
-              .filter((r) =>
-                search.startsWith('@')
-                  ? r.workflow.payment === 'courier' &&
-                    r.workflow.courier?.toLowerCase() === search.slice(1)
-                  : [r.customerName, r.phone, r.orderNumber, r.workflow.courier]
-                      .join(' ')
-                      .toLowerCase()
-                      .includes(search.toLowerCase()),
-              )
-              .map((r) => (
+          <div className="queue-rows">
+            {visible.map((r) => {
+              const payment = r.legacy
+                ? t('Owner review', 'ပိုင်ရှင်စစ်ရန်')
+                : needsRefund(r)
+                  ? r.workflow.pending
+                    ? statusLabel(t, 'request')
+                    : t('Review refund', 'ပြန်အမ်းငွေ စစ်ရန်')
+                  : statusLabel(t, r.workflow.waiting ? 'wait' : r.workflow.payment)
+              const stage = r.workflow.shipping ?? r.orderStatus
+              return (
                 <button
                   key={r.id}
-                  aria-pressed={r.id === selected}
-                  className="text-left"
+                  aria-pressed={r.id === o?.id}
+                  className="queue-item"
                   onClick={() => go(r.id)}
                 >
-                  {r.customerName} · {Number(r.totalAmount).toLocaleString()} MMK
+                  <span className="order-split">
+                    <strong>{r.customerName}</strong>
+                    <b>{Number(r.totalAmount).toLocaleString()} MMK</b>
+                  </span>
                   <small>
-                    #{r.orderNumber} · {statusLabel(t, r.workflow.shipping ?? r.orderStatus)}
+                    #{r.orderNumber} ·{' '}
+                    {new Date(r.createdAt).toLocaleDateString('en-GB', {
+                      day: 'numeric',
+                      month: 'short',
+                      timeZone: 'Asia/Yangon',
+                    })}
                   </small>
-                  <small>
-                    {r.legacy
-                      ? t('Review historical record', 'အော်ဒါဟောင်းစစ်ရန်')
-                      : r.workflow.pending ||
-                          (r.orderStatus === 'Cancelled' &&
-                            r.workflow.payment === 'paid' &&
-                            Number(r.totalAmount) > (r.workflow.refunded ?? 0))
-                        ? statusLabel(t, 'request')
-                        : statusLabel(t, r.workflow.waiting ? 'wait' : r.workflow.payment)}
-                  </small>
+                  <span className="order-split">
+                    <span className="stage" data-stage={stage}>
+                      {statusLabel(t, stage)}
+                    </span>
+                    <span className="payment-note">{payment}</span>
+                  </span>
                 </button>
-              ))}
-            {!rows.length && !orders.isLoading && t('No orders yet', 'အော်ဒါမရှိသေးပါ')}
+              )
+            })}
+            {!visible.length && !orders.isLoading && (
+              <p className="py-5 text-center">
+                {rows.length
+                  ? t('No matching orders', 'မတွေ့ပါ')
+                  : t('No orders yet', 'အော်ဒါမရှိသေးပါ')}
+              </p>
+            )}
           </div>
         </section>
         <fieldset disabled={busy} className={selected ? '' : 'hidden! lg:grid!'}>
@@ -170,7 +262,8 @@ export function ManualOrders({
               warehouses={warehouses.data ?? []}
             />
           ) : (
-            <section>
+            <section className="justify-items-center py-16!">
+              <ClipboardList size={38} color="#7992aa" />
               {t(
                 'Choose an order to see details or start a new order.',
                 'အော်ဒါတစ်ခုရွေးပါ သို့မဟုတ် အသစ်တင်ပါ။',

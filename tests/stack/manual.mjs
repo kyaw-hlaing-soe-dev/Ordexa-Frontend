@@ -36,6 +36,43 @@ try {
   await page.getByLabel('Customer name').waitFor()
   await page.screenshot({ path: '/private/tmp/orders-phone.png' })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  const staff = await browser.newPage({ viewport: { width: 375, height: 812 } })
+  staff.setDefaultTimeout(10000)
+  await staff.addInitScript(
+    (identity) => {
+      window.testIdentity = identity
+      localStorage.setItem('landing-language', 'en')
+    },
+    { userId: 'staff', orgId: process.env.ORDEXA_ORG, token: process.env.ORDEXA_STAFF_TOKEN },
+  )
+  await staff.goto(prefix + 'orders')
+  await staff.getByRole('button', { name: 'New order' }).click()
+  await staff.getByLabel('Customer name').fill('Payment test')
+  await staff.getByLabel('Phone', { exact: true }).fill('090000002')
+  await staff.getByLabel('Delivery address').fill('Yangon')
+  await staff.getByRole('button', { name: /WEB123/ }).click()
+  await staff.getByRole('combobox', { name: 'Payment' }).selectOption('WavePay')
+  await staff.getByRole('button', { name: 'Submit for approval' }).click()
+  await staff.getByLabel('Transaction ID').fill('WEB001')
+  await staff.getByLabel('Actual amount').fill('25000')
+  await staff
+    .getByLabel('Screenshot')
+    .setInputFiles({ name: 'sample.png', mimeType: 'image/png', buffer: await staff.screenshot() })
+  await staff.getByRole('button', { name: 'Submit evidence' }).click()
+  await expect(staff.locator('.order-detail')).toContainText('Check transfer')
+  await expect(staff.getByText('Verify transfer')).toHaveCount(0)
+  await page.reload()
+  await page.getByRole('button', { name: /Payment test/ }).click()
+  await page.getByRole('button', { name: 'View screenshot' }).click()
+  await page.getByLabel(/Receiving account/).fill('Test')
+  await page.getByLabel('Actual amount').fill('25000')
+  await page.getByRole('button', { name: 'Verify transfer' }).click()
+  await expect(page.getByRole('button', { name: 'Confirm and deduct stock' })).toBeVisible()
+  await page.evaluate(() => localStorage.setItem('landing-language', 'my'))
+  await page.reload()
+  await page.locator('.queue-item').first().waitFor()
+  await page.screenshot({ path: '/private/tmp/orders-my.png' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 } finally {
   await browser.close()
 }

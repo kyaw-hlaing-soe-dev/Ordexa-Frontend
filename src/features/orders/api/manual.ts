@@ -2,7 +2,7 @@ import { apiClient } from '@/shared/api/client'
 import { command } from '@/shared/api/command'
 import type { Order } from '../types/order.types'
 export type Product = { id: string; name: string; sku: string; price: string; remaining: number }
-export type Quote = { amount: number; fee: number; units: Record<string, number> }
+export type Quote = { discount: number; amount: number; fee: number; units: Record<string, number> }
 export type Receipt = Order & {
   version: number
   legacy: boolean
@@ -23,6 +23,7 @@ export type Receipt = Order & {
     payment: string
     shipping?: string
     courier?: string
+    courierKey?: string
     tracking?: string
     waiting?: boolean
     pending?: Quote

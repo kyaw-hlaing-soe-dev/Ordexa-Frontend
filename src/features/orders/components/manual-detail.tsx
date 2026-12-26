@@ -1,3 +1,4 @@
+import { MapPin, Phone, Package, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { compress, manualApi, type Receipt, type Quote } from '../api/manual'
 import type { Translate } from './manual-entry'
@@ -45,47 +46,80 @@ export function ManualDetail({
   const proofEvent = o.events.filter((e) => e.kind === 'submit').at(-1)
   const net = Number(o.totalAmount) - (s.refunded ?? 0)
   return (
-    <section>
-      <div>
-        <small>
-          #{o.orderNumber} · {label(s.shipping ?? o.orderStatus)} · {label(s.payment)}
-        </small>
-        <h2>
-          {o.customerName} · {o.phone}
-        </h2>
-        {o.deliveryAddress}
-        <p>{o.notes}</p>
+    <section className="order-detail">
+      <div className="order-split">
+        <small>#{o.orderNumber}</small>
+        <span className="stage" data-stage={s.shipping ?? o.orderStatus}>
+          {label(s.shipping ?? o.orderStatus)}
+        </span>
       </div>
-      {o.items.map((i) => (
-        <div key={i.id}>
-          {i.productName} · {i.quantity} × {Number(i.unitPrice).toLocaleString()}
-          {pending && (
-            <small>
-              {t('To ship', 'ပို့ရန်')} · {i.quantity - (s.excluded?.[i.productId] ?? 0)}
-            </small>
-          )}
+      <div>
+        <h2>{o.customerName}</h2>
+        <div className="contact-line">
+          <Phone size={15} />
+          <a href={'tel:' + o.phone.replace(/[^+0-9]/g, '')}>{o.phone}</a>
         </div>
-      ))}
-      <div>
-        <small>
-          {t('Items − discount + delivery', 'ပစ္စည်း − လျှော့စျေး + ပို့ခ')} · {o.subtotal} − {o.discount}{' '}
-          + {o.deliveryFee}
-        </small>
-        <strong>
-          {cod ? 'COD' : o.paymentMethod} · {Number(o.totalAmount).toLocaleString()} MMK
-        </strong>
-        {paid && (
-          <p>
-            {t('Returned', 'ပြန်အမ်းပြီး')} {s.refunded ?? 0} · {t('Net', 'လက်ကျန်')} {net} MMK
-          </p>
-        )}
-        {s.courier && (
-          <p>
-            {s.courier} · {s.tracking}
-          </p>
-        )}
-        {s.waiting && pending && label('wait')}
+        <div className="contact-line">
+          <MapPin size={15} />
+          {o.deliveryAddress}
+        </div>
+        {o.notes && <p className="mt-2 rounded-lg bg-amber-50 p-2">{o.notes}</p>}
       </div>
+      <div className="order-lines">
+        {o.items.map((i) => (
+          <div className="order-split" key={i.id}>
+            <span className="flex items-center gap-3">
+              <Package size={18} />
+              <span>
+                {i.productName}
+                <small>
+                  {i.quantity} × {Number(i.unitPrice).toLocaleString()}{' '}
+                  {s.excluded?.[i.productId] && pending
+                    ? ' · ' + t('To ship', 'ပို့ရန်') + ' ' + (i.quantity - s.excluded[i.productId])
+                    : ''}
+                </small>
+              </span>
+            </span>
+            <strong>{Number(i.lineTotal).toLocaleString()}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="order-summary">
+        <div className="order-split">
+          <span>{t('Subtotal', 'ပစ္စည်းတန်ဖိုး')}</span>
+          {Number(o.subtotal).toLocaleString()}
+        </div>
+        {Number(o.discount) > 0 && (
+          <div className="order-split">
+            <span>{t('Discount', 'လျှော့စျေး')}</span>−{Number(o.discount).toLocaleString()}
+          </div>
+        )}
+        <div className="order-split">
+          <span>{t('Delivery fee', 'ပို့ခ')}</span>
+          {Number(o.deliveryFee).toLocaleString()}
+        </div>
+        <div className="order-split order-total">
+          <strong>{t('Total', 'စုစုပေါင်း')}</strong>
+          <strong>{Number(o.totalAmount).toLocaleString()} MMK</strong>
+        </div>
+        <div className="order-split">
+          <span>{cod ? 'COD' : o.paymentMethod === 'KPay' ? 'KBZPay' : o.paymentMethod}</span>
+          <strong>{label(s.payment)}</strong>
+        </div>
+        {paid && !!s.refunded && (
+          <p>
+            {t('Refunded', 'ပြန်အမ်းပြီး')} {s.refunded.toLocaleString()} · {t('Net', 'လက်ကျန်')}{' '}
+            {net.toLocaleString()} MMK
+          </p>
+        )}
+      </div>
+      {s.courier && (
+        <div className="contact-line">
+          <Truck size={17} />
+          {s.courier} · {s.tracking}
+        </div>
+      )}
+      {s.waiting && pending && label('wait')}
       {o.legacy && <p>{t('Historical order. Owner review required.', 'အော်ဒါဟောင်းကို ပိုင်ရှင်စစ်ရန်')}</p>}
       {!o.legacy && pending && !cod && ['due', 'rejected'].includes(s.payment) && (
         <form
@@ -319,8 +353,12 @@ export function ManualDetail({
               </form>
               {quote && (
                 <button type="button" onClick={() => act('request', quote.input)}>
-                  {label('request')} · {quote.result.amount} MMK ({t('Delivery', 'ပို့ခ')}{' '}
-                  {quote.result.fee})
+                  {t('Request refund', 'ငွေပြန်အမ်းရန် တင်မည်')} · {quote.result.amount.toLocaleString()}{' '}
+                  MMK
+                  <small>
+                    {t('Discount', 'လျှော့စျေး')} −{quote.result.discount.toLocaleString()} ·{' '}
+                    {t('Delivery', 'ပို့ခ')} +{quote.result.fee.toLocaleString()}
+                  </small>
                 </button>
               )}
             </details>
@@ -339,7 +377,7 @@ export function ManualDetail({
             'After refunding outside Ordexa, record the transfer',
             'ပြင်ပတွင် ငွေပြန်အမ်းပြီးမှ မှတ်တမ်းတင်ပါ',
           )}{' '}
-          · {s.pending.amount} MMK
+          · {s.pending.amount.toLocaleString()} MMK
           {transfer}
           {amount}
           <button>{t('Record refund', 'ပြန်အမ်းငွေ မှတ်မည်')}</button>

@@ -90,7 +90,7 @@ export function ManualEntry({
         {t('Find items by name or SKU', 'ပစ္စည်းအမည် သို့ SKU ရှာရန်')}
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </label>
-      <div className="max-h-40 overflow-auto">
+      <div className="product-picker">
         {products
           .filter((p) => (p.sku + ' ' + p.name).toLowerCase().includes(search.toLowerCase()))
           .map((p) => (
@@ -100,7 +100,17 @@ export function ManualEntry({
               type="button"
               onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })}
             >
-              + {p.name} · {p.sku} · {Number(p.price).toLocaleString()} MMK ({p.remaining})
+              <span className="order-split">
+                <span>
+                  {p.name}
+                  <small>
+                    {p.sku} · {t('Available', 'လက်ကျန်')} {p.remaining}
+                  </small>
+                </span>
+                <span>
+                  {Number(p.price).toLocaleString()} <b>＋</b>
+                </span>
+              </span>
             </button>
           ))}
       </div>
@@ -157,15 +167,17 @@ export function ManualEntry({
         {t('Notes', 'မှတ်ချက်')}
         <input name="notes" />
       </label>
-      <strong>
-        {t('Total', 'စုစုပေါင်း')} · {(subtotal - discount + deliveryFee).toLocaleString()} MMK
-      </strong>
-      <button
-        className="primary"
-        disabled={!lines.length || subtotal - discount + deliveryFee <= 0}
-      >
-        {t('Submit for approval', 'အတည်ပြုရန် တင်မည်')}
-      </button>
+      <div className="checkout-bar">
+        <strong aria-live="polite">
+          {t('Total', 'စုစုပေါင်း')} · {(subtotal - discount + deliveryFee).toLocaleString()} MMK
+        </strong>
+        <button
+          className="primary"
+          disabled={!lines.length || subtotal - discount + deliveryFee <= 0}
+        >
+          {t('Submit for approval', 'အတည်ပြုရန် တင်မည်')}
+        </button>
+      </div>
     </form>
   )
 }

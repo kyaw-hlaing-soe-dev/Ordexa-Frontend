@@ -47,6 +47,8 @@ export async function verifyOrder(page, prefix, sku) {
     await button(label).click()
     expect((await changed).status()).toBe(200)
   }
+  await expect(page.locator('.order-detail')).toContainText('Shop received')
+  await expect(page.locator('.manual-orders fieldset').first()).toBeEnabled()
   const catalog = watch('GET', 'products')
   await page.goto(prefix + 'products')
   const { data } = await (await catalog).json()
