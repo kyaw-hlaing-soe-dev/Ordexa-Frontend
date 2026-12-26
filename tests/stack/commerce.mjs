@@ -46,7 +46,7 @@ try {
   }
   const sku = randomUUID().slice(0, 8)
   const customer = await call('customers', 'POST', { name: 'Fixture ' + sku, address: 'Yangon' })
-  await call('customers/' + customer.id, 'PATCH', { name: 'Updated ' + sku })
+  await call('customers/' + customer.id, 'PATCH', { version: customer.version, name: 'Updated ' + sku })
   assert((await call('customers/export.csv')).includes('Updated ' + sku))
   assert((await call('customers?q=' + sku)).items.some((c) => c.id === customer.id))
   await call('customers/' + customer.id, 'DELETE')
@@ -55,7 +55,7 @@ try {
   await call('products', 'POST', product)
   const find = async () => (await call('products')).find((p) => p.sku === sku)
   const item = await find()
-  await call('products/' + item.productId, 'PATCH', { name: 'Updated ' + sku })
+  await call('products/' + item.productId, 'PATCH', { version: customer.version, name: 'Updated ' + sku })
   await call('products/' + item.productId + '/variants', 'POST', {
     sku: sku + '-M',
     label: 'M',
@@ -71,6 +71,7 @@ try {
   )
   expect((await find()).remaining).toBe(2)
   const body = {
+    customerId: null,
     customerName: 'Fixture ' + sku,
     phone: '09' + String(parseInt(sku, 16)).padStart(9, '0').slice(-9),
     deliveryAddress: 'Yangon',

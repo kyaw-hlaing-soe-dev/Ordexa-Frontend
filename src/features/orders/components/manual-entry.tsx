@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { manualApi, type Product } from '../api/manual'
+import { useRef, useState } from 'react'
+import { manualApi, type Contact, type Product } from '../api/manual'
 export type Translate = (en: string, my: string) => string
 export function ManualEntry({
   t,
@@ -16,6 +16,58 @@ export function ManualEntry({
     [name, setName] = useState(''),
     [address, setAddress] = useState(''),
     [message, setMessage] = useState('')
+  const [matches, setMatches] = useState<Contact['matches']>([])
+  const [selected, setSelected] = useState<Contact['selected']>(null)
+  const [newBuyer, setNewBuyer] = useState(false)
+  const [index, setIndex] = useState(-1)
+  const [busy, setBusy] = useState(false)
+  const request = useRef(0)
+  function resetBuyer() {
+    if (selected) {
+      setName('')
+      setAddress('')
+    }
+    setSelected(null)
+    setMatches([])
+    setNewBuyer(false)
+    setIndex(-1)
+    setMessage('')
+    request.current++
+    setBusy(false)
+  }
+  async function lookup(id?: string) {
+    const current = ++request.current
+    setBusy(true)
+    setMessage('')
+    try {
+      const result = await manualApi(shop).contact(phone, id)
+      if (current !== request.current) return false
+      if (result.selected) {
+        const buyer = result.selected
+        setSelected(buyer)
+        setName(buyer.name)
+        setAddress(buyer.addresses[0]?.value ?? '')
+        setIndex(buyer.addresses.length ? 0 : -1)
+        setNewBuyer(false)
+      } else {
+        setMatches(result.matches)
+        if (result.matches.length) {
+          setMessage(
+            t('Choose a customer or create a separate profile.', 'ဝယ်သူရွေးပါ သို့မဟုတ် အသစ်ဖန်တီးပါ။'),
+          )
+          return false
+        }
+        setMessage(t('New customer', 'ဝယ်သူအသစ်'))
+      }
+      return true
+    } catch {
+      if (current === request.current)
+        setMessage(t('Lookup failed. Try again.', 'ရှာမရပါ။ ထပ်ကြိုးစားပါ။'))
+      return false
+    } finally {
+      if (current === request.current) setBusy(false)
+    }
+  }
   const [search, setSearch] = useState('')
   const [cart, setCart] = useState<Record<string, number>>({})
   const [discount, setDiscount] = useState(0),
@@ -24,11 +76,15 @@ export function ManualEntry({
   const subtotal = lines.reduce((sum, p) => sum + Number(p.price) * cart[p.id], 0)
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
         const data = new FormData(e.currentTarget)
         const paymentMethod = String(data.get('method'))
+        if (busy || (!selected && !newBuyer && !(await lookup()))) return
         submit({
+          customerId: selected?.id ?? null,
+          customerVersion: selected?.version,
+          addressIndex: index < 0 ? undefined : index,
           phone,
           customerName: name,
           deliveryAddress: address,
@@ -48,43 +104,114 @@ export function ManualEntry({
           <input
             required
             minLength={5}
+            maxLength={32}
             type="tel"
             value={phone}
             onChange={(e) => {
               setPhone(e.target.value)
-              setMessage('')
+              resetBuyer()
             }}
           />
         </label>
         <button
           type="button"
-          disabled={phone.length < 5}
-          onClick={async (e) => {
-            const field = e.currentTarget.form?.querySelector('input')
-            try {
-              const customer = await manualApi(shop).contact(phone)
-              if (field?.value !== phone) return
-              if (customer) {
-                setName(customer.name)
-                setAddress(customer.address ?? '')
-              }
-              setMessage(customer ? t('Contact loaded', 'တွေ့ရှိပါသည်') : t('New customer', 'ဝယ်သူအသစ်'))
-            } catch {
-              setMessage(t('Lookup failed', 'ရှာမရပါ'))
-            }
+          disabled={busy || phone.trim().length < 5}
+          onClick={() => {
+            resetBuyer()
+            void lookup()
           }}
         >
           {t('Find customer', 'ဝယ်သူရှာရန်')}
         </button>
       </div>
-      <span role="status">{message}</span>
+      <span role="status" aria-live="polite">
+        {busy ? t('Looking up…', 'ရှာနေသည်…') : message}
+      </span>
+      {matches.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {matches.map((c) => (
+            <button
+              type="button"
+              key={c.id}
+              disabled={busy}
+              aria-pressed={selected?.id === c.id}
+              onClick={() => void lookup(c.id)}
+            >
+              {c.name} · {c.id.slice(0, 6)}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={busy}
+            aria-pressed={newBuyer}
+            onClick={() => {
+              if (selected) {
+                setName('')
+                setAddress('')
+              }
+              setSelected(null)
+              setIndex(-1)
+              setNewBuyer(true)
+              setMessage(t('New customer', 'ဝယ်သူအသစ်'))
+            }}
+          >
+            {t('Create separate profile', 'သီးခြားဖန်တီးရန်')}
+          </button>
+        </div>
+      )}
+      {selected && (
+        <>
+          {selected.recent.length > 0 && (
+            <details>
+              <summary>{t('Recent orders', 'လတ်တလော အော်ဒါများ')}</summary>
+              {selected.recent.map((o) => (
+                <p key={o.number}>
+                  {o.number} ·{' '}
+                  {new Date(o.createdAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Yangon' })} ·{' '}
+                  {o.status}
+                </p>
+              ))}
+            </details>
+          )}
+          <label>
+            {t('Saved addresses', 'သိမ်းထားသောလိပ်စာများ')}
+            <select
+              value={index}
+              onChange={(e) => {
+                const i = Number(e.target.value)
+                setIndex(i)
+                setAddress(selected.addresses[i]?.value ?? '')
+              }}
+            >
+              {selected.addresses.map((a, i) => (
+                <option key={i} value={i}>
+                  {a.label} {i === 0 ? t('(Default)', '(မူလ)') : ''}
+                </option>
+              ))}
+              <option value={-1}>{t('One-time address', 'တစ်ကြိမ်သုံး လိပ်စာ')}</option>
+            </select>
+          </label>
+        </>
+      )}
       <label>
         {t('Customer name', 'ဝယ်သူအမည်')}
-        <input required value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          required
+          readOnly={!!selected}
+          maxLength={180}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </label>
       <label>
         {t('Delivery address', 'ပို့ရမည့်လိပ်စာ')}
-        <input required value={address} onChange={(e) => setAddress(e.target.value)} />
+        <input
+          required
+          maxLength={500}
+          readOnly={index >= 0}
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+        />
       </label>
       <label>
         {t('Find items by name or SKU', 'ပစ္စည်းအမည် သို့ SKU ရှာရန်')}
@@ -173,7 +300,7 @@ export function ManualEntry({
         </strong>
         <button
           className="primary"
-          disabled={!lines.length || subtotal - discount + deliveryFee <= 0}
+          disabled={busy || !lines.length || subtotal - discount + deliveryFee <= 0}
         >
           {t('Submit for approval', 'အတည်ပြုရန် တင်မည်')}
         </button>
