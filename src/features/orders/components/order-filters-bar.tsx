@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { useTranslation } from 'react-i18next'
 import { Download, SlidersHorizontal, X } from 'lucide-react'
 import { SearchInput } from '@/shared/components/common/search-input'
@@ -56,15 +55,15 @@ export function OrderFiltersBar({
   ] as const
 
   return (
-    <WorkspaceCard contentClassName="space-y-3">
-      <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-[1fr_auto_auto]">
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-[1fr_auto_auto_auto]">
         <SearchInput
           className="min-h-9 py-1.5 text-sm"
           value={filters.search}
           onChange={(e) => onUpdateFilters({ search: e.target.value })}
           placeholder={t('filters.searchPlaceholder')}
           aria-label={t('filters.searchPlaceholder')}
-          wrapperClassName="max-w-none col-span-2 @3xl:col-span-1 @3xl:max-w-[92%]"
+          wrapperClassName="max-w-none col-span-2 @3xl:col-span-1"
         />
 
         <Select
@@ -109,6 +108,19 @@ export function OrderFiltersBar({
             ))}
           </SelectContent>
         </Select>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="col-span-2 @3xl:col-span-1"
+          aria-controls="order-filters"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          {t('filters.label')}
+          {activeCount > 0 && ` (${activeCount})`}
+        </Button>
       </div>
       {filters.datePreset === 'custom' ? (
         <div className="grid gap-2 @lg:grid-cols-2">
@@ -132,23 +144,7 @@ export function OrderFiltersBar({
           </label>
         </div>
       ) : null}
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        className="w-full @2xl:hidden"
-        aria-controls="order-filters"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <SlidersHorizontal className="size-4" aria-hidden="true" />
-        {t('filters.label')}
-        {activeCount > 0 && ` (${activeCount})`}
-      </Button>
-      <div
-        id="order-filters"
-        className={`${expanded ? 'grid' : 'hidden'} gap-2 @2xl:grid @2xl:grid-cols-3`}
-      >
+      <div id="order-filters" className={`${expanded ? 'grid' : 'hidden'} gap-2 @2xl:grid-cols-3`}>
         <Select
           value={filters.source}
           onValueChange={(value) => onUpdateFilters({ source: value as OrderSource | 'all' })}
@@ -214,6 +210,6 @@ export function OrderFiltersBar({
           {t('filters.clear')}
         </Button>
       ) : null}
-    </WorkspaceCard>
+    </div>
   )
 }

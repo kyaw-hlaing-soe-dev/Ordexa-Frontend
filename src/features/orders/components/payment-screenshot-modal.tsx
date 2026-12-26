@@ -70,7 +70,7 @@ export function PaymentScreenshotModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={t('actions.close')} className="max-w-lg">
+      <DialogContent data-order-dialog="" closeLabel={t('actions.close')} className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
             {t('screenshot.title')} — {order.orderNumber}

@@ -57,6 +57,7 @@ export function OrderDetailsDrawer({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        data-order-dialog=""
         closeLabel={t('actions.close')}
         className="fixed inset-y-0 right-0 left-auto top-0 flex h-dvh max-h-dvh w-full max-w-xl translate-x-0 translate-y-0 flex-col gap-5 overflow-y-auto rounded-none border-y-0 border-r-0 border-l border-[var(--color-border-card)] p-panel sm:p-6 wrap-anywhere sm:rounded-l-ds-xl"
       >

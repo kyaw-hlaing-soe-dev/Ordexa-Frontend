@@ -1,3 +1,4 @@
+import './orders.css'
 import { ManualOrders } from './manual-orders'
 import { OrderActionDialog } from '../components/order-action-dialog'
 import { useState, type ReactNode } from 'react'
@@ -90,7 +91,7 @@ function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPage
   }
 
   return (
-    <>
+    <div className="order-workspace">
       <PageHeader
         menuButton={menuButton}
         title={t('title')}
@@ -107,12 +108,12 @@ function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPage
       />
 
       <div className="p-panel md:p-6">
-        <div className="@container mx-auto max-w-6xl space-y-panel">
+        <div className="@container mx-auto max-w-6xl space-y-5">
           {actionFeedback ? (
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 rounded-ds-base border border-success/20 bg-success/5 px-3.5 py-2.5 text-sm text-[var(--color-success)]"
+              className="flex items-center justify-between gap-3 rounded-ds-base border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm text-[var(--color-success)]"
             >
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -245,6 +246,6 @@ function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPage
         onSubmitOrder={handleCreateManualOrder}
         isSubmitting={mutations.createOrder.isPending}
       />
-    </>
+    </div>
   )
 }
