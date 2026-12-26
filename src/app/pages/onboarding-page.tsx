@@ -56,9 +56,11 @@ export function OnboardingPage({ organizationName, onRetry }: OnboardingPageProp
           <Button asChild>
             <Link to={APP_PATHS.login}>{my ? 'အကောင့်ဝင်မည်' : 'Sign in'}</Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link to={APP_PATHS.demoDashboard}>{my ? 'သရုပ်ပြကို ကြည့်မည်' : 'Continue with demo'}</Link>
-          </Button>
+          {!import.meta.env.PROD && (
+            <Button asChild variant="outline">
+              <Link to={APP_PATHS.demoDashboard}>{my ? 'သရုပ်ပြကို ကြည့်မည်' : 'Continue with demo'}</Link>
+            </Button>
+          )}
         </CardContent>
       </Card>
     </OnboardingLayout>

@@ -3,7 +3,7 @@ import { AdminLayout } from '@/app/layouts/admin-layout'
 import { AdminGuard } from '@/app/guards/admin-guard'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
 import { useTranslation } from 'react-i18next'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { NotFoundPage } from '@/app/errors/not-found-page'
 import { AuthLayout } from '@/app/layouts/auth-layout'
 import { useLanguage } from '@/app/providers/language-context'
@@ -26,6 +26,15 @@ export function AppRouter() {
         path={APP_PATHS.home}
         element={<LandingPage lang={lang} onToggleLanguage={toggleLanguage} />}
       />
+      {import.meta.env.PROD && (
+        <>
+          <Route path="/businesses/demo/*" element={<Navigate replace to={APP_PATHS.login} />} />
+          <Route
+            path={APP_PATHS.adminDemo + '/*'}
+            element={<Navigate replace to={APP_PATHS.login} />}
+          />
+        </>
+      )}
       <Route
         path={APP_PATHS.login}
         element={
@@ -38,7 +47,7 @@ export function AppRouter() {
         path={APP_PATHS.register}
         element={
           <AuthLayout>
-            <RegisterPage />
+            {import.meta.env.PROD ? <Navigate replace to={APP_PATHS.login} /> : <RegisterPage />}
           </AuthLayout>
         }
       />
@@ -51,16 +60,18 @@ export function AppRouter() {
           </Suspense>
         }
       />
-      <Route
-        path={APP_PATHS.adminDemo + '/:section?/:id?'}
-        element={
-          <AdminLayout>
-            <Suspense fallback={<LoadingState label={t('loading')} />}>
-              <AdminPage />
-            </Suspense>
-          </AdminLayout>
-        }
-      />
+      {!import.meta.env.PROD && (
+        <Route
+          path={APP_PATHS.adminDemo + '/:section?/:id?'}
+          element={
+            <AdminLayout>
+              <Suspense fallback={<LoadingState label={t('loading')} />}>
+                <AdminPage />
+              </Suspense>
+            </AdminLayout>
+          }
+        />
+      )}
       <Route
         path="/admin/:section?/:id?"
         element={

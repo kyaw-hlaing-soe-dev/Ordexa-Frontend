@@ -84,20 +84,22 @@ export function LoginForm() {
             {t('signIn')}
           </Button>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--color-muted-text)]">
-            <Link
-              to="/register"
-              className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
-            >
-              {t('createAccount')}
-            </Link>
-            <Link
-              to="/businesses/demo/dashboard"
-              className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
-            >
-              {t('previewDemo')}
-            </Link>
-          </div>
+          {!import.meta.env.PROD && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--color-muted-text)]">
+              <Link
+                to="/register"
+                className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
+              >
+                {t('createAccount')}
+              </Link>
+              <Link
+                to="/businesses/demo/dashboard"
+                className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
+              >
+                {t('previewDemo')}
+              </Link>
+            </div>
+          )}
         </form>
       </CardContent>
     </Card>
