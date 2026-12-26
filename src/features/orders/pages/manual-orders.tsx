@@ -1,3 +1,6 @@
+import { orderBalances } from '../utils/order-balances'
+import { isOrderInDateFilter } from '../utils/order-filters'
+import { downloadOrdersExport } from '../utils/order-export'
 import { Plus, RefreshCw, Search, ClipboardList } from 'lucide-react'
 import type { Receipt } from '../api/manual'
 import { useState, type ReactNode } from 'react'
@@ -37,7 +40,12 @@ export function ManualOrders({
     queryKey: [...scope, 'warehouses', 'manual'],
     queryFn: api.warehouses,
   })
-  const rows = orders.data ?? []
+  const [start, setStart] = useState(''),
+    [end, setEnd] = useState('')
+  const rows = (orders.data ?? []).filter(
+    (r) => !(start || end) || isOrderInDateFilter(r.createdAt, 'custom', start, end),
+  )
+
   const [filter, choose] = useState('all')
   const needsRefund = (r: Receipt) =>
     Boolean(
@@ -83,13 +91,14 @@ export function ManualOrders({
             .toLowerCase()
             .includes(search.trim().toLowerCase()),
     )
-  const o = selected ? rows.find((r) => r.id === selected) : visible[0]
+  const o = selected ? orders.data?.find((r) => r.id === selected) : visible[0]
 
-  const balances = new Map<string, number>()
+  const totals = orderBalances(visible)
+  const balances = new Map<string, bigint>()
   for (const r of rows) {
     if (r.workflow.payment === 'courier' && r.workflow.courier) {
       const key = r.workflow.courierKey ?? r.workflow.courier.toLowerCase()
-      balances.set(key, (balances.get(key) ?? 0) + Number(r.totalAmount))
+      balances.set(key, (balances.get(key) ?? 0n) + BigInt(r.totalAmount))
     }
   }
   async function save(action: string, data: object = {}): Promise<Quote | undefined> {
@@ -187,6 +196,75 @@ export function ManualOrders({
                 {t('Due from', 'ရရန်')} {name} · {total.toLocaleString()} MMK
               </button>
             ))}
+          {!staff && (
+            <details>
+              <summary>
+                {t('Dates, balances & export', 'ရက်စွဲ၊ ငွေစာရင်းနှင့် ဖိုင်ထုတ်ရန်')}
+                {(start || end) && ' •'}
+              </summary>
+              <div className="grid grid-cols-2 gap-2">
+                <label>
+                  {t('From', 'မှ')}
+                  <input
+                    type="date"
+                    value={start}
+                    max={end}
+                    onChange={(e) => {
+                      setStart(e.target.value)
+                      go('')
+                    }}
+                  />
+                </label>
+                <label>
+                  {t('Through', 'အထိ')}
+                  <input
+                    type="date"
+                    min={start}
+                    value={end}
+                    onChange={(e) => {
+                      setEnd(e.target.value)
+                      go('')
+                    }}
+                  />
+                </label>
+              </div>
+              {(start || end) && (
+                <button
+                  onClick={() => {
+                    setStart('')
+                    setEnd('')
+                  }}
+                >
+                  {t('Clear dates', 'ရက်စွဲဖယ်ရန်')}
+                </button>
+              )}
+              <small>
+                {t('Matching orders by creation date · Yangon · MMK', 'အော်ဒါတင်ရက်အလိုက် · ရန်ကုန် · ကျပ်')}
+              </small>
+              {[
+                [t('Customer due', 'ဝယ်သူထံမှ ရရန်'), totals.customer],
+                [t('Courier due', 'ပို့သူထံမှ ရရန်'), totals.courier],
+                [t('Shop received', 'ဆိုင်ငွေရပြီး'), totals.received],
+                [t('Refunded', 'ပြန်အမ်းပြီး'), totals.refunded],
+              ].map(([name, value]) => (
+                <div className="order-split" key={String(name)}>
+                  {name}
+                  <strong>{value.toLocaleString()}</strong>
+                </div>
+              ))}
+              <div className="grid grid-cols-2 gap-2">
+                {(['csv', 'excel'] as const).map((format) => (
+                  <button
+                    key={format}
+                    disabled={!visible.length}
+                    onClick={() => downloadOrdersExport(visible, format, 'filtered')}
+                  >
+                    {t('Export', 'ထုတ်ရန်')} {format.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
           <div className="queue-rows">
             {visible.map((r) => {
               const payment = r.legacy
