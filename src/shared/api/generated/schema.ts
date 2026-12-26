@@ -992,6 +992,38 @@ export interface paths {
         patch: operations["revokeAdministrator"];
         trace?: never;
     };
+    "/businesses/{businessId}/customers/{customerId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/businesses/{businessId}/customers/{customerId}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["correctCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1442,6 +1474,8 @@ export interface operations {
             content: {
                 "application/json": {
                     phone: string;
+                    /** Format: uuid */
+                    customerId?: string;
                 };
             };
         };
@@ -1453,7 +1487,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        data: {
+                            matches: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            }[];
+                            selected: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                name: string;
+                                addresses: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                recent: {
+                                    number: string;
+                                    status: string;
+                                    createdAt: string;
+                                }[];
+                            } | null;
+                        };
                     };
                 };
             };
@@ -4042,6 +4097,10 @@ export interface operations {
                 "application/json": {
                     name: string;
                     phone?: string;
+                    addresses?: {
+                        label: string;
+                        value: string;
+                    }[];
                     address?: string;
                 };
             };
@@ -4054,7 +4113,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            phone: string | null;
+                            address: string | null;
+                            createdAt: string;
+                            version: number;
+                            addresses: {
+                                label: string;
+                                value: string;
+                            }[];
+                        };
                     };
                 };
             };
@@ -4168,7 +4239,9 @@ export interface operations {
     };
     getCustomer: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header?: never;
             path: {
                 businessId: string;
@@ -4185,7 +4258,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            phone: string | null;
+                            address: string | null;
+                            createdAt: string;
+                            version: number;
+                            addresses: {
+                                label: string;
+                                value: string;
+                            }[];
+                            history: {
+                                count: number;
+                                unknown: number;
+                                gross: string;
+                                net: string;
+                                paid: string;
+                                digital: string;
+                                cod: string;
+                                refunds: string;
+                                deliveryRefunds: string;
+                                due: string;
+                                rows: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    number: string;
+                                    version: number;
+                                    status: string;
+                                    createdAt: string;
+                                    amount: string;
+                                    missing: boolean;
+                                    name: string | null;
+                                }[];
+                            };
+                            audit: {
+                                action: string;
+                                reason: string | null;
+                                /** Format: uuid */
+                                actorId: string;
+                                createdAt: string;
+                                actor: {
+                                    user: {
+                                        displayName: string | null;
+                                    };
+                                };
+                            }[];
+                        };
                     };
                 };
             };
@@ -4315,8 +4435,13 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    version: number;
                     name?: string;
                     phone?: string | null;
+                    addresses?: {
+                        label: string;
+                        value: string;
+                    }[];
                     address?: string | null;
                 };
             };
@@ -4329,7 +4454,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            phone: string | null;
+                            address: string | null;
+                            createdAt: string;
+                            version: number;
+                            addresses: {
+                                label: string;
+                                value: string;
+                            }[];
+                        };
                     };
                 };
             };
@@ -4457,6 +4594,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** Format: uuid */
+                    customerId: string | null;
+                    customerVersion?: number;
+                    addressIndex?: number;
                     customerName: string;
                     phone: string;
                     deliveryAddress: string;
@@ -6085,6 +6226,192 @@ export interface operations {
                 content?: never;
             };
             /** @description Administrator and recent MFA required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Resource unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflicting change */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewCorrection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    targetId: string;
+                    sourceVersion: number;
+                    targetVersion: number;
+                    /** Format: uuid */
+                    orderId?: string;
+                    orderVersion?: number;
+                    name?: string;
+                    phone?: string | null;
+                    addresses?: {
+                        label: string;
+                        value: string;
+                    }[];
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            preview: string;
+                            count: number;
+                            net: string;
+                            paid: string;
+                            combinedCount: number;
+                            combinedNet: string;
+                            combinedPaid: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient shop access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Resource unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflicting change */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    correctCustomer: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                businessId: string;
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    targetId: string;
+                    sourceVersion: number;
+                    targetVersion: number;
+                    /** Format: uuid */
+                    orderId?: string;
+                    orderVersion?: number;
+                    name?: string;
+                    phone?: string | null;
+                    addresses?: {
+                        label: string;
+                        value: string;
+                    }[];
+                    reason: string;
+                    preview: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient shop access */
             403: {
                 headers: {
                     [name: string]: unknown;

@@ -1,3 +1,6 @@
+import type { operations } from '@/shared/api/generated/schema'
+export type Contact =
+  operations['lookupOrderContact']['responses'][200]['content']['application/json']['data']
 import { apiClient } from '@/shared/api/client'
 import { command } from '@/shared/api/command'
 import type { Order } from '../types/order.types'
@@ -52,13 +55,8 @@ export function manualApi(shop: string) {
     orders: (staff: boolean) => get<Receipt[]>(base + (staff ? '/mine' : '')),
     products: () => get<Product[]>(root + '/products'),
     warehouses: () => get<{ id: string; name: string }[]>(root + '/warehouses'),
-    contact: async (phone: string) =>
-      (
-        await apiClient.post<{ data: { name: string; address: string } | null }>(
-          base + '/contact',
-          { phone },
-        )
-      ).data,
+    contact: async (phone: string, customerId?: string) =>
+      (await apiClient.post<{ data: Contact }>(base + '/contact', { phone, customerId })).data,
     evidence: (id: string, event: string) => get<string>(base + '/' + id + '/evidence/' + event),
     create: (body: unknown) => write<Receipt>('', body),
     act: (o: Receipt, action: string, fields: object) =>

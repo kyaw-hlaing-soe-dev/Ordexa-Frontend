@@ -75,7 +75,7 @@ export function DashboardLayout() {
 
   if (live && !canOpenModule(module, live.role))
     return <Navigate replace to={APP_PATHS.businessModule(businessId, 'dashboard')} />
-  const hasPageHeader = HEADER_MODULES.has(module)
+  const hasPageHeader = HEADER_MODULES.has(module) || (module === 'customers' && !!live)
   const menuButton = (
     <button
       ref={openerRef}
