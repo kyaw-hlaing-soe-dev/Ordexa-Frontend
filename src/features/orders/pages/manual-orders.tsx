@@ -42,6 +42,11 @@ export function ManualOrders({
     queryKey: [...scope, 'warehouses', 'manual'],
     queryFn: api.warehouses,
   })
+  const settings = useQuery({
+    queryKey: [...scope, 'settings'],
+    queryFn: api.settings,
+    staleTime: 30_000,
+  })
   const [start, setStart] = useState(''),
     [end, setEnd] = useState('')
   const rows = (orders.data ?? []).filter(
@@ -152,7 +157,7 @@ export function ManualOrders({
           {t('New order', 'အော်ဒါအသစ်')}
         </button>
       </div>
-      {orders.isError || products.isError || warehouses.isError ? (
+      {orders.isError || products.isError || warehouses.isError || settings.isError ? (
         <p role="alert">{t('Could not load shop data. Refresh to retry.', 'ပြန်ဖွင့်ပါ')}</p>
       ) : null}
       {orders.isLoading && <p role="status">{t('Loading…', 'ခဏစောင့်ပါ')}</p>}
@@ -329,12 +334,24 @@ export function ManualOrders({
             </p>
           )}
           {selected === 'new' ? (
-            <ManualEntry
-              shop={shop}
-              products={products.data ?? []}
-              t={t}
-              submit={(data) => save('new', data)}
-            />
+            settings.data ? (
+              <ManualEntry
+                shop={shop}
+                products={products.data ?? []}
+                settings={settings.data}
+                t={t}
+                submit={(data) => save('new', data)}
+              />
+            ) : (
+              <p role="status">
+                {settings.isError
+                  ? t(
+                      'Could not load shop settings. Refresh to retry.',
+                      'ဆိုင်ဆက်တင်များကို ဖွင့်မရပါ။ ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။',
+                    )
+                  : t('Loading shop settings…', 'ဆိုင်ဆက်တင်များကို ဖွင့်နေသည်…')}
+              </p>
+            )
           ) : o ? (
             <ManualDetail
               key={o.id + ':' + o.version}

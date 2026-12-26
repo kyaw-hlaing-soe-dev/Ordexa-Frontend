@@ -3,6 +3,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { BusinessProfilePage, type useBusinessProfile } from '@/features/business-profile'
 import { DashboardPage, ShopDashboard, WorkspaceModulePage } from '@/features/dashboard'
 import { EmployeesPage } from '@/features/employees'
+import { ShopSettings } from '@/features/business-profile'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
 
 const ShopDirectory = lazy(async () => ({
@@ -52,6 +53,9 @@ export function WorkspaceModuleView({
         <div className="mx-auto max-w-6xl space-y-6">
           <h1 className="type-page">{title}</h1>
           <LanguageSettings />
+          {liveBusiness && (
+            <ShopSettings businessId={liveBusiness.id} canEdit={liveBusiness.role === 'OWNER'} />
+          )}
         </div>
       )
 

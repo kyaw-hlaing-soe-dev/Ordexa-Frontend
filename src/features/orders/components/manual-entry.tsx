@@ -1,15 +1,17 @@
 import { customerOrderStatus, addressLabel } from '@/shared/lib/customer-labels'
 import { useEffect, useRef, useState } from 'react'
-import { manualApi, type Contact, type Product } from '../api/manual'
+import { manualApi, type Contact, type ManualShopSettings, type Product } from '../api/manual'
 export type Translate = (en: string, my: string) => string
 export function ManualEntry({
   t,
   products,
+  settings,
   shop,
   submit,
 }: {
   t: Translate
   products: Product[]
+  settings: ManualShopSettings
   shop: string
   submit: (body: object) => void
 }) {
@@ -85,7 +87,8 @@ export function ManualEntry({
   const [search, setSearch] = useState('')
   const [cart, setCart] = useState<Record<string, number>>({})
   const [discount, setDiscount] = useState(0),
-    [deliveryFee, setFee] = useState(0)
+    [fee, setFee] = useState<number | null>(null)
+  const deliveryFee = fee ?? settings.defaultDeliveryFee
   const lines = products.filter((p) => p.id in cart)
   const subtotal = lines.reduce((sum, p) => sum + Number(p.price) * cart[p.id], 0)
   return (
@@ -112,6 +115,14 @@ export function ManualEntry({
       }}
     >
       <h2>{t('New order', 'အော်ဒါအသစ်')}</h2>
+      {!settings.deliveryEnabled && (
+        <p role="alert">
+          {t(
+            'New orders are paused because delivery is turned off in Shop Settings.',
+            'ဆိုင်ဆက်တင်များတွင် ပို့ဆောင်မှုကို ပိတ်ထားသောကြောင့် အော်ဒါအသစ်များကို ခေတ္တရပ်ထားသည်။',
+          )}
+        </p>
+      )}
       <fieldset className="contents" disabled={busy}>
         <div className="flex items-end gap-2">
           <label className="min-w-0 flex-1">
@@ -293,16 +304,33 @@ export function ManualEntry({
           </label>
           <label>
             {t('Delivery fee', 'ပို့ခ')}
-            <input type="number" min={0} onChange={(e) => setFee(Number(e.target.value))} />
+            <input
+              type="number"
+              min={0}
+              value={deliveryFee}
+              onChange={(e) => setFee(Number(e.target.value))}
+            />
           </label>
         </div>
         <label>
           {t('Payment', 'ငွေပေးချေမှု')}
-          <select name="method">
-            <option value="Cash on Delivery">COD</option>
-            <option value="KPay">KBZPay</option>
-            <option>WavePay</option>
-            <option value="Bank Transfer">{t('Bank transfer', 'ဘဏ်လွှဲ')}</option>
+          <select
+            name="method"
+            defaultValue={
+              settings.paymentMethods.includes('Cash on Delivery')
+                ? 'Cash on Delivery'
+                : settings.paymentMethods[0]
+            }
+          >
+            {settings.paymentMethods.map((method) => (
+              <option key={method} value={method}>
+                {method === 'KPay'
+                  ? 'KBZPay'
+                  : method === 'Bank Transfer'
+                    ? t('Bank transfer', 'ဘဏ်လွှဲ')
+                    : method}
+              </option>
+            ))}
           </select>
         </label>
         <label>
@@ -315,7 +343,12 @@ export function ManualEntry({
           </strong>
           <button
             className="primary"
-            disabled={busy || !lines.length || subtotal - discount + deliveryFee <= 0}
+            disabled={
+              busy ||
+              !settings.deliveryEnabled ||
+              !lines.length ||
+              subtotal - discount + deliveryFee <= 0
+            }
           >
             {t('Submit for approval', 'အတည်ပြုရန် တင်မည်')}
           </button>

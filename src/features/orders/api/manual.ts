@@ -5,6 +5,13 @@ import { apiClient } from '@/shared/api/client'
 import { command } from '@/shared/api/command'
 import type { Order } from '../types/order.types'
 export type Product = { id: string; name: string; sku: string; price: string; remaining: number }
+export type ManualShopSettings = {
+  paymentMethods: string[]
+  deliveryEnabled: boolean
+  defaultDeliveryFee: number
+  defaultWarehouseId: string | null
+  orderPrefix: string
+}
 export type Quote = { discount: number; amount: number; fee: number; units: Record<string, number> }
 export type Receipt = Order & {
   version: number
@@ -55,6 +62,7 @@ export function manualApi(shop: string) {
     orders: (staff: boolean) => get<Receipt[]>(base + (staff ? '/mine' : '')),
     products: () => get<Product[]>(root + '/products'),
     warehouses: () => get<{ id: string; name: string }[]>(root + '/warehouses'),
+    settings: () => get<ManualShopSettings>(root + '/profile/settings'),
     contact: async (phone: string, customerId?: string) =>
       (await apiClient.post<{ data: Contact }>(base + '/contact', { phone, customerId })).data,
     evidence: (id: string, event: string) => get<string>(base + '/' + id + '/evidence/' + event),
