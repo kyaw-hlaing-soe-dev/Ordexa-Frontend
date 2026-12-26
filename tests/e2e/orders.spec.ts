@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 for (const lang of ['my', 'en']) {
   test('Orders workspace in ' + lang, async ({ page }, info) => {
     await page.addInitScript((language) => localStorage.setItem('landing-language', language), lang)
+    // The newest sample is one hour old and falls outside Today just after midnight.
+    await page.clock.setFixedTime(new Date(2026, 11, 15, 12))
     await page.goto('/businesses/demo/orders')
     await expect(page.locator('main dd')).toHaveCount(4)
     await expect(page.getByText('ORD-2026-1001', { exact: true }).first()).toBeAttached()
