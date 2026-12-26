@@ -26,29 +26,6 @@ export async function listCustomers(id: string, search = '', page = 1, pageSize 
   return (await apiClient.get<{ data: CustomerPage }>(business(id) + suffix)).data
 }
 
-export async function createCustomer(
-  id: string,
-  input: { name: string; phone?: string; address?: string },
-  idempotencyKey: string = crypto.randomUUID(),
-) {
-  return (await apiClient.post<{ data: CustomerRow }>(business(id), input, { idempotencyKey })).data
-}
-
-export async function updateCustomer(
-  id: string,
-  customerId: string,
-  input: { name?: string; phone?: string | null; address?: string | null },
-  idempotencyKey: string = crypto.randomUUID(),
-) {
-  return (
-    await apiClient.patch<{ data: CustomerRow }>(
-      business(id) + '/' + encodeURIComponent(customerId),
-      input,
-      { idempotencyKey },
-    )
-  ).data
-}
-
 export async function deleteCustomer(id: string, customerId: string) {
   return (
     await apiClient.delete<{ data: { id: string } }>(

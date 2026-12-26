@@ -1,3 +1,4 @@
+import { customerOrderStatus, addressLabel } from '@/shared/lib/customer-labels'
 import { useRef, useState } from 'react'
 import { manualApi, type Contact, type Product } from '../api/manual'
 export type Translate = (en: string, my: string) => string
@@ -168,7 +169,7 @@ export function ManualEntry({
                 <p key={o.number}>
                   {o.number} ·{' '}
                   {new Date(o.createdAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Yangon' })} ·{' '}
-                  {o.status}
+                  {customerOrderStatus(t, o.status)}
                 </p>
               ))}
             </details>
@@ -185,7 +186,7 @@ export function ManualEntry({
             >
               {selected.addresses.map((a, i) => (
                 <option key={i} value={i}>
-                  {a.label} {i === 0 ? t('(Default)', '(မူလ)') : ''}
+                  {addressLabel(t, a.label)} {i === 0 ? t('(Default)', '(မူလ)') : ''}
                 </option>
               ))}
               <option value={-1}>{t('One-time address', 'တစ်ကြိမ်သုံး လိပ်စာ')}</option>

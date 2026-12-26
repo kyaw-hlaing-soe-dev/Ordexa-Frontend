@@ -1,14 +1,15 @@
-import { type ReactNode, useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, Download, Search, ArrowLeft } from 'lucide-react'
 import { PageHeader } from '@/shared/components/common/page-header'
+import { WorkspaceCard } from '@/shared/components/common/workspace-card'
+import { DataTable, Pagination, TableToolbar } from '@/shared/components/data-table/data-table'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { InventoryPage } from './inventory-page'
-import { listCustomers, downloadCustomerExport, deleteCustomer } from '../api/customers.api'
-import { saveCustomer } from '../api/shop.api'
-
-type CustomerField = 'name' | 'phone' | 'address'
+import { listCustomers, downloadCustomerExport } from '../api/customers.api'
+import { CustomerProfile, Editor } from './customer-profile'
 
 type DirectoryProps = {
   businessId: string
@@ -17,183 +18,173 @@ type DirectoryProps = {
   title: string
   menuButton: ReactNode
 }
-
 export function ShopDirectory(props: DirectoryProps) {
-  return props.kind === 'products' ? <InventoryPage {...props} /> : <CustomerDirectory {...props} />
+  return props.kind === 'products' ? (
+    <InventoryPage {...props} />
+  ) : (
+    <CustomerDirectory key={props.businessId} {...props} />
+  )
 }
-
-function CustomerDirectory({
-  businessId: id,
-  readOnly = false,
-  kind,
-  title,
-  menuButton,
-}: DirectoryProps) {
-  const { t } = useTranslation('products')
-  const my = useTranslation().i18n.language === 'my'
-  const [open, setOpen] = useState<string>()
+function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: DirectoryProps) {
+  const { i18n } = useTranslation()
+  const t = (en: string, my: string) => (i18n.language.startsWith('my') ? my : en)
+  const [active, open] = useState<string>()
   const [search, setSearch] = useState('')
+  const [draft, setDraft] = useState('')
   const [page, setPage] = useState(1)
-  const [notice, setNotice] = useState('')
+  const [failed, setFailed] = useState(false)
   const client = useQueryClient()
-  const rows = useQuery({
-    queryKey: ['businesses', id, kind, search, page],
-    queryFn: () => listCustomers(id, search, page),
+  const list = useQuery({
+    queryKey: ['businesses', shop, 'customers', search, page],
+    queryFn: () => listCustomers(shop, search, page, 20),
+    enabled: !active,
+    retry: false,
   })
-  const save = useMutation({
-    mutationFn: (values: FormData) => saveCustomer(id, values, open),
-    onSuccess: async () => {
-      setOpen(undefined)
-      await client.invalidateQueries({ queryKey: ['businesses', id] })
-    },
-  })
-  const remove = useMutation({
-    mutationFn: (customerId: string) => deleteCustomer(id, customerId),
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['businesses', id] })
-    },
-  })
-  const records = rows.data?.items ?? []
-  const pageInfo = rows.data
-  const editingCustomer = records.find((row) => row.id === open)
-  const names: CustomerField[] = ['name', 'phone', 'address']
-  const labels = my
-    ? { name: 'အမည်', phone: 'ဖုန်း', address: 'လိပ်စာ' }
-    : { name: 'Name', phone: 'Phone', address: 'Address' }
+  function refresh(id?: string) {
+    void client.invalidateQueries({ queryKey: ['businesses', shop] })
+    open(id)
+  }
+  const back = () => open(undefined)
   return (
     <>
       <PageHeader
         title={title}
         menuButton={menuButton}
         actions={
-          !readOnly && (
-            <div className="flex flex-wrap gap-2">
-              {kind === 'customers' && (
+          active ? (
+            <Button variant="outline" onClick={back}>
+              <ArrowLeft size={16} />
+              {t('All customers', 'ဖောက်သည်အားလုံး')}
+            </Button>
+          ) : (
+            !readOnly && (
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   onClick={() => {
-                    setNotice('')
-                    void downloadCustomerExport(id).catch(() =>
-                      setNotice(my ? 'ဖိုင်ထုတ်မရပါ။' : 'Could not export customers.'),
-                    )
+                    setFailed(false)
+                    void downloadCustomerExport(shop).catch(() => setFailed(true))
                   }}
                 >
-                  {my ? 'CSV ထုတ်ရန်' : 'Export CSV'}
+                  <Download size={16} />
+                  {t('Export CSV', 'CSV ထုတ်ရန်')}
                 </Button>
-              )}
-              <Button
-                onClick={() => {
-                  save.reset()
-                  setOpen('')
-                }}
-              >
-                {my ? 'အသစ်ထည့်မယ်' : 'Add new'}
-              </Button>
-            </div>
+                <Button onClick={() => open('new')}>
+                  <Plus size={16} />
+                  {t('Add new', 'အသစ်ထည့်မယ်')}
+                </Button>
+              </div>
+            )
           )
         }
       />
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 p-panel md:p-6">
-        {kind === 'customers' && (
-          <Input
-            aria-label={my ? 'ဖောက်သည်ရှာရန်' : 'Search customers'}
-            placeholder={my ? 'အမည်၊ ဖုန်း သို့မဟုတ် လိပ်စာ' : 'Name, phone or address'}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.currentTarget.value)
-              setPage(1)
-            }}
-          />
-        )}
-        {notice && <p role="status">{notice}</p>}
-        {!readOnly && open !== undefined && (
-          <form
-            className="grid gap-4 rounded-ds-lg border bg-surface p-panel sm:grid-cols-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              save.mutate(new FormData(event.currentTarget))
-            }}
-          >
-            {open && (
-              <strong className="sm:col-span-2">
-                {records.find((row) => row.id === open)?.name}
-              </strong>
-            )}
-            {names.map((name) => (
-              <label key={name} className="flex min-w-0 flex-col gap-1">
-                {labels[name]}
-                <Input
-                  name={name}
-                  defaultValue={editingCustomer?.[name] ?? ''}
-                  required={name === 'name'}
-                />
-              </label>
-            ))}
-            <div className="flex items-end gap-2">
-              <Button disabled={save.isPending}>{t('save')}</Button>
-              <Button type="button" variant="outline" onClick={() => setOpen(undefined)}>
-                {t('cancel')}
-              </Button>
-            </div>
-            {save.isError && <p role="alert">{t('invalid')}</p>}
-          </form>
-        )}
-        {rows.isPending ? (
-          <p>{t('loading')}</p>
-        ) : rows.isError ? (
-          <Button onClick={() => void rows.refetch()}>{t('retry')}</Button>
-        ) : !records.length ? (
-          <p>{my ? 'ဖောက်သည် မရှိသေးပါ' : 'No customers found'}</p>
+      <div className="@container mx-auto max-w-6xl space-y-4 p-panel wrap-anywhere md:p-6">
+        {active === 'new' ? (
+          <Editor t={t} shop={shop} cancel={back} done={refresh} />
+        ) : active ? (
+          <CustomerProfile key={active} shop={shop} id={active} t={t} done={refresh} />
         ) : (
-          <ul className="divide-y rounded-ds-lg border bg-surface">
-            {records.map((record) => (
-              <li key={record.id} className="flex flex-wrap items-center gap-4 p-panel">
-                <strong className="mr-auto">{record.name}</strong>
-                <span>{record.phone ?? ''}</span>
-                <span>{record.address ?? ''}</span>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    save.reset()
-                    setOpen(record.id)
-                  }}
-                >
-                  {my ? 'ပြင်ဆင်ရန်' : 'Edit'}
-                </Button>
-                <Button
-                  variant="ghost"
-                  disabled={remove.isPending}
-                  onClick={() => {
-                    if (window.confirm(my ? 'ဖောက်သည်ကို ဖျက်ရန် သေချာပါသလား။' : 'Delete this customer?'))
-                      remove.mutate(record.id)
-                  }}
-                >
-                  {my ? 'ဖျက်ရန်' : 'Delete'}
-                </Button>
-              </li>
-            ))}
-            {kind === 'customers' && pageInfo && (
-              <li className="flex items-center justify-end gap-3">
-                <span>
-                  {page} / {Math.max(1, Math.ceil(pageInfo.total / pageInfo.pageSize))}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage((value) => value - 1)}
-                >
-                  {my ? 'ယခင်' : 'Previous'}
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={page * pageInfo.pageSize >= pageInfo.total}
-                  onClick={() => setPage((value) => value + 1)}
-                >
-                  {my ? 'နောက်' : 'Next'}
-                </Button>
-              </li>
+          <>
+            {failed && (
+              <p role="alert">{t('Export failed. Try again.', 'ဖိုင်ထုတ်မရပါ။ ထပ်ကြိုးစားပါ။')}</p>
             )}
-          </ul>
+            <WorkspaceCard>
+              <TableToolbar>
+                <form
+                  className="flex min-w-0 flex-1 flex-wrap gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    setPage(1)
+                    setSearch(draft.trim())
+                  }}
+                >
+                  <Input
+                    type="search"
+                    className="min-w-0 flex-1 basis-44"
+                    maxLength={120}
+                    aria-label={t('Search customers', 'ဖောက်သည်ရှာရန်')}
+                    placeholder={t('Name or phone number', 'အမည် သို့မဟုတ် ဖုန်းနံပါတ်')}
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                  />
+                  <Button>
+                    <Search size={16} />
+                    {t('Search', 'ရှာရန်')}
+                  </Button>
+                  {search && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setDraft('')
+                        setSearch('')
+                        setPage(1)
+                      }}
+                    >
+                      {t('Clear', 'ရှင်းရန်')}
+                    </Button>
+                  )}
+                </form>
+                {list.data && (
+                  <p className="type-secondary">
+                    {list.data.total} {t('customers', 'ဦး')}
+                  </p>
+                )}
+              </TableToolbar>
+            </WorkspaceCard>
+            {list.isError ? (
+              <Button variant="outline" onClick={() => list.refetch()}>
+                {t('Could not load. Retry', 'မရပါ။ ထပ်ကြိုးစားရန်')}
+              </Button>
+            ) : !list.data ? (
+              <p role="status">{t('Loading…', 'ခဏစောင့်ပါ…')}</p>
+            ) : (
+              <>
+                {list.data.items.length ? (
+                  <DataTable
+                    label={title}
+                    rows={list.data.items}
+                    columns={[
+                      {
+                        label: t('Customer', 'ဖောက်သည်'),
+                        cell: (c) => (
+                          <button
+                            className="min-h-11 text-left font-semibold underline underline-offset-4"
+                            onClick={() => open(c.id)}
+                          >
+                            {c.name}
+                          </button>
+                        ),
+                      },
+                      { label: t('Phone', 'ဖုန်း'), cell: (c) => c.phone || '—' },
+                      { label: t('Default address', 'မူလလိပ်စာ'), cell: (c) => c.address || '—' },
+                      {
+                        label: t('Added', 'ထည့်သည့်ရက်'),
+                        cell: (c) =>
+                          new Date(c.createdAt).toLocaleDateString('en-GB', {
+                            timeZone: 'Asia/Yangon',
+                          }),
+                      },
+                    ]}
+                  />
+                ) : (
+                  <WorkspaceCard>
+                    {t('No customers found', 'ဖောက်သည် မရှိသေးပါ')}
+                    {page > 1 && (
+                      <Button onClick={() => setPage(1)}>{t('First page', 'ပထမစာမျက်နှာ')}</Button>
+                    )}
+                  </WorkspaceCard>
+                )}
+                <Pagination
+                  page={page}
+                  pages={Math.ceil(list.data.total / 20)}
+                  onChange={setPage}
+                  previous={t('Previous', 'ရှေ့သို့')}
+                  next={t('Next', 'နောက်သို့')}
+                />
+              </>
+            )}
+          </>
         )}
       </div>
     </>
