@@ -15,7 +15,10 @@ function renderSalesOverview(
 ) {
   return render(
     <MemoryRouter initialEntries={[`/businesses/demo/sales-overview${search}`]}>
-      <SalesOverviewPage menuButton={<button type="button">Open navigation</button>} />
+      <SalesOverviewPage
+        businessId="demo"
+        menuButton={<button type="button">Open navigation</button>}
+      />
     </MemoryRouter>,
   )
 }

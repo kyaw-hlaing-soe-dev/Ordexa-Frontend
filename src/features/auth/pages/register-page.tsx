@@ -106,18 +106,12 @@ export function RegisterPage() {
             {t('createAccount')}
           </Button>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--color-muted-text)]">
+          <div className="pt-2 text-sm text-[var(--color-muted-text)]">
             <Link
               to="/login"
               className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
             >
               {t('signIn')}
-            </Link>
-            <Link
-              to="/businesses/demo/dashboard"
-              className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
-            >
-              {t('previewDemo')}
             </Link>
           </div>
         </form>

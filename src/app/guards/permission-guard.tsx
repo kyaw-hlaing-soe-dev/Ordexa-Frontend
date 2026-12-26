@@ -13,7 +13,7 @@ export function PermissionGuard({ permission, children }: PermissionGuardProps) 
   const { businessId } = useParams()
   const { session } = useAppSession()
 
-  if (businessId === appConfig.demoBusinessId) {
+  if (appConfig.isDemoWorkspace(businessId)) {
     return <>{children}</>
   }
 

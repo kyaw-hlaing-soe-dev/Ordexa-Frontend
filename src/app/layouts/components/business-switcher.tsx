@@ -11,10 +11,9 @@ export function BusinessSwitcher({ businessId }: BusinessSwitcherProps) {
   const { t } = useTranslation('common')
   const { session } = useAppSession()
 
-  const activeBusiness =
-    businessId === appConfig.demoBusinessId
-      ? null
-      : session?.businesses.find((item) => item.id === businessId)
+  const activeBusiness = appConfig.isDemoWorkspace(businessId)
+    ? null
+    : session?.businesses.find((item) => item.id === businessId)
 
   const shopLabel = activeBusiness?.name ?? t('shop')
 

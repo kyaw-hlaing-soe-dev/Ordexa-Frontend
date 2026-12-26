@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader } from '@/shared/components/ui/card'
 import { Input } from '@/shared/components/ui/input'
@@ -83,23 +82,6 @@ export function LoginForm() {
           <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
             {t('signIn')}
           </Button>
-
-          {!import.meta.env.PROD && (
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--color-muted-text)]">
-              <Link
-                to="/register"
-                className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
-              >
-                {t('createAccount')}
-              </Link>
-              <Link
-                to="/businesses/demo/dashboard"
-                className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
-              >
-                {t('previewDemo')}
-              </Link>
-            </div>
-          )}
         </form>
       </CardContent>
     </Card>

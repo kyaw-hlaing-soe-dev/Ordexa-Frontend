@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Send } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
-import { DEMO_BUSINESS_ID } from '@/shared/constants/app.constants'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { ErrorState } from '@/shared/components/feedback/error-state'
@@ -19,7 +19,7 @@ export function SalesAssistantPage({ businessId, title, menuButton }: Props) {
   const { t } = useTranslation('salesAssistant')
   const client = useQueryClient()
   const key = ['businesses', businessId, 'sales-assistant', 'configuration'] as const
-  const demo = businessId === DEMO_BUSINESS_ID
+  const demo = isDemoWorkspace(businessId)
   const configuration = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => getTelegramConfiguration(businessId, signal),

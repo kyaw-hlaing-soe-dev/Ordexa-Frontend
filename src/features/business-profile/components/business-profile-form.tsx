@@ -17,6 +17,7 @@ import {
   SelectValue,
   SelectItem,
 } from '@/shared/components/ui/select'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { categories } from '@/shared/constants/product-categories'
 import {
   contacts,
@@ -132,7 +133,7 @@ export function BusinessProfileForm({
   onExit,
 }: Props) {
   const { t } = useTranslation('business')
-  const live = businessId !== 'demo'
+  const live = !isDemoWorkspace(businessId)
   const { t: categoryLabel } = useTranslation('analyst')
   const form = useForm<Profile>({
     resolver: zodResolver(profileSchema),

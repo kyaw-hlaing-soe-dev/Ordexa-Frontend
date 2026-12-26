@@ -3,6 +3,7 @@ import {
   DEFAULT_LANGUAGE,
   DEFAULT_TIMEZONE,
   DEMO_BUSINESS_ID,
+  isDemoWorkspace,
 } from '@/shared/constants/app.constants'
 import type { Language } from '@/shared/types/common.types'
 
@@ -12,4 +13,5 @@ export const appConfig = {
   defaultCurrency: DEFAULT_CURRENCY,
   defaultTimezone: DEFAULT_TIMEZONE,
   demoBusinessId: DEMO_BUSINESS_ID,
+  isDemoWorkspace,
 } as const

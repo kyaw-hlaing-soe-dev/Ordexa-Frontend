@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { businessKeys } from '../api/business.keys'
 import { loadProfile, saveProfile } from '../api/profile-storage'
 import type { Profile } from '../schemas/business-profile.schema'
@@ -10,7 +11,7 @@ export function useBusinessProfile(id: string, enabled: boolean) {
     queryFn: () => loadProfile(id),
     enabled,
     retry: false,
-    staleTime: id === 'demo' ? Infinity : 30_000,
+    staleTime: isDemoWorkspace(id) ? Infinity : 30_000,
   })
 }
 export function useSaveProfile(id: string) {

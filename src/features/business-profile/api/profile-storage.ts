@@ -1,4 +1,5 @@
 import { apiClient } from '@/shared/api/client'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { profileSchema, type Profile } from '../schemas/business-profile.schema'
 
 function openDatabase() {
@@ -27,7 +28,7 @@ async function record(id: string, profile?: Profile) {
 }
 
 export async function loadProfile(id: string) {
-  if (id !== 'demo')
+  if (!isDemoWorkspace(id))
     return profileSchema
       .nullable()
       .parse((await apiClient.get<{ data: unknown }>('/businesses/' + id + '/profile')).data)
@@ -44,7 +45,7 @@ export async function saveProfile(id: string, profile: Profile) {
     (name) => ({ name }),
   )
   const saved = profileSchema.parse({ ...profile, products })
-  if (id !== 'demo')
+  if (!isDemoWorkspace(id))
     return profileSchema.parse(
       (await apiClient.patch<{ data: unknown }>('/businesses/' + id + '/profile', saved)).data,
     )

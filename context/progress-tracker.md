@@ -320,3 +320,7 @@ The standard workspace Chrome fixture now uses the current product dialog and ba
 The demo Customers route now opens the shared directory. Sample order links, edits, corrections, audit entries and CSV exports are local to the page session. Reload clears demo changes. Sample purchases count delivered orders only. The demo flags incomplete payment history because its order fixtures lack a collection ledger and refund amounts. Use the authenticated stack for payment reconciliation.
 
 Opening a historical order and using Back restores the selected profile within the same shop and page session. A fresh load starts at the directory. The browser regression covers shared numbers, a default address change, order reassignment, original buyer details and reset without customer API traffic.
+
+## Seven-day trial signup — 27 December 2026
+
+Clerk signup and organization creation are available in production routes. New owner organizations receive a seven-day shop trial from the backend; the authenticated shell shows the end date and switches to an English/Myanmar renewal screen at expiry. The backend rejects business-scoped requests after expiry. Updated the frontend OpenAPI snapshot and generated client types. No tests or live Clerk/database verification were run. Production Clerk signup settings, local migration application and an actionable renewal contact are still pending.

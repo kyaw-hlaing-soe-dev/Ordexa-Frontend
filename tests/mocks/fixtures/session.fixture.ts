@@ -16,6 +16,7 @@ export const demoSessionFixture: SessionData = {
       timezone: 'Asia/Yangon',
       language: 'my',
       role: 'OWNER',
+      trialEndsAt: null,
     },
   ],
   capabilities: {

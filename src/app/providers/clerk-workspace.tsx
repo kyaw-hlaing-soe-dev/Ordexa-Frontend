@@ -1,6 +1,7 @@
 import { setCommandActor } from '@/shared/api/command'
 import { clerkMyanmar } from './clerk-myanmar'
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ClerkProvider,
   SignIn,
@@ -20,6 +21,7 @@ import { AuthLayout } from '../layouts/auth-layout'
 import { clearOrganizationQueries, clearSessionQueries } from '@/shared/api/query-client'
 import { authApi, installClerkSession } from '@/features/auth'
 import { OnboardingPage } from '@/app/pages/onboarding-page'
+import { TrialExpiredPage } from '@/app/pages/trial-expired-page'
 import { APP_PATHS } from '@/app/router/paths'
 import { getBusinessForOrganization } from './workspace-selection'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
@@ -76,6 +78,22 @@ function Access({ children }: { children: ReactNode }) {
     retry: false,
     refetchOnWindowFocus: true,
   })
+  const shop = getBusinessForOrganization(q.data?.businesses ?? [], orgId)
+  const trialEndsAt = shop?.trialEndsAt ?? null
+  const trialKey = shop && trialEndsAt ? `${shop.id}:${trialEndsAt}` : null
+  const [expiredTrialKey, setExpiredTrialKey] = useState<string | null>(null)
+  useEffect(() => {
+    if (!trialEndsAt || !trialKey) return
+    const remaining = Date.parse(trialEndsAt) - Date.now()
+    if (remaining <= 0) return
+    const timer = window.setTimeout(() => setExpiredTrialKey(trialKey), remaining)
+    return () => window.clearTimeout(timer)
+  }, [trialEndsAt, trialKey])
+  const trialExpired = Boolean(
+    trialEndsAt &&
+      trialKey &&
+      (Date.parse(trialEndsAt) <= Date.now() || expiredTrialKey === trialKey),
+  )
   if (!isLoaded) return <LoadingState label="Ordexa" />
   if (session?.status === 'pending' && session.currentTask?.key === 'choose-organization')
     return (
@@ -83,18 +101,13 @@ function Access({ children }: { children: ReactNode }) {
         <TaskChooseOrganization redirectUrlComplete="/onboarding" />
       </AuthLayout>
     )
-  if (!isSignedIn && import.meta.env.PROD && pathname === APP_PATHS.register)
-    return <Navigate replace to={APP_PATHS.login} />
   if (!isSignedIn)
     return (
       <AuthLayout>
         {pathname === '/register' ? (
           <SignUp routing="hash" />
         ) : (
-          <SignIn
-            routing="hash"
-            appearance={import.meta.env.PROD ? { elements: { footerAction: 'hidden' } } : undefined}
-          />
+          <SignIn routing="hash" />
         )}
       </AuthLayout>
     )
@@ -121,13 +134,25 @@ function Access({ children }: { children: ReactNode }) {
         />
       </>
     )
-  const shop = getBusinessForOrganization(q.data.businesses, orgId)
+  const workspaceControls = (
+    <div className="flex flex-wrap items-center justify-end gap-4 border-b p-2">
+      {orgId && (
+        <OrganizationSwitcher
+          hidePersonal
+          afterSelectOrganizationUrl="/onboarding"
+          afterCreateOrganizationUrl="/onboarding"
+        />
+      )}
+      {trialEndsAt && !trialExpired && <TrialEndsLabel trialEndsAt={trialEndsAt} lang={lang} />}
+      <UserButton />
+    </div>
+  )
   if (!pathname.startsWith('/admin')) {
     if (!orgId) {
       if (pathname !== APP_PATHS.onboarding) return <Navigate replace to={APP_PATHS.onboarding} />
       return (
         <>
-          {controls}
+          {workspaceControls}
           <AuthLayout>
             <CreateOrganization afterCreateOrganizationUrl={APP_PATHS.onboarding} />
           </AuthLayout>
@@ -139,7 +164,7 @@ function Access({ children }: { children: ReactNode }) {
       if (pathname !== APP_PATHS.onboarding) return <Navigate replace to={APP_PATHS.onboarding} />
       return (
         <>
-          {controls}
+          {workspaceControls}
           <OnboardingPage
             organizationName={orgSlug ?? undefined}
             onRetry={() => void q.refetch()}
@@ -149,6 +174,13 @@ function Access({ children }: { children: ReactNode }) {
     }
 
     const workspacePath = APP_PATHS.businessModule(shop.id, 'dashboard')
+    if (trialExpired && trialEndsAt)
+      return (
+        <>
+          {workspaceControls}
+          <TrialExpiredPage trialEndsAt={trialEndsAt} />
+        </>
+      )
     if (!pathname.startsWith('/businesses/')) return <Navigate replace to={workspacePath} />
     const routeBusinessId = pathname.split('/')[2]
     if (routeBusinessId !== shop.id) return <Navigate replace to={workspacePath} />
@@ -166,8 +198,21 @@ function Access({ children }: { children: ReactNode }) {
         },
       }}
     >
-      {controls}
+      {shop ? workspaceControls : controls}
       {children}
     </SessionContext.Provider>
+  )
+}
+
+function TrialEndsLabel({ trialEndsAt, lang }: { trialEndsAt: string; lang: string }) {
+  const { t } = useTranslation('auth')
+  const date = new Intl.DateTimeFormat(lang === 'my' ? 'my-MM' : 'en', {
+    dateStyle: 'medium',
+    timeZone: 'Asia/Yangon',
+  }).format(new Date(trialEndsAt))
+  return (
+    <span className="text-sm text-[var(--color-muted-text)]">
+      {t('trialEndsOn', { date })}
+    </span>
   )
 }

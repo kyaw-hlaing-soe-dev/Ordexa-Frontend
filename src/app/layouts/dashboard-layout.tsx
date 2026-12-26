@@ -35,7 +35,8 @@ export function DashboardLayout() {
   const page = findDestination(module)
   const { session } = useAppSession()
   const live = session?.businesses.find((b) => b.id === businessId)
-  const isValidWorkspace = Boolean(page && (businessId === appConfig.demoBusinessId || live))
+  const demoWorkspace = appConfig.isDemoWorkspace(businessId)
+  const isValidWorkspace = Boolean(page && (demoWorkspace || live))
 
   const profile = useBusinessProfile(
     businessId ?? '',
@@ -61,7 +62,7 @@ export function DashboardLayout() {
     return () => breakpoint.removeEventListener('change', onResize)
   }, [])
 
-  if (businessId === appConfig.demoBusinessId && module === 'inventory') {
+  if (demoWorkspace && businessId && module === 'inventory') {
     return (
       <Navigate
         replace

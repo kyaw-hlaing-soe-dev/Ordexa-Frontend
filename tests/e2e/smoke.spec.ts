@@ -1,21 +1,16 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('Landing and demo workspace smoke test', () => {
-  test('toggles language, shows seller workflow, and navigates to demo dashboard', async ({
-    page,
-  }) => {
+test.describe('Landing and sign-in smoke test', () => {
+  test('toggles language, shows seller workflow, and navigates to sign in', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.locator('#demo-title')).toBeVisible()
+    await expect(page.locator('#demo-title')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /Preview dashboard/i })).toHaveCount(0)
     await page.getByRole('button', { name: /English/ }).click()
     await expect(page.getByRole('heading', { name: /The sale is in the chat/i })).toBeVisible()
 
-    await page
-      .getByRole('link', { name: /Preview dashboard/i })
-      .first()
-      .click()
-    await expect(page).toHaveURL(/\/businesses\/demo\/dashboard$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
+    await page.getByRole('link', { name: /^Sign in$/i }).first().click()
+    await expect(page).toHaveURL(/\/login$/)
   })
 })
 

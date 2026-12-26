@@ -19,6 +19,7 @@ import { useOrderFilters } from '../hooks/use-order-filters'
 import { useOrderMutations } from '../hooks/use-order-mutations'
 import { useOrderProducts, useOrders } from '../hooks/use-orders'
 import type { CreateManualOrderPayload, Order, OrderStatus } from '../types/order.types'
+import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { downloadOrdersExport } from '../utils/order-export'
 
 interface OrdersPageProps {
@@ -28,7 +29,7 @@ interface OrdersPageProps {
 }
 
 export function OrdersPage(props: OrdersPageProps) {
-  if (props.businessId !== 'demo')
+  if (!isDemoWorkspace(props.businessId))
     return <ManualOrders key={props.businessId + String(props.checkoutOnly)} {...props} />
   return <DemoOrders {...props} />
 }
@@ -241,7 +242,7 @@ function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPage
 
       <CreateManualOrderDialog
         key={productsQuery.data?.[0]?.id}
-        live={businessId !== 'demo'}
+        live={!isDemoWorkspace(businessId)}
         open={createOpen}
         onOpenChange={setCreateOpen}
         products={productsQuery.data ?? []}
