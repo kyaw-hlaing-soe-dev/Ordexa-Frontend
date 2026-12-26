@@ -1,5 +1,20 @@
 # Frontend delivery
 
+## Vercel web projects
+
+`vercel.json` sends browser routes to the Vite entry point so direct visits to workspace routes load the SPA. Create separate Vercel projects for staging and production from this repository, with the project root set to this directory and the framework set to Vite. Use each project's staging or production domain as its stable public origin.
+
+Set these build environment variables in each Vercel project:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_BASE_URL` | The matching Render service URL plus `/api/v1` |
+| `VITE_CLERK_PUBLISHABLE_KEY` | The publishable key from that environment's Clerk instance |
+
+The API URL and Clerk publishable key are public browser configuration. Never add Clerk secret keys, database URLs, bot tokens, or other credentials to Vercel `VITE_*` variables. Deploy the reviewed staging commit to staging and promote a reviewed `main` commit to production; use a test Clerk instance for staging and a separate live instance for production. Add the exact Vercel domain to the matching Render service's `CLERK_AUTHORIZED_PARTIES` and the Clerk instance's allowed origins. Avoid unrestricted preview domains for authenticated deployments.
+
+Deployments remain blocked until the Vercel projects and stable domains exist and their environment variables are configured. Vercel deployment and live sign-in are not verified by a local build.
+
 The multi-stage Dockerfile installs the pnpm lock on Node 22 and serves the Vite build from Nginx. nginx/default.conf provides SPA fallback, /health, asset caching and /api/ forwarding. Only public configuration belongs in VITE variables. The current tag workflow publishes GHCR images. CI runs build and schema drift checks.
 
 ## Container verification

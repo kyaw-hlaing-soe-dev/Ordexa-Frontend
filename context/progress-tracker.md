@@ -362,3 +362,7 @@ The shop settings implementation is on `main`; the backend validates selected pa
 Route-loaded landing and onboarding pages now use `React.lazy` under route-level loading boundaries. The landing page is emitted as a 26.06 kB chunk. Final local checks passed: ESLint, Prettier, TypeScript, 106 Vitest tests, 37 Chrome browser regressions, production build, generated API type drift check, and `git diff --check`. The main JavaScript chunk remains 758.20 kB and exceeds Vite's 500 kB warning threshold. The browser check updated a stale demo-account expectation to the current Back to home menu. Frontend production dependency audit found no known vulnerabilities.
 
 Hosted authenticated verification, actual-device and 200% zoom checks, print/Excel checks on the shop computer, and the staging/production release remain unverified. No production Clerk instance, hosted staging domain, or deployment credentials are configured in this checkout.
+
+## 2026-12-27 — Vercel project configuration
+
+Added `vercel.json` SPA deep-link fallback and documented separate staging/production Vercel projects, public API and Clerk build variables, and exact-origin coordination with Render. The config is local only; Vercel projects, stable domains, staging/production Clerk instances, hosted sign-in and release checks still need provider setup.
