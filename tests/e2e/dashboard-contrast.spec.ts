@@ -93,3 +93,37 @@ for (const lang of ['my', 'en']) {
     }
   })
 }
+
+for (const language of ['my', 'en']) {
+  test('workspace surfaces fit narrow and wide layouts in ' + language, async ({ page }) => {
+    test.setTimeout(90000)
+    await page.addInitScript((lang) => localStorage.setItem('landing-language', lang), language)
+    for (const route of [
+      'dashboard',
+      'orders',
+      'products',
+      'customers',
+      'sales-assistant',
+      'sales-overview',
+      'profile',
+      'members',
+      'settings',
+      'payments',
+      'expenses',
+      'reports',
+      'subscription',
+    ]) {
+      await page.goto('/businesses/demo/' + route)
+      await expect(page.locator('main h1').first()).toBeVisible()
+      for (const width of [1440, 1280, 768, 640, 360]) {
+        await page.setViewportSize({ width, height: 850 })
+        await expect.soft
+          .poll(() => page.locator('html').evaluate((el) => el.scrollWidth - el.clientWidth), {
+            message: route + ' at ' + width,
+            timeout: 1800,
+          })
+          .toBeLessThanOrEqual(0)
+      }
+    }
+  })
+}
