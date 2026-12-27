@@ -30,6 +30,7 @@ export type Receipt = Order & {
     }
   }[]
   workflow: {
+    source?: string
     payment: string
     shipping?: string
     courier?: string
@@ -59,7 +60,11 @@ export function manualApi(shop: string) {
     )
   }
   return {
-    orders: (staff: boolean) => get<Receipt[]>(base + (staff ? '/mine' : '')),
+    orders: async (staff: boolean) =>
+      (await get<Receipt[]>(base + (staff ? '/mine' : ''))).map((order) => ({
+        ...order,
+        source: order.workflow.source === 'TELEGRAM' ? ('Telegram Bot' as const) : order.source,
+      })),
     products: () => get<Product[]>(root + '/products'),
     warehouses: () => get<{ id: string; name: string }[]>(root + '/warehouses'),
     settings: () => get<ManualShopSettings>(root + '/profile/settings'),

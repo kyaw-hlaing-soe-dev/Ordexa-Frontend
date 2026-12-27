@@ -198,6 +198,9 @@ export function ManualOrders({
         <TelegramInbox
           shop={shop}
           t={t}
+          orders={orders.data ?? []}
+          products={products.data ?? []}
+          viewOrder={go}
           review={(item) => {
             go('new')
             setDraft(item)
@@ -426,6 +429,15 @@ export function ManualOrders({
                           month: 'short',
                           timeZone: 'Asia/Yangon',
                         })}
+                      </span>
+                      <span className="block text-xs text-text-secondary">
+                        {r.source === 'Telegram Bot'
+                          ? t('Telegram Bot', 'Telegram Bot')
+                          : t('Manual', 'ကိုယ်တိုင်ထည့်သွင်း')}{' '}
+                        · {r.phone}
+                      </span>
+                      <span className="block text-sm text-text-body break-words">
+                        {r.items.map((item) => item.productName + ' × ' + item.quantity).join(', ')}
                       </span>
                       <span className="order-split pt-0.5">
                         <span className="stage" data-stage={stage}>
