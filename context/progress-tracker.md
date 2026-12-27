@@ -366,3 +366,9 @@ Hosted authenticated verification, actual-device and 200% zoom checks, print/Exc
 ## 2026-12-27 — Vercel project configuration
 
 Added `vercel.json` SPA deep-link fallback and documented separate staging/production Vercel projects, public API and Clerk build variables, and exact-origin coordination with Render. The config is local only; Vercel projects, stable domains, staging/production Clerk instances, hosted sign-in and release checks still need provider setup.
+
+## Local Telegram orders and sales trends
+
+Sellers pair from Orders after the owner enables Telegram in Sales Assistant. The web form suggests contact details and catalogue items from forwarded text. It flags ambiguous lines and price differences for review. The backend setup guide is context/TELEGRAM_INTAKE.md. The local test stack uses synthetic Telegram messages and test identities.
+
+Sales Overview groups Yangon sales dates by day, Monday-based week or calendar month. The graph has a matching exact-value table. Shared surfaces use emerald actions, mint selections and readable neutral borders across the shop, admin and landing page. Local checks passed for 109 unit tests, 37 browser checks, signed-in PostgreSQL workflows, type checking, lint, formatting and build. Live bot delivery remains unverified.

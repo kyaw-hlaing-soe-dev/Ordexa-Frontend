@@ -19,7 +19,7 @@ export function DataTable<T extends { id: string }>({
   return (
     <div className="@container rounded-ds-lg border bg-surface [overflow-wrap:anywhere]">
       <Table aria-label={label} className="hidden w-full @3xl:table">
-        <thead className="bg-surface-shell">
+        <thead className="bg-row-hover text-brand-hover">
           <tr>
             {columns.map((c) => (
               <th
@@ -34,7 +34,7 @@ export function DataTable<T extends { id: string }>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="hover:bg-surface-shell last:[&>td]:border-b-0">
+            <tr key={row.id} className="hover:bg-row-hover last:[&>td]:border-b-0">
               {columns.map((c) => (
                 <td key={c.label} className={c.numeric ? 'tabular-nums text-right' : undefined}>
                   {c.cell(row)}

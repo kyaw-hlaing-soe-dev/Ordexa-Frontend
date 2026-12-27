@@ -12,7 +12,7 @@ function WorkflowPreview({ step, text }: { step: number; text: LandingCopy }) {
     <div className="flow-preview" aria-label={text.mockLabel}>
       <div className="preview-bar">
         <Send size={16} aria-hidden="true" />
-        <strong>{step === 2 ? 'Odexa Dashboard' : 'Odexa Telegram Bot'}</strong>
+        <strong>{step === 2 ? 'Ordexa Dashboard' : 'Ordexa Telegram Bot'}</strong>
         <span className="preview-dot" />
       </div>
       {step === 0 && (
@@ -248,7 +248,7 @@ export function LandingPage({
           <p>{text.footer}</p>
         </div>
         <Link to="/login">{text.signIn}</Link>
-        <span>© {new Date().getFullYear()} Odexa</span>
+        <span>© {new Date().getFullYear()} Ordexa</span>
       </footer>
     </div>
   )

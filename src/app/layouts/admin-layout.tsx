@@ -58,7 +58,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       aria-label={t(demo ? 'demo' : 'liveAdmin')}
       className="flex min-h-dvh flex-col gap-1 p-4 text-sm"
     >
-      <div className="mb-4 flex items-center gap-2 type-card">
+      <div className="mb-4 flex items-center gap-2 type-card text-brand">
         <OrdexaLogo />
         Ordexa Admin
       </div>
@@ -75,7 +75,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             to={root + (k === 'overview' ? '' : '/' + k)}
             className={({ isActive }) =>
               'flex items-center gap-3 rounded-ds-md px-3 py-2.5 font-medium ' +
-              (isActive ? 'bg-brand text-white' : 'hover:bg-surface')
+              (isActive ? 'bg-brand-soft text-brand-hover font-semibold' : 'hover:bg-row-hover')
             }
           >
             <Icon size={17} aria-hidden />
@@ -98,10 +98,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   )
   return (
     <div className="dashboard-layout min-h-dvh bg-surface text-text-body lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r bg-surface-shell lg:block">
+      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r bg-surface lg:block">
         {nav}
       </aside>
-      <main className="min-w-0">
+      <main className="min-w-0 bg-surface-shell">
         <PageHeader
           title={t(section)}
           menuButton={

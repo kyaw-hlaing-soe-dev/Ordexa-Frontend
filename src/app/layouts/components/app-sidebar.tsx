@@ -60,7 +60,7 @@ export function AppSidebar({ role, businessId, lang, collapsed, onSelect }: AppS
                   cn(
                     'flex min-h-10 items-center gap-3 rounded-ds-sm px-2.5 py-2 text-sm font-medium leading-[var(--control-leading)] text-label transition-colors hover:bg-[var(--pale)] hover:text-brand focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
                     isActive &&
-                      'bg-brand font-semibold text-on-brand hover:bg-brand-hover hover:text-on-brand',
+                      'bg-brand-soft font-semibold text-brand-hover hover:text-brand-hover',
                   )
                 }
               >

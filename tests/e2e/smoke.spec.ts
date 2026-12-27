@@ -79,7 +79,7 @@ test('seller workflow fits both languages on mobile and desktop and respects red
         true,
       )
       const logo = page.locator('.landing-nav .odexa-logo')
-      await expect(logo).toHaveAttribute('aria-label', 'Odexa')
+      await expect(logo).toHaveAttribute('aria-label', 'Ordexa')
       await expect(logo).toHaveCSS('width', '40px')
       await expect(logo).toHaveCSS('height', '40px')
       await page.emulateMedia({ reducedMotion: 'reduce' })

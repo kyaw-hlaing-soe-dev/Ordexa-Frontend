@@ -156,12 +156,12 @@ export function TelegramOrderScene({ text }: { text: LandingCopy }) {
           <LayoutDashboard size={22} aria-hidden="true" />
         </span>
         <div>
-          <strong>Odexa Dashboard</strong>
+          <strong>Ordexa · Orders</strong>
           <p>{text.stock}</p>
         </div>
         <span className="order-scene-status">
           <Check size={13} aria-hidden="true" />
-          CONFIRMED
+          {text.save}
         </span>
       </div>
       <figcaption>

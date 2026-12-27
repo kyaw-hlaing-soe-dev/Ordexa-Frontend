@@ -6,7 +6,7 @@ export function OrdexaLogo() {
       width="40"
       height="40"
       role="img"
-      aria-label="Odexa"
+      aria-label="Ordexa"
     >
       <rect width="100" height="100" rx="24" fill="#000000" />
       <g fill="#FFFFFF">

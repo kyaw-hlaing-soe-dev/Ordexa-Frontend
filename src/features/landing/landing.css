@@ -1,18 +1,18 @@
 .seller-landing {
-  --color-brand: #34d399;
-  --color-brand-hover: #10b981;
+  --color-brand: #69e0b6;
+  --color-brand-hover: #44ce9f;
   --color-brand-soft: #ecfdf5;
   --color-brand-ink: #076344;
   --color-on-brand: #062b20;
-  --color-text-body: #111;
-  --color-muted-text: #595959;
+  --color-text-body: #102b23;
+  --color-muted-text: #40574f;
   --color-border-card: #c5c5c5;
-  --color-surface-shell: #f7f7f7;
+  --color-surface-shell: #f2f8f5;
   background: #fff;
-  color: #111;
+  color: #102b23;
 }
 .seller-landing :is(a, button, summary):focus-visible {
-  outline: 2px solid #111;
+  outline: 2px solid #102b23;
   outline-offset: 5px;
 }
 .seller-landing section {
@@ -49,7 +49,7 @@
   gap: 12px;
 }
 #shop-navigation .nav-signin {
-  border: 1px solid #ddd;
+  border: 1px solid #c8dbd2;
   border-radius: 8px;
   padding: 0 18px;
 }
@@ -90,7 +90,7 @@
 .hero-description {
   max-width: 540px;
   margin: 24px 0 28px;
-  color: #595959;
+  color: #40574f;
   font-size: 16px;
   line-height: 1.85;
 }
@@ -156,8 +156,8 @@
   gap: 24px;
 }
 .flow-preview {
-  border: 1px solid #ddd;
-  background: #f7f7f7;
+  border: 1px solid #c8dbd2;
+  background: #f2f8f5;
   border-radius: 12px;
   overflow: hidden;
   min-height: 382px;
@@ -176,13 +176,13 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #111;
+  background: #102b23;
 }
 .preview-content {
   padding: 18px;
 }
 .chat-message {
-  background: #111;
+  background: #102b23;
   color: #fff;
   padding: 14px;
   border-radius: 10px 10px 0 10px;
@@ -214,7 +214,7 @@
   font-size: 11px;
 }
 .parsed-message dt {
-  color: #777;
+  color: #53665e;
 }
 .preview-note {
   font-size: 10px;
@@ -242,7 +242,7 @@
 .search-caret {
   width: 1px;
   height: 15px;
-  background: #111;
+  background: #102b23;
   margin-left: -8px;
 }
 .mock-options {
@@ -256,7 +256,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 3px;
-  border: 1px solid #ddd;
+  border: 1px solid #c8dbd2;
   border-radius: 6px;
   padding: 10px 7px;
   font-size: 11px;
@@ -277,7 +277,7 @@
   gap: 8px;
 }
 .quantity-options span {
-  border: 1px solid #ddd;
+  border: 1px solid #c8dbd2;
   border-radius: 6px;
   background: #fff;
   padding: 7px 14px;
@@ -304,7 +304,7 @@
   margin-bottom: 10px;
 }
 .order-list-title > span {
-  color: #777;
+  color: #53665e;
 }
 .mock-order {
   display: flex;
@@ -315,7 +315,7 @@
   border-bottom: 1px solid #eee;
 }
 .order-tick {
-  border: 1px solid #ddd;
+  border: 1px solid #c8dbd2;
   border-radius: 50%;
   padding: 3px;
 }
@@ -344,7 +344,7 @@
 }
 .step-number {
   font-size: 12px;
-  border: 1px solid #ddd;
+  border: 1px solid #c8dbd2;
   border-radius: 50%;
   min-width: 30px;
   height: 30px;
@@ -364,7 +364,7 @@
   margin-top: 12px;
 }
 .value-section {
-  background: #f7f7f7;
+  background: #f2f8f5;
   padding: 72px max(32px, calc((100% - 1176px) / 2));
   margin: 20px 0 80px;
 }
@@ -410,7 +410,7 @@
   line-height: 1.9;
 }
 .closing-section {
-  background: #063d2e;
+  background: #084837;
   color: #fff;
   padding: 72px 24px;
   text-align: center;
@@ -421,7 +421,7 @@
 }
 .closing-section p {
   margin: 20px 0 28px;
-  color: #ccc;
+  color: #d7eee6;
 }
 .landing-footer {
   max-width: 1240px;
@@ -672,7 +672,7 @@
   top: 25%;
 }
 .social-orbit-tiktok .social-icon {
-  background: #111;
+  background: #102b23;
   transform: rotate(-10deg);
 }
 .social-orbit-messenger {
@@ -775,7 +775,7 @@
   font-size: 13px;
 }
 .order-scene-result p {
-  color: #595959;
+  color: #40574f;
   font-size: 11px;
   margin-top: 4px;
 }
@@ -788,7 +788,7 @@
   font-weight: 700;
   padding: 6px 8px;
   border-radius: 5px;
-  background: #34d399;
+  background: #69e0b6;
   color: #062b20;
 }
 .order-scene-status svg {
@@ -804,7 +804,7 @@
 }
 .telegram-order-scene figcaption p {
   font-size: 12px;
-  color: #595959;
+  color: #40574f;
   line-height: 1.9;
   margin: 8px 12px 0;
 }
@@ -995,16 +995,16 @@
 }
 .action-demo {
   background: linear-gradient(180deg, #ff951f, #ff7719);
-  color: #111;
-  border: 3px solid #111;
+  color: #102b23;
+  border: 3px solid #102b23;
   border-radius: 11px;
-  box-shadow: 4px 5px 0 #111;
+  box-shadow: 4px 5px 0 #102b23;
 }
 .action-demo:hover {
   background: linear-gradient(180deg, #ffa43a, #ff8629);
 }
 .action-demo:active {
-  box-shadow: 1px 2px 0 #111;
+  box-shadow: 1px 2px 0 #102b23;
 }
 .action-confirm,
 .mock-save,

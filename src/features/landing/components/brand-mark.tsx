@@ -6,10 +6,10 @@ export function BrandMark() {
       href="#top"
       className="brand-mark inline-flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-text-body"
       lang="en"
-      aria-label="Odexa"
+      aria-label="Ordexa"
     >
       <OrdexaLogo />
-      <span aria-hidden="true">Odexa</span>
+      <span aria-hidden="true">Ordexa</span>
     </a>
   )
 }

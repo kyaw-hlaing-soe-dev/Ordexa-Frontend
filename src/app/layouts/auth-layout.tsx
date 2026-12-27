@@ -9,7 +9,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   const { lang, toggleLanguage } = useLanguage()
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--color-surface-shell)] text-[var(--color-text-body)]">
+    <div className="flex min-h-dvh flex-col bg-row-hover text-[var(--color-text-body)]">
       <header className="flex items-center justify-between px-6 py-4">
         <Link
           to={APP_PATHS.home}

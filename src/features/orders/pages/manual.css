@@ -27,7 +27,7 @@
   display: block;
   background: white;
   padding: 0.6rem 0.8rem;
-  border-radius: 7px;
+  border-radius: var(--radius-ds-md);
   border: 1px solid var(--color-border-control);
   min-height: 44px;
 }
@@ -43,11 +43,12 @@
 }
 .manual-orders :is(button, summary):hover,
 .manual-orders button[aria-pressed='true'] {
-  background: #f6f6f6;
+  background: var(--color-brand-soft);
   border-color: #a3a3a3;
 }
 .manual-orders button.primary {
-  background: #151515;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: white;
 }
 .manual-orders button:disabled {
@@ -55,7 +56,7 @@
   cursor: not-allowed;
 }
 .manual-orders :focus-visible {
-  outline: 3px solid #151515;
+  outline: 3px solid var(--color-brand);
   outline-offset: 1px;
 }
 .manual-orders small {
@@ -121,9 +122,9 @@
   border-bottom-color: var(--border);
 }
 .manual-orders .queue-item[aria-pressed='true'] {
-  background: #f6f6f6;
+  background: var(--color-brand-soft);
   border-color: transparent;
-  box-shadow: inset 3px 0 #151515;
+  box-shadow: inset 3px 0 var(--color-brand);
 }
 .manual-orders .queue-item > small {
   margin: 0.15rem 0 0.5rem;
@@ -242,7 +243,7 @@
 }
 
 .manual-orders button.primary:hover {
-  background: #303030;
+  background: var(--color-brand-hover);
 }
 .manual-orders .order-detail form {
   border: 0;
