@@ -170,7 +170,7 @@ export function Settings() {
   return (
     <div className="max-w-2xl space-y-6">
       <form
-        className="space-y-6"
+        className="space-y-6 rounded-ds-lg border bg-surface shadow-panel p-panel sm:p-6"
         onSubmit={handleSubmit((value) => save({ type: 'settings', value }, () => reset(value)))}
       >
         <h2 className="type-subsection">{t('general')}</h2>

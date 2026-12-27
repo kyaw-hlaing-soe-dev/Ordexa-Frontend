@@ -58,14 +58,19 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       aria-label={t(demo ? 'demo' : 'liveAdmin')}
       className="flex min-h-dvh flex-col gap-1 p-4 text-sm"
     >
-      <div className="mb-4 flex items-center gap-2 border-b border-border-card px-2 pb-4 type-card text-brand">
+      <div className="mb-3 flex items-center gap-3 border-b border-border-card px-1 pb-4">
         <OrdexaLogo />
-        Ordexa Admin
+        <div>
+          <strong className="block text-base font-bold tracking-tight text-text-primary">
+            Ordexa Admin
+          </strong>
+          <span className="text-xs text-muted-text">{t(demo ? 'demo' : 'liveAdmin')}</span>
+        </div>
       </div>
       {links.map(([k, Icon, group]) => (
         <div key={k}>
           {group && (
-            <p className="mt-4 mb-2 px-3 text-caption font-semibold text-brand-hover">
+            <p className="mt-4 mb-1.5 px-3 text-[11px] font-semibold text-[#475569] [&:lang(en)]:uppercase [&:lang(en)]:tracking-wider">
               {group === 'AI' ? group : t(group)}
             </p>
           )}
@@ -74,8 +79,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             onClick={() => setOpen(false)}
             to={root + (k === 'overview' ? '' : '/' + k)}
             className={({ isActive }) =>
-              'flex items-center gap-3 rounded-ds-md px-3 py-2.5 font-medium ' +
-              (isActive ? 'bg-brand-soft text-brand-hover font-semibold' : 'hover:bg-row-hover')
+              'flex min-h-10 items-center gap-3 rounded-ds-sm px-3 py-2 font-medium transition-colors ' +
+              (isActive
+                ? 'bg-brand-soft font-semibold text-text-primary shadow-[inset_3px_0_var(--color-suite)]'
+                : 'text-text-body hover:bg-row-hover hover:text-text-primary')
             }
           >
             <Icon size={17} aria-hidden />
@@ -83,38 +90,41 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </NavLink>
         </div>
       ))}
-      <div className="mt-auto rounded-xl bg-row-hover px-3 pt-4">
-        <strong>{demo ? 'May Thu' : admin.data?.data.displayName}</strong>
+      <div className="mt-auto rounded-ds-lg border border-border-card bg-surface-shell px-3 pt-3">
+        <strong className="block text-text-primary">
+          {demo ? 'May Thu' : admin.data?.data.displayName}
+        </strong>
         <p className="type-secondary">{t('SUPER_ADMIN')}</p>
         <Link
-          className="mt-3 flex items-center gap-2 border-t py-3 hover:underline"
+          className="mt-3 flex items-center gap-2 border-t border-border-card py-3 font-medium text-text-body hover:text-text-primary hover:underline"
           to={demo ? APP_PATHS.demoDashboard : '/'}
         >
-          <LogOut size={16} />
+          <LogOut size={16} aria-hidden />
           {t('exit')}
         </Link>
       </div>
     </nav>
   )
   return (
-    <div className="dashboard-layout min-h-dvh bg-surface text-text-body lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r bg-surface lg:block">
+    <div className="dashboard-layout min-h-dvh bg-surface text-text-body lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-border-card bg-surface lg:block">
         {nav}
       </aside>
       <main className="min-w-0 bg-surface-shell">
         <PageHeader
           title={t(section)}
+          contextBadge={demo ? <Badge variant="suite">{t('demo')}</Badge> : undefined}
           menuButton={
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button className="lg:hidden" variant="ghost" aria-label={t('menu')}>
-                  <Menu />
+                <Button className="lg:hidden" variant="outline" size="icon" aria-label={t('menu')}>
+                  <Menu className="h-[18px] w-[18px]" aria-hidden />
                 </Button>
               </DialogTrigger>
               <DialogContent
                 aria-describedby={undefined}
                 closeLabel={t('close')}
-                className="top-0 left-0 h-dvh max-h-dvh max-w-xs translate-x-0 translate-y-0 rounded-none bg-surface-shell p-0"
+                className="top-0 left-0 h-dvh max-h-dvh max-w-xs translate-x-0 translate-y-0 rounded-none bg-surface p-0"
               >
                 <DialogTitle className="sr-only">{t('menu')}</DialogTitle>
                 {nav}
@@ -122,12 +132,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </Dialog>
           }
           actions={
-            <>
-              {demo && <Badge>{t('demo')}</Badge>}
-              <Button variant="outline" onClick={toggleLanguage}>
-                {lang === 'my' ? 'English' : 'မြန်မာ'}
-              </Button>
-            </>
+            <Button variant="outline" size="sm" onClick={toggleLanguage}>
+              {lang === 'my' ? 'English' : 'မြန်မာ'}
+            </Button>
           }
         />
         <div className="mx-auto max-w-6xl space-y-6 p-panel [overflow-wrap:anywhere] md:p-6">

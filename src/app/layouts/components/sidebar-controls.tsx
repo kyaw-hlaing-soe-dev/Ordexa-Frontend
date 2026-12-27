@@ -7,14 +7,14 @@ interface SidebarControlsProps {
 }
 export function SidebarControls({ lang, onToggleLanguage }: SidebarControlsProps) {
   return (
-    <div className="w-[272px] max-md:w-full shrink-0 border-t border-border-card px-4 py-3">
-      <div className="flex items-center gap-4">
+    <div className="w-[272px] max-md:w-full shrink-0 border-t border-border-card bg-surface px-3 py-3">
+      <div className="flex items-center gap-3">
         <UserMenu />
         <button
           type="button"
           onClick={onToggleLanguage}
           lang={lang === 'en' ? 'my' : 'en'}
-          className="ml-auto inline-grid min-h-9 min-w-9 place-items-center rounded-ds-md border border-[var(--color-border-card)] bg-[var(--color-surface)] px-2.5 text-sm hover:bg-[var(--pale)]"
+          className="ml-auto inline-grid min-h-10 min-w-9 place-items-center rounded-ds-md border border-[var(--color-border-card)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium leading-[1.65] text-text-body transition-colors hover:bg-[var(--color-row-hover)]"
         >
           {lang === 'en' ? 'မြန်မာ' : 'English'}
         </button>

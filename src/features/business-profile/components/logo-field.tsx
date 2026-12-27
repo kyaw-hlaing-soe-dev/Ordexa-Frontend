@@ -68,7 +68,7 @@ export function LogoField({ onBusy }: { onBusy: (busy: boolean) => void }) {
         )}
         <p className="type-secondary mt-1">{t('file')}</p>
         {invalid && (
-          <p role="alert" className="text-danger">
+          <p role="alert" className="mt-1 text-xs font-medium text-danger">
             {t('invalidLogo')}
           </p>
         )}

@@ -3,11 +3,12 @@ import { ManualOrders } from './manual-orders'
 import { OrderActionDialog } from '../components/order-action-dialog'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { EmptyState } from '@/shared/components/feedback/empty-state'
 import { ErrorState } from '@/shared/components/feedback/error-state'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { Button } from '@/shared/components/ui/button'
 import { CreateManualOrderDialog } from '../components/create-manual-order-dialog'
 import { OrderDetailsDrawer } from '../components/order-details-drawer'
@@ -113,24 +114,12 @@ function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPage
       <div className="p-panel md:p-6">
         <div className="@container mx-auto max-w-6xl space-y-5">
           {actionFeedback ? (
-            <div
-              role="status"
-              aria-live="polite"
-              className="flex items-center justify-between gap-3 rounded-ds-base border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm text-[var(--color-success)]"
-            >
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{actionFeedback}</span>
-              </div>
-              <Button
-                variant="link"
-                size="sm"
-                type="button"
-                onClick={() => setActionFeedback(null)}
-              >
-                {t('actions.dismiss')}
-              </Button>
-            </div>
+            <ToastBanner
+              kind="success"
+              message={actionFeedback}
+              dismissLabel={t('actions.dismiss')}
+              onDismiss={() => setActionFeedback(null)}
+            />
           ) : null}
 
           <OrderOverviewCards overview={ordersQuery.data?.overview} />

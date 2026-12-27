@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, beforeEach } from 'vitest'
@@ -24,7 +24,7 @@ describe('DashboardLayout workspace navigation', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
   })
 
-  it('navigates between demo workspace modules without a desktop toggle or shop details', async () => {
+  it('navigates between demo workspace modules with a collapsible desktop sidebar', async () => {
     window.localStorage.setItem('landing-language', 'en')
     const user = userEvent.setup()
     render(
@@ -54,7 +54,11 @@ describe('DashboardLayout workspace navigation', () => {
     expect(screen.queryByText(/demo shop|^MMK$/i)).not.toBeInTheDocument()
     const sidebar = screen.getByRole('complementary')
     expect(sidebar.querySelector('.odexa-logo')).toHaveAttribute('viewBox', '0 0 100 100')
-    expect(sidebar.querySelector('[aria-expanded]')).toBeNull()
+    const toggle = within(sidebar).getByRole('button', { name: 'Toggle sidebar' })
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('opens Sales Overview from the Insights & Reports sidebar', async () => {
@@ -66,7 +70,11 @@ describe('DashboardLayout workspace navigation', () => {
       </MemoryRouter>,
     )
 
-    await user.click(await screen.findByRole('link', { name: 'Sales Overview' }))
+    await user.click(
+      within(await screen.findByRole('complementary')).getByRole('link', {
+        name: 'Sales Overview',
+      }),
+    )
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sales Overview' })).toBeVisible()
   })

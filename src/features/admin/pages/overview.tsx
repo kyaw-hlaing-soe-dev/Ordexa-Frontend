@@ -53,7 +53,7 @@ export function Overview() {
             </h2>
             <Link
               to={base + '/' + k}
-              className="inline-flex shrink-0 items-center gap-1 text-sm font-medium hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--color-suite-hover)] hover:text-text-primary hover:underline"
             >
               {t('viewAll')}
               <ArrowUpRight size={15} />

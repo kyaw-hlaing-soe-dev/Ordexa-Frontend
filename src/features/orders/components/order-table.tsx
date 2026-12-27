@@ -83,15 +83,15 @@ export function OrderTable({
         <Table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border-card)] bg-[var(--color-surface-shell)] text-xs font-semibold text-[var(--color-label)]">
-              <th className="px-3 py-2.5">{t('table.orderId')}</th>
+              <th className="whitespace-nowrap px-3 py-2.5">{t('table.orderId')}</th>
 
-              <th className="px-3 py-2.5">{t('table.customerName')}</th>
+              <th className="whitespace-nowrap px-3 py-2.5">{t('table.customerName')}</th>
 
-              <th className="px-3 py-2.5">{t('table.products')}</th>
-              <th className="px-3 py-2.5 text-right">{t('table.totalAmount')}</th>
-              <th className="px-3 py-2.5">{t('table.orderStatus')}</th>
-              <th className="px-3 py-2.5">{t('table.paymentStatus')}</th>
-              <th className="px-3 py-2.5 text-right">{t('table.actions')}</th>
+              <th className="whitespace-nowrap px-3 py-2.5">{t('table.products')}</th>
+              <th className="whitespace-nowrap px-3 py-2.5 text-right">{t('table.totalAmount')}</th>
+              <th className="whitespace-nowrap px-3 py-2.5">{t('table.orderStatus')}</th>
+              <th className="whitespace-nowrap px-3 py-2.5">{t('table.paymentStatus')}</th>
+              <th className="whitespace-nowrap px-3 py-2.5 text-right">{t('table.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-border-card)]">
@@ -137,13 +137,12 @@ export function OrderTable({
         </Table>
       </WorkspaceCard>
 
-      <div className="grid divide-y divide-neutral-200 border-y border-neutral-200 @5xl:hidden">
+      <div className="grid gap-3 @5xl:hidden">
         {orders.map((order) => {
           return (
             <WorkspaceCard
               key={order.id}
-              className="rounded-none border-0"
-              contentClassName="space-y-2 wrap-anywhere text-sm px-0 sm:px-0"
+              contentClassName="space-y-3 wrap-anywhere text-sm p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>

@@ -48,7 +48,7 @@ for (const lang of ['en', 'my']) {
     for (const name of groups) {
       await expect(sidebar.getByRole('heading', { name, exact: true })).toHaveCSS(
         'font-weight',
-        '200',
+        '600',
       )
     }
     await expect(
@@ -115,7 +115,7 @@ for (const language of ['my', 'en']) {
     ]) {
       await page.goto('/businesses/demo/' + route)
       await expect(page.locator('main h1').first()).toBeVisible()
-      for (const width of [1440, 1280, 768, 640, 360]) {
+      for (const width of [1920, 1440, 1280, 1024, 768, 640, 390, 360]) {
         await page.setViewportSize({ width, height: 850 })
         await expect.soft
           .poll(() => page.locator('html').evaluate((el) => el.scrollWidth - el.clientWidth), {
@@ -127,3 +127,30 @@ for (const language of ['my', 'en']) {
     }
   })
 }
+
+test('seller shortcuts, sidebar preferences and rolling sales comparisons', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/businesses/demo/dashboard')
+  const toggle = page.getByRole('button', { name: 'Toggle sidebar' })
+  await toggle.click()
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
+  await page.getByRole('complementary').getByRole('link', { name: 'Sales Overview' }).click()
+  await page.getByRole('button', { name: 'Last 30 days' }).first().click()
+  await expect(page).toHaveURL(/salesRange=rolling30/)
+  await page.getByText('Compare with previous period').click()
+  await expect(page.getByText('Change in net sales')).toBeVisible()
+  await page.getByRole('button', { name: 'Bar chart' }).click()
+  await expect(page.locator('.recharts-bar')).toBeVisible()
+})
+
+test('mobile date selector updates the graph range', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('landing-language', 'en'))
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/businesses/demo/sales-overview')
+  await page.locator('main select:visible').first().selectOption('rolling7')
+  await expect(page).toHaveURL(/salesRange=rolling7/)
+  await expect(page.locator('.recharts-area')).toBeAttached()
+})

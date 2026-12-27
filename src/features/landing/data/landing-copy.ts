@@ -16,7 +16,7 @@ const en = {
   botSceneCaption: 'Forward messages, tap Done and review the draft in Orders.',
   botScenePaste: 'Forward to Telegram',
   botSceneReplay: 'Replay animation',
-  workflow: 'From Chat to Doorstep in 3 Steps',
+  workflow: 'From message to delivery',
   workflowIntro: 'You confirm the sale with your customer. Ordexa takes care of what comes next.',
   steps: [
     [
@@ -62,7 +62,7 @@ const en = {
     ],
     [
       'Delivery',
-      'Retire the spreadsheet',
+      'Track payments and delivery',
       'Customer details, fulfilment progress and payment status stay with the order. Stop piecing them together from notebooks and Excel.',
     ],
   ],
@@ -70,7 +70,7 @@ const en = {
   answers: [
     [
       'Who uses the Telegram Bot?',
-      'Sellers connect their account in Orders and forward messages for one customer at a time.',
+      'The owner connects the bot in Telegram Bot. Sellers pair their accounts in Orders and forward messages for one customer at a time.',
     ],
     [
       'When is an order saved?',

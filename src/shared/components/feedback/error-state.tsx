@@ -23,11 +23,16 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex min-h-44 flex-col items-center justify-center gap-2 rounded-ds-lg border border-danger/35 bg-danger/10 p-6 text-center',
+        'flex min-h-44 flex-col items-center justify-center gap-2.5 rounded-ds-lg border border-danger/30 bg-rose-50/70 p-6 text-center',
         className,
       )}
     >
-      <AlertTriangle className="h-6 w-6 text-[var(--color-danger)]" aria-hidden="true" />
+      <span
+        aria-hidden="true"
+        className="inline-flex size-10 items-center justify-center rounded-ds-md bg-rose-100 text-[var(--color-danger)]"
+      >
+        <AlertTriangle className="h-5 w-5" />
+      </span>
       <h3 className="type-card">{title ?? t('errorTitle')}</h3>
       <p className="max-w-md type-secondary">{description ?? t('errorDescription')}</p>
       {onRetry ? (

@@ -141,7 +141,7 @@ function WorkDialog({ shop, locations, onSaved, mode }: Props & { mode: 'import'
         {mode === 'import' && !batch && (
           <>
             <a
-              className="text-sm font-medium underline"
+              className="text-sm font-medium text-[var(--color-suite-hover)] underline underline-offset-4 hover:text-text-primary"
               href={'data:text/csv;charset=utf-8,' + encodeURIComponent(template)}
               download="ordexa-products.csv"
             >
@@ -169,7 +169,7 @@ function WorkDialog({ shop, locations, onSaved, mode }: Props & { mode: 'import'
             {batch.rows.map((r, i) => (
               <div
                 key={r.line}
-                className="grid gap-2 rounded-xl border border-border-card p-3 text-sm sm:grid-cols-[1fr_12rem] sm:items-center"
+                className="grid gap-2 rounded-xl border border-border-card bg-surface-shell p-3 text-sm sm:grid-cols-[1fr_12rem] sm:items-center"
               >
                 <div className="min-w-0 wrap-anywhere">
                   <strong>

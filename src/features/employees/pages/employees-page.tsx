@@ -6,7 +6,8 @@ import { ErrorState } from '@/shared/components/feedback/error-state'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { ConfirmDialog } from '@/shared/components/feedback/confirm-dialog'
-import { Badge } from '@/shared/components/ui/badge'
+import { StatusBadge } from '@/shared/components/common/status-badge'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { Button } from '@/shared/components/ui/button'
 import { formatYangonDate } from '@/shared/lib/date'
 import { useEmployees } from '../hooks/use-employees'
@@ -41,11 +42,11 @@ export function EmployeesPage({
         menuButton={menuButton}
         actions={<Button onClick={() => setInviteOpen(true)}>{t('inviteEmployee')}</Button>}
       />
-      <div className="space-y-panel p-panel md:p-6">
+      <div className="mx-auto max-w-6xl space-y-panel p-panel md:p-6">
         <p className="type-secondary">{t('ownerOnly')}</p>
         {inviteOpen && (
           <form
-            className="space-y-4 rounded-ds-lg border bg-surface p-4"
+            className="space-y-4 rounded-ds-lg border bg-surface shadow-panel p-5"
             onSubmit={(event) => {
               event.preventDefault()
               inviteMutation.mutate(
@@ -165,7 +166,7 @@ export function EmployeesPage({
         ) : members.length === 0 ? (
           <EmptyState title={t('empty')} />
         ) : (
-          <div className="@container overflow-hidden rounded-ds-lg border bg-surface">
+          <div className="@container overflow-hidden rounded-ds-lg border border-border-card bg-surface shadow-panel">
             <Table className="member-table">
               <thead className="border-b bg-surface-shell text-muted-text">
                 <tr>
@@ -209,9 +210,10 @@ export function EmployeesPage({
                         )}
                       </td>
                       <td data-label={t('status')} className="px-4 py-3">
-                        <Badge variant={member.status === 'ACTIVE' ? 'success' : 'danger'}>
-                          {t(member.status === 'ACTIVE' ? 'active' : 'suspended')}
-                        </Badge>
+                        <StatusBadge
+                          tone={member.status === 'ACTIVE' ? 'suite' : 'danger'}
+                          label={t(member.status === 'ACTIVE' ? 'active' : 'suspended')}
+                        />
                       </td>
                       <td data-label={t('joined')} className="px-4 py-3">
                         {formatYangonDate(member.joinedAt, lang)}
@@ -235,16 +237,8 @@ export function EmployeesPage({
             </Table>
           </div>
         )}
-        {mutation.isError && (
-          <p role="alert" className="text-danger">
-            {t('saveError')}
-          </p>
-        )}
-        {mutation.isSuccess && (
-          <p role="status" className="text-success">
-            {t('saved')}
-          </p>
-        )}
+        {mutation.isError && <ToastBanner kind="error" message={t('saveError')} />}
+        {mutation.isSuccess && <ToastBanner kind="success" message={t('saved')} />}
       </div>
       <ConfirmDialog
         open={pendingStatus !== null}

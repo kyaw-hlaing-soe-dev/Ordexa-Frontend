@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { useState, type ReactNode } from 'react'
 import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { PageHeader } from '@/shared/components/common/page-header'
+import { StatusBadge } from '@/shared/components/common/status-badge'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { ErrorState } from '@/shared/components/feedback/error-state'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { telegramApi } from '@/features/orders'
 import {
   checkTelegramBot,
@@ -81,22 +83,24 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
   const serverSettings =
     'APP_ENV=development\nTELEGRAM_BUSINESS_ID=' + shop + '\nTELEGRAM_POLLING=true'
   const orders = '/businesses/' + encodeURIComponent(shop) + '/orders'
+
   return (
     <>
       <PageHeader
         title={title}
         menuButton={menuButton}
         actions={
-          <span className="rounded-full bg-brand-soft px-3 py-1.5 text-sm font-semibold text-brand-hover">
-            {t(demo ? 'preview' : paired ? 'paired' : enabled ? 'enabled' : 'setup')}
-          </span>
+          <StatusBadge
+            tone={paired ? 'suite' : enabled ? 'info' : 'neutral'}
+            label={t(demo ? 'preview' : paired ? 'paired' : enabled ? 'enabled' : 'setup')}
+          />
         }
       />
       <div className="mx-auto grid max-w-5xl items-start gap-5 p-panel md:p-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <WorkspaceCard contentClassName="space-y-5">
+        <WorkspaceCard contentClassName="space-y-5 p-4 sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-brand-soft p-3 text-brand">
-              <Send aria-hidden size={22} />
+            <div className="rounded-ds-lg border border-[var(--color-suite)]/20 bg-[var(--color-suite-soft)] p-3 text-[var(--color-suite)]">
+              <Send aria-hidden size={20} />
             </div>
             <h2 className="type-section">{t('connect')}</h2>
           </div>
@@ -115,8 +119,8 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
             <>
               {!data.credentialsConfigured && !data.acceptsToken && (
                 <div className="space-y-3">
-                  <p>{t('server')}</p>
-                  <pre className="rounded-xl bg-surface-shell p-3 text-sm whitespace-pre-wrap break-all select-all">
+                  <p className="text-sm text-text-body">{t('server')}</p>
+                  <pre className="rounded-ds-md border border-border-card bg-surface-shell p-3 text-sm whitespace-pre-wrap break-all select-all">
                     {serverSettings}
                   </pre>
                   <div className="flex flex-wrap gap-2">
@@ -141,7 +145,7 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
                     void verify(token)
                   }}
                 >
-                  <label className="grid gap-2 font-medium">
+                  <label className="grid gap-2 font-medium text-label">
                     {t('token')}
                     <Input
                       name="token"
@@ -182,12 +186,16 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
               {check && (
                 <p
                   role="status"
-                  className={check.state === 'verified' ? 'text-brand' : 'text-danger'}
+                  className={
+                    check.state === 'verified'
+                      ? 'font-medium text-[var(--color-suite-hover)]'
+                      : 'font-medium text-danger'
+                  }
                 >
                   {t(check.state)}{' '}
                   {check.username && (
                     <a
-                      className="font-semibold underline"
+                      className="font-semibold underline underline-offset-4"
                       href={'https://t.me/' + check.username}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -197,14 +205,14 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
                   )}
                 </p>
               )}
-              {update.isError && <p role="alert">{t('saveError')}</p>}
+              {update.isError && <ToastBanner kind="error" message={t('saveError')} />}
               {enabled && (
-                <div className="space-y-3 border-t pt-5">
-                  <h3 className="flex items-center gap-2 font-semibold">
+                <div className="space-y-3 border-t border-border-card pt-5">
+                  <h3 className="flex items-center gap-2 font-semibold text-text-primary">
                     {paired ? (
-                      <CircleCheck className="text-brand" size={20} />
+                      <CircleCheck className="text-[var(--color-suite)]" size={20} />
                     ) : (
-                      <Link2 size={20} />
+                      <Link2 size={20} className="text-muted-text" />
                     )}
                     {t(paired ? 'paired' : 'link')}
                   </h3>
@@ -229,33 +237,39 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
                         {t(pair.data ? 'renew' : 'pair')}
                       </Button>
                       {pair.data && (
-                        <div className="space-y-2 rounded-xl bg-brand-soft p-3">
-                          <code className="block break-all select-all">/pair {pair.data.code}</code>
-                          <Button variant="outline" onClick={() => copy('/pair ' + pair.data.code)}>
-                            <Copy size={16} />
+                        <div className="space-y-2 rounded-ds-lg border border-[var(--color-suite)]/25 bg-[var(--color-suite-soft)] p-3.5">
+                          <code className="block break-all font-mono text-sm font-semibold text-text-primary select-all">
+                            /pair {pair.data.code}
+                          </code>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => copy('/pair ' + pair.data.code)}
+                          >
+                            <Copy size={15} />
                             {t(copied === '/pair ' + pair.data.code ? 'copied' : 'copy')}
                           </Button>
                         </div>
                       )}
-                      {pair.isError && <p role="alert">{t('saveError')}</p>}
+                      {pair.isError && <ToastBanner kind="error" message={t('saveError')} />}
                     </>
                   )}
                 </div>
               )}
-              {copied === 'failed' && <p role="alert">{t('copyHelp')}</p>}
+              {copied === 'failed' && <ToastBanner kind="error" message={t('copyHelp')} />}
             </>
           )}
         </WorkspaceCard>
-        <WorkspaceCard contentClassName="space-y-4">
-          <h2 className="type-card font-semibold">{t('guide')}</h2>
-          <ol className="list-decimal space-y-4 pl-5 marker:font-bold marker:text-brand">
+        <WorkspaceCard contentClassName="space-y-4 p-4 sm:p-6">
+          <h2 className="type-card font-semibold text-text-primary">{t('guide')}</h2>
+          <ol className="list-decimal space-y-4 pl-5 marker:font-bold marker:text-[var(--color-suite)] [&>li]:pl-1 [&>li+li]:border-t [&>li+li]:border-border-card [&>li+li]:pt-4">
             <li>
               {t('create')}{' '}
               <a
                 href="https://t.me/BotFather"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-brand underline"
+                className="font-medium text-[var(--color-suite-hover)] underline underline-offset-4 hover:text-text-primary"
               >
                 BotFather <ExternalLink aria-hidden size={14} className="inline" />
               </a>

@@ -2,7 +2,7 @@ import { StockTools } from '../components/stock-tools'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { CheckCircle2, Plus, Tags, Warehouse } from 'lucide-react'
+import { Plus, Tags, Warehouse } from 'lucide-react'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -13,7 +13,9 @@ import {
 } from '@/shared/components/ui/dialog'
 import { EmptyState } from '@/shared/components/feedback/empty-state'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
+import { LoadingSkeleton } from '@/shared/components/feedback/loading-skeleton'
 import { ErrorState } from '@/shared/components/feedback/error-state'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { isApiError } from '@/shared/api/api-error'
 import { cn } from '@/shared/lib/utils'
 import { ProductFilters } from '../components/product-filters'
@@ -110,7 +112,7 @@ export function InventoryPage({
           ) : (
             <div className="flex w-full flex-wrap items-center gap-2">
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 disabled={!canEdit}
                 onClick={() => open({ action: 'category' })}
@@ -119,7 +121,7 @@ export function InventoryPage({
                 {t('addCategory')}
               </Button>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 disabled={!canEdit}
                 onClick={() => open({ action: 'warehouse' })}
@@ -150,14 +152,9 @@ export function InventoryPage({
           </div>
         ) : null}
         {demo && <p className="type-secondary">{t('demo')}</p>}
-        {notice && (
-          <p role="status" className="flex items-center gap-2 text-sm text-success">
-            <CheckCircle2 size={18} />
-            {notice}
-          </p>
-        )}
+        {notice && <ToastBanner kind="success" message={notice} onDismiss={() => setNotice('')} />}
         {rows.isPending ? (
-          <LoadingState label={t('loading')} />
+          <LoadingSkeleton rows={5} />
         ) : rows.isError ? (
           <ErrorState
             title={t('loadFailed')}

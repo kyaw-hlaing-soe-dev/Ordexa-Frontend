@@ -19,15 +19,20 @@ export function BusinessSummary({ summary }: { summary?: Summary }) {
         return (
           <WorkspaceCard
             key={key}
-            contentClassName="h-full"
+            contentClassName="h-full p-4 sm:p-5"
             className="min-w-0 first:col-span-2 @xl:first:col-span-1"
           >
-            <dl className="flex h-full flex-col justify-between gap-2">
+            <dl className="flex h-full flex-col justify-between gap-3">
               <dt className="type-secondary flex items-center justify-between gap-2 font-medium">
-                {t(key)}
-                <Icon size={20} className="shrink-0 text-muted-text" aria-hidden />
+                <span>{t(key)}</span>
+                  <span
+                  aria-hidden="true"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-ds-md border border-[var(--color-suite)]/20 bg-[var(--color-suite-soft)] text-[var(--color-suite)]"
+                >
+                  <Icon size={17} />
+                </span>
               </dt>
-              <dd className="type-page tabular-nums wrap-anywhere @xl:text-lg @2xl:text-section @4xl:text-page">
+              <dd className="text-2xl font-bold tracking-tight tabular-nums text-text-primary wrap-anywhere @xl:text-xl @2xl:text-[1.45rem] @4xl:text-[1.6rem]">
                 {!summary || summary[key] === null ? (
                   <>
                     <span aria-hidden>—</span>

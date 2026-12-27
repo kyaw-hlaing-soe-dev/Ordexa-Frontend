@@ -17,10 +17,17 @@ export function AttentionList({ tasks }: { tasks?: Task[] }) {
           {pending.map(({ key, count }) => {
             const Icon = icons[key]
             return (
-              <li key={key} className="flex min-h-12 items-center gap-3 py-2">
-                <Icon size={18} aria-hidden className="shrink-0 text-muted-text" />
-                <span>{t(key)}</span>
-                <strong className="ml-auto tabular-nums">{count}</strong>
+              <li key={key} className="flex min-h-12 items-center gap-3 py-2.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-ds-md border border-[var(--color-suite)]/20 bg-[var(--color-suite-soft)] text-[var(--color-suite)]"
+                >
+                  <Icon size={15} />
+                </span>
+                <span className="text-sm font-medium text-text-body">{t(key)}</span>
+                <strong className="ml-auto rounded-ds-sm border border-warning/25 bg-[var(--color-warning-soft)] px-2 py-0.5 text-sm font-semibold tabular-nums text-warning">
+                  {count}
+                </strong>
               </li>
             )
           })}

@@ -2,11 +2,12 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useBlocker } from 'react-router'
 import { Controller, FormProvider, useFieldArray, useForm, useFormContext } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, X } from 'lucide-react'
+import { Globe, Phone, Plus, Store, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { ConfirmDialog } from '@/shared/components/feedback/confirm-dialog'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Textarea } from '@/shared/components/ui/textarea'
@@ -29,6 +30,7 @@ import { useSaveProfile } from '../hooks/use-business-profile'
 import { LogoField } from './logo-field'
 
 type FieldName = 'name' | 'description' | (typeof contacts)[number] | (typeof platforms)[number]
+
 function Field({ name }: { name: FieldName }) {
   const { t } = useTranslation('business')
   const {
@@ -43,10 +45,10 @@ function Field({ name }: { name: FieldName }) {
     'aria-describedby': message ? name + '-error' : undefined,
   }
   return (
-    <div className="min-w-0 space-y-2 [&_input]:scroll-mb-28 [&_textarea]:scroll-mb-28">
-      <label className="block font-semibold" htmlFor={props.id}>
+    <div className="min-w-0 space-y-1.5 [&_input]:scroll-mb-28 [&_textarea]:scroll-mb-28">
+      <label className="block text-sm font-medium text-label" htmlFor={props.id}>
         {t(name)}
-        {name === 'name' ? ' *' : ''}
+        {name === 'name' ? <span className="ml-0.5 text-danger">*</span> : null}
       </label>
       {name === 'description' || name === 'address' ? (
         <Textarea {...props} rows={3} />
@@ -58,7 +60,7 @@ function Field({ name }: { name: FieldName }) {
         />
       )}
       {message && (
-        <p id={name + '-error'} role="alert" className="text-sm text-danger">
+        <p id={name + '-error'} role="alert" className="text-xs font-medium text-danger">
           {t(message)}
         </p>
       )}
@@ -75,12 +77,12 @@ function Products() {
   } = useFormContext<Profile>()
   const { fields, append, remove } = useFieldArray({ control, name: 'products' })
   return (
-    <fieldset className="min-w-0">
-      <legend className="font-semibold">{t('products')}</legend>
+    <fieldset className="min-w-0 space-y-2.5 border-0 p-0">
+      <legend className="text-sm font-medium text-label">{t('products')}</legend>
       <div className="space-y-2">
         {fields.map((field, i) => (
-          <div key={field.id}>
-            <div className="flex gap-2">
+          <div key={field.id} className="space-y-1">
+            <div className="flex items-center gap-2">
               <Input
                 {...register(`products.${i}.name`)}
                 aria-label={t('product') + ' ' + (i + 1)}
@@ -91,23 +93,28 @@ function Products() {
               <Button
                 type="button"
                 size="icon"
-                variant="ghost"
+                variant="outline"
                 className="shrink-0"
                 aria-label={t('remove') + ' ' + (i + 1)}
                 onClick={() => remove(i)}
               >
-                <X size={18} />
+                <X size={16} aria-hidden />
               </Button>
             </div>
             {errors.products?.[i] && (
-              <p role="alert" className="text-danger">
+              <p role="alert" className="text-xs font-medium text-danger">
                 {t('invalidProduct')}
               </p>
             )}
           </div>
         ))}
-        <Button type="button" variant="ghost" className="px-1" onClick={() => append({ name: '' })}>
-          <Plus size={16} />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => append({ name: '' })}
+        >
+          <Plus size={15} aria-hidden />
           {t('add')}
         </Button>
       </div>
@@ -158,6 +165,7 @@ export function BusinessProfileForm({
   const [busy, setBusy] = useState(false)
   const [cancel, setCancel] = useState(false)
   const blocker = useBlocker(isDirty || busy)
+
   useEffect(() => {
     if (!isDirty && !busy) return
     function warn(event: BeforeUnloadEvent) {
@@ -167,11 +175,12 @@ export function BusinessProfileForm({
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [isDirty, busy])
+
   const actions = (
     <>
       {initial && (
         <Button
-          variant="ghost"
+          variant="outline"
           type="button"
           disabled={isSubmitting || busy}
           onClick={() => (isDirty ? setCancel(true) : onExit(false))}
@@ -189,10 +198,12 @@ export function BusinessProfileForm({
       </Button>
     </>
   )
+
   function keepEditing() {
     setCancel(false)
     if (blocker.state === 'blocked') blocker.reset()
   }
+
   const submit = form.handleSubmit(
     async (values) => {
       if (busy || isSubmitting) return
@@ -207,59 +218,51 @@ export function BusinessProfileForm({
     () => {
       requestAnimationFrame(() => {
         const first = document.querySelector<HTMLElement>('#profile-form [aria-invalid=true]')
-        if (first) {
-          const section = first.closest('details')
-          if (section) section.open = true
-          first.focus()
-        }
+        if (first) first.focus()
       })
     },
   )
+
   return (
     <>
       <PageHeader
         title={title}
+        description={t(live ? 'server' : 'device')}
         menuButton={menuButton}
-        actions={
-          <>
-            <span className="type-secondary">{t(live ? 'server' : 'device')}</span>
-            <div className="hidden shrink-0 gap-2 md:flex">{actions}</div>
-          </>
-        }
+        actions={<div className="hidden shrink-0 gap-2 md:flex">{actions}</div>}
       />
       <FormProvider {...form}>
         <form
           id="profile-form"
           noValidate
-          className="mx-auto max-w-3xl space-y-panel p-panel md:p-6"
+          className="mx-auto max-w-5xl space-y-5 p-panel md:p-6"
           onSubmit={submit}
         >
-          {save.isError && (
-            <p role="alert" className="text-danger">
-              {t(live ? 'failedServer' : 'failed')}
-            </p>
-          )}
-          {damaged && (
-            <p role="alert" className="text-warning">
-              {t('invalid')}
-            </p>
-          )}
-          <fieldset disabled={busy || isSubmitting} className="min-w-0 space-y-panel">
-            <WorkspaceCard contentClassName="space-y-panel">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="type-subsection font-bold">{t(initial ? 'info' : 'setup')}</h2>
-                <span className="type-secondary">{t('required')}</span>
+          {save.isError && <ToastBanner kind="error" message={t(live ? 'failedServer' : 'failed')} />}
+          {damaged && <ToastBanner kind="warning" message={t('invalid')} />}
+
+          <fieldset disabled={busy || isSubmitting} className="min-w-0 space-y-5 border-0 p-0">
+            <WorkspaceCard contentClassName="space-y-5 p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-card pb-3">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+                  <Store size={17} className="text-[var(--color-suite)]" aria-hidden />
+                  {t(initial ? 'info' : 'setup')}
+                </h2>
+                <span className="text-xs font-medium text-text-secondary">{t('required')}</span>
               </div>
+
               <LogoField onBusy={setBusy} />
-              <div className="grid gap-panel sm:grid-cols-2">
+
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field name="name" />
                 <Controller
                   name="category"
                   control={form.control}
                   render={({ field, fieldState }) => (
-                    <div className="min-w-0 space-y-2 [&_input]:scroll-mb-28 [&_textarea]:scroll-mb-28">
-                      <label htmlFor="shop-category" className="block font-semibold">
-                        {t('category')} *
+                    <div className="min-w-0 space-y-1.5 [&_input]:scroll-mb-28 [&_textarea]:scroll-mb-28">
+                      <label htmlFor="shop-category" className="block text-sm font-medium text-label">
+                        {t('category')}
+                        <span className="ml-0.5 text-danger">*</span>
                       </label>
                       <Select required value={field.value ?? ''} onValueChange={field.onChange}>
                         <SelectTrigger
@@ -279,7 +282,11 @@ export function BusinessProfileForm({
                         </SelectContent>
                       </Select>
                       {fieldState.invalid && (
-                        <p role="alert" id="category-error" className="text-sm text-danger">
+                        <p
+                          role="alert"
+                          id="category-error"
+                          className="text-xs font-medium text-danger"
+                        >
                           {t('categoryRequired')}
                         </p>
                       )}
@@ -287,30 +294,48 @@ export function BusinessProfileForm({
                   )}
                 />
               </div>
+
               <Products />
               <Field name="description" />
             </WorkspaceCard>
-            {(['contact', 'social'] as const).map((section) => (
-              <WorkspaceCard key={section} contentClassName="py-2 sm:py-2">
-                <details>
-                  <summary className="min-h-control content-center font-semibold">
-                    {t(section)} <span className="type-secondary ml-2">{t('optional')}</span>
-                  </summary>
-                  <div className="grid gap-panel py-panel sm:grid-cols-2">
-                    {(section === 'contact' ? contacts : platforms).map((key) => (
-                      <Field key={key} name={key} />
-                    ))}
-                  </div>
-                </details>
-              </WorkspaceCard>
-            ))}
+
+            <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2 border-b border-border-card pb-3">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+                  <Phone size={17} className="text-[var(--color-suite)]" aria-hidden />
+                  {t('contact')}
+                </h2>
+                <span className="text-xs font-medium text-text-secondary">{t('optional')}</span>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {contacts.map((key) => (
+                  <Field key={key} name={key} />
+                ))}
+              </div>
+            </WorkspaceCard>
+
+            <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2 border-b border-border-card pb-3">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+                  <Globe size={17} className="text-[var(--color-suite)]" aria-hidden />
+                  {t('social')}
+                </h2>
+                <span className="text-xs font-medium text-text-secondary">{t('optional')}</span>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {platforms.map((key) => (
+                  <Field key={key} name={key} />
+                ))}
+              </div>
+            </WorkspaceCard>
           </fieldset>
 
-          <div className="sticky bottom-0 flex justify-end gap-2 border-t bg-surface-shell pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
+          <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-border-card bg-surface-shell pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
             {actions}
           </div>
         </form>
       </FormProvider>
+
       <ConfirmDialog
         open={cancel || blocker.state === 'blocked'}
         onOpenChange={(open) => {

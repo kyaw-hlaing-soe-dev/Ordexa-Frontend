@@ -69,7 +69,10 @@ export function Editor({
         </div>
         <h3 className="font-semibold">{t('Saved addresses', 'သိမ်းထားသောလိပ်စာများ')}</h3>
         {book.map((a, i) => (
-          <fieldset key={i} className="grid gap-2 rounded-lg border p-3 @xl:grid-cols-[1fr_2fr]">
+          <fieldset
+            key={i}
+            className="grid gap-2 rounded-lg border bg-surface-shell p-4 @xl:grid-cols-[1fr_2fr]"
+          >
             <legend className="px-2 text-sm font-medium">
               {i === 0 ? t('Default', 'မူလ') : i + 1}
             </legend>
@@ -238,7 +241,10 @@ export function CustomerProfile(props: Props & { id: string }) {
             {
               label: t('Order', 'အော်ဒါ'),
               cell: (o) => (
-                <Link className="underline" to={'/businesses/' + shop + '/orders?order=' + o.id}>
+                <Link
+                  className="font-semibold text-[var(--color-suite-hover)] underline underline-offset-4 hover:text-text-primary"
+                  to={'/businesses/' + shop + '/orders?order=' + o.id}
+                >
                   {o.number}
                 </Link>
               ),

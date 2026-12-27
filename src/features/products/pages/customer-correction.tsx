@@ -159,7 +159,7 @@ function Review({ from, to, order, t, shop, done }: Options & { to: Profile }) {
               <label>
                 {t('Keep name', 'သိမ်းမည့်အမည်')}
                 <select
-                  className="block min-h-11 w-full rounded-md border border-neutral-500 px-2"
+                  className="field-control"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 >
@@ -171,7 +171,7 @@ function Review({ from, to, order, t, shop, done }: Options & { to: Profile }) {
               <label>
                 {t('Primary phone', 'အဓိကဖုန်း')}
                 <select
-                  className="block min-h-11 w-full rounded-md border border-neutral-500 px-2"
+                  className="field-control"
                   value={phone ?? ''}
                   onChange={(e) => setPhone(e.target.value || null)}
                 >
@@ -220,7 +220,7 @@ function Review({ from, to, order, t, shop, done }: Options & { to: Profile }) {
         </label>
       </fieldset>
       {report ? (
-        <div className="space-y-2 rounded-lg border border-neutral-600 p-4">
+        <div className="space-y-2 rounded-lg border border-warning bg-amber-50 p-4">
           <h3 className="font-semibold">{t('Review changes', 'အပြောင်းအလဲများကို စစ်ဆေးပါ')}</h3>
           <p>
             {t('Moving', 'ပြောင်းမည်')} · {report.count} {t('orders', 'အော်ဒါ')} · {cash(report.net)} ·{' '}

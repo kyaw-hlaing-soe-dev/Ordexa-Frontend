@@ -4,11 +4,16 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Download, Search, ArrowLeft } from 'lucide-react'
 import { isDemoWorkspace } from '@/shared/constants/app.constants'
+import { Breadcrumbs } from '@/shared/components/common/breadcrumbs'
 import { PageHeader } from '@/shared/components/common/page-header'
+import { SearchInput } from '@/shared/components/common/search-input'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { DataTable, Pagination, TableToolbar } from '@/shared/components/data-table/data-table'
+import { EmptyState } from '@/shared/components/feedback/empty-state'
+import { ErrorState } from '@/shared/components/feedback/error-state'
+import { LoadingSkeleton } from '@/shared/components/feedback/loading-skeleton'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
 import { InventoryPage } from './inventory-page'
 import { listCustomers, downloadCustomerExport } from '../api/customers.api'
 import { CustomerProfile, Editor } from './customer-profile'
@@ -64,6 +69,21 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
     <>
       <PageHeader
         title={title}
+        breadcrumbs={
+          active ? (
+            <Breadcrumbs
+              items={[
+                { label: title, onClick: back },
+                {
+                  label:
+                    active === 'new'
+                      ? t('New customer', 'ဖောက်သည်အသစ်')
+                      : t('Customer profile', 'ဖောက်သည် မှတ်တမ်း'),
+                },
+              ]}
+            />
+          ) : undefined
+        }
         menuButton={menuButton}
         actions={
           active ? (
@@ -109,21 +129,24 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
         ) : (
           <>
             {failed && (
-              <p role="alert">{t('Export failed. Try again.', 'ဖိုင်ထုတ်မရပါ။ ထပ်ကြိုးစားပါ။')}</p>
+              <ToastBanner
+                kind="error"
+                message={t('Export failed. Try again.', 'ဖိုင်ထုတ်မရပါ။ ထပ်ကြိုးစားပါ။')}
+                onDismiss={() => setFailed(false)}
+              />
             )}
             <WorkspaceCard>
               <TableToolbar>
                 <form
-                  className="flex min-w-0 flex-1 flex-wrap gap-2"
+                  className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
                   onSubmit={(e) => {
                     e.preventDefault()
                     setPage(1)
                     setSearch(draft.trim())
                   }}
                 >
-                  <Input
-                    type="search"
-                    className="min-w-0 flex-1 basis-44"
+                  <SearchInput
+                    wrapperClassName="max-w-none flex-1 basis-48"
                     maxLength={120}
                     aria-label={t('Search customers', 'ဖောက်သည်ရှာရန်')}
                     placeholder={t('Name or phone number', 'အမည် သို့မဟုတ် ဖုန်းနံပါတ်')}
@@ -149,18 +172,20 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
                   )}
                 </form>
                 {list.data && (
-                  <p className="type-secondary">
+                  <p className="type-secondary tabular-nums">
                     {list.data.total} {t('customers', 'ဦး')}
                   </p>
                 )}
               </TableToolbar>
             </WorkspaceCard>
             {list.isError ? (
-              <Button variant="outline" onClick={() => list.refetch()}>
-                {t('Could not load. Retry', 'မရပါ။ ထပ်ကြိုးစားရန်')}
-              </Button>
+              <ErrorState
+                title={t('Could not load customers', 'ဖောက်သည်စာရင်း ဖွင့်မရပါ')}
+                retryLabel={t('Retry', 'ထပ်ကြိုးစားရန်')}
+                onRetry={() => void list.refetch()}
+              />
             ) : !list.data ? (
-              <p role="status">{t('Loading…', 'ခဏစောင့်ပါ…')}</p>
+              <LoadingSkeleton rows={5} />
             ) : (
               <>
                 {list.data.items.length ? (
@@ -172,7 +197,7 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
                         label: t('Customer', 'ဖောက်သည်'),
                         cell: (c) => (
                           <button
-                            className="min-h-11 text-left font-semibold underline underline-offset-4"
+                            className="min-h-10 text-left font-semibold text-[var(--color-suite-hover)] underline underline-offset-4 hover:text-text-primary"
                             onClick={() => open(c.id)}
                           >
                             {c.name}
@@ -191,12 +216,16 @@ function CustomerDirectory({ businessId: shop, readOnly, title, menuButton }: Di
                     ]}
                   />
                 ) : (
-                  <WorkspaceCard>
-                    {t('No customers found', 'ဖောက်သည် မရှိသေးပါ')}
-                    {page > 1 && (
-                      <Button onClick={() => setPage(1)}>{t('First page', 'ပထမစာမျက်နှာ')}</Button>
-                    )}
-                  </WorkspaceCard>
+                  <EmptyState
+                    title={t('No customers found', 'ဖောက်သည် မရှိသေးပါ')}
+                    action={
+                      page > 1 ? (
+                        <Button variant="outline" size="sm" onClick={() => setPage(1)}>
+                          {t('First page', 'ပထမစာမျက်နှာ')}
+                        </Button>
+                      ) : undefined
+                    }
+                  />
                 )}
                 <Pagination
                   page={page}

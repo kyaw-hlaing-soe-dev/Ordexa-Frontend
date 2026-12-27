@@ -4,18 +4,21 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/shared/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-normal [overflow-wrap:anywhere] leading-[var(--control-leading)] rounded-ds-md text-sm font-medium transition-colors disabled:pointer-events-none disabled:bg-surface-shell disabled:text-disabled disabled:border-border-card [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-normal [overflow-wrap:anywhere] leading-[var(--control-leading)] rounded-ds-md text-sm font-medium transition-colors duration-150 motion-reduce:transition-none disabled:pointer-events-none disabled:bg-surface-shell disabled:text-disabled disabled:border-border-card [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-[var(--color-brand)] text-on-brand hover:bg-[var(--color-brand-hover)]',
-        destructive: 'bg-[var(--color-danger)] text-on-brand enabled:hover:brightness-90',
+        default:
+          'shadow-panel bg-brand text-on-brand hover:bg-brand-hover',
+        accent:
+          'shadow-panel bg-brand text-on-brand hover:bg-brand-hover',
+        destructive: 'bg-danger text-on-brand enabled:hover:brightness-90',
         outline:
-          'border border-[var(--color-border-control)] bg-[var(--color-surface)] text-[var(--color-text-body)] hover:bg-[var(--color-row-hover)]',
+          'border border-border-card shadow-panel hover:border-border-control bg-surface text-text-primary hover:bg-surface-shell',
         secondary:
-          'bg-[var(--color-surface-shell)] text-[var(--color-text-body)] hover:bg-[var(--color-row-hover)]',
-        ghost: 'text-[var(--color-text-body)] hover:bg-[var(--color-row-hover)]',
-        link: 'text-[var(--color-brand)] underline underline-offset-4 hover:text-brand-hover',
+          'border border-border-card bg-surface-shell text-text-primary hover:bg-row-hover',
+        ghost: 'text-text-body hover:bg-row-hover hover:text-text-primary',
+        link: 'text-brand-hover underline underline-offset-4 hover:text-text-primary',
       },
       size: {
         default: 'min-h-control px-4 py-2',

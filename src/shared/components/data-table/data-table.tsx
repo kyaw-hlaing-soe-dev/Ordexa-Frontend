@@ -1,10 +1,13 @@
 import { Table } from '@/shared/components/data-table/table'
 import type { ReactNode } from 'react'
+import { Button } from '@/shared/components/ui/button'
+
 export interface Column<T> {
   numeric?: boolean
   label: string
   cell: (row: T) => ReactNode
 }
+
 export function DataTable<T extends { id: string }>({
   rows,
   columns,
@@ -17,9 +20,9 @@ export function DataTable<T extends { id: string }>({
   label: string
 }) {
   return (
-    <div className="@container rounded-ds-lg border bg-surface [overflow-wrap:anywhere]">
+    <div className="@container overflow-hidden rounded-ds-lg border border-border-card bg-surface shadow-panel [overflow-wrap:anywhere]">
       <Table aria-label={label} className="hidden w-full @3xl:table">
-        <thead className="bg-row-hover text-brand-hover">
+        <thead>
           <tr>
             {columns.map((c) => (
               <th
@@ -44,15 +47,23 @@ export function DataTable<T extends { id: string }>({
           ))}
         </tbody>
       </Table>
-      <ul aria-label={label} className="divide-y @3xl:hidden">
+      <ul aria-label={label} className="divide-y divide-border-card @3xl:hidden">
         {rows.map((row) => (
-          <li className="space-y-2 p-panel text-sm" key={row.id}>
+          <li className="space-y-2 p-panel text-sm focus-within:bg-row-hover" key={row.id}>
             {mobile
               ? mobile(row)
               : columns.map((c, i) => (
                   <div key={c.label} className="flex items-center justify-between gap-3">
                     {i > 0 && <span className="text-sm text-muted-text">{c.label}</span>}
-                    <div className={i ? 'text-right' : 'font-semibold'}>{c.cell(row)}</div>
+                    <div
+                      className={
+                        i
+                          ? 'min-w-0 text-right'
+                          : 'w-full border-b border-border-card pb-2 font-semibold text-text-primary'
+                      }
+                    >
+                      {c.cell(row)}
+                    </div>
                   </div>
                 ))}
           </li>
@@ -65,6 +76,7 @@ export function DataTable<T extends { id: string }>({
 export function TableToolbar({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center justify-between gap-3">{children}</div>
 }
+
 export function Pagination({
   page,
   pages,
@@ -81,23 +93,27 @@ export function Pagination({
   if (pages < 2) return null
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <button
-        className="min-h-11 rounded-md border px-3 disabled:opacity-60"
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
       >
         {previous}
-      </button>
-      <span aria-live="polite">
+      </Button>
+      <span className="font-medium tabular-nums text-muted-text" aria-live="polite">
         {page} / {pages}
       </span>
-      <button
-        className="min-h-11 rounded-md border px-3 disabled:opacity-60"
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
         disabled={page >= pages}
         onClick={() => onChange(page + 1)}
       >
         {next}
-      </button>
+      </Button>
     </div>
   )
 }

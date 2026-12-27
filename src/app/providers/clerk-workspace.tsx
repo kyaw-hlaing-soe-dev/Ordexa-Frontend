@@ -12,7 +12,7 @@ import {
   useClerk,
   TaskChooseOrganization,
 } from '@clerk/react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { SessionContext } from './session-context'
 import { useLanguage } from './language-context'
@@ -32,14 +32,32 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
   if (!key)
     return (
       <AuthLayout>
-        <p role="alert">
-          {lang === 'my' ? 'အကောင့်ဝင်ရန် အဆင်သင့်မဖြစ်သေးပါ။' : 'Sign-in is unavailable at the moment.'}
-        </p>
+        <section className="w-full max-w-md rounded-ds-lg border bg-surface p-6 shadow-panel">
+          <h1 className="type-section mb-3">{lang === 'my' ? 'အကောင့်ဝင်ရန်' : 'Sign in'}</h1>
+          <p role="alert" className="type-secondary">
+            {lang === 'my' ? 'အကောင့်ဝင်ရန် အဆင်သင့်မဖြစ်သေးပါ။' : 'Sign-in is unavailable at the moment.'}
+          </p>
+          <Link
+            to="/"
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4"
+          >
+            {lang === 'my' ? 'ပင်မစာမျက်နှာသို့ ပြန်ရန်' : 'Back to home'}
+          </Link>
+        </section>
       </AuthLayout>
     )
   return (
     <ClerkProvider
       publishableKey={key}
+      appearance={{
+        variables: {
+          colorPrimary: '#111827',
+          colorForeground: '#111827',
+          colorDanger: '#b91c1c',
+          borderRadius: '0.5rem',
+          fontFamily: 'inherit',
+        },
+      }}
       localization={lang === 'my' ? clerkMyanmar : undefined}
       signInUrl="/login"
       signUpUrl={import.meta.env.PROD ? undefined : '/register'}
@@ -111,7 +129,7 @@ function Access({ children }: { children: ReactNode }) {
     )
   if (q.isPending) return <LoadingState label="Ordexa" />
   const controls = (
-    <div className="flex flex-wrap items-center justify-end gap-4 border-b p-2">
+    <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border-card bg-surface px-4 py-2">
       <OrganizationSwitcher
         hidePersonal
         afterSelectOrganizationUrl="/onboarding"
@@ -133,7 +151,7 @@ function Access({ children }: { children: ReactNode }) {
       </>
     )
   const workspaceControls = (
-    <div className="flex flex-wrap items-center justify-end gap-4 border-b p-2">
+    <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border-card bg-surface px-4 py-2">
       {orgId && (
         <OrganizationSwitcher
           hidePersonal

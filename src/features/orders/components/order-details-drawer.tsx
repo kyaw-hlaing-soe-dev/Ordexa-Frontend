@@ -135,7 +135,9 @@ export function OrderDetailsDrawer({
                 <p className="text-xs text-[var(--color-muted-text)]">
                   {t('details.telegramHandle')}
                 </p>
-                <p className="font-medium text-[var(--color-brand)]">{order.telegramUsername}</p>
+                <p className="font-medium text-[var(--color-suite-hover)]">
+                  {order.telegramUsername}
+                </p>
               </div>
             ) : null}
           </div>

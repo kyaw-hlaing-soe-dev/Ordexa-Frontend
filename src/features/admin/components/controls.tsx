@@ -1,10 +1,11 @@
+import { StatCard } from '@/shared/components/common/stat-card'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { DataTable, type Column } from '@/shared/components/data-table/data-table'
 import { TablePagination } from '@/shared/components/data-table/table-pagination'
 import { SearchInput } from '@/shared/components/common/search-input'
 import { Button } from '@/shared/components/ui/button'
-import { Badge } from '@/shared/components/ui/badge'
+import { StatusBadge } from '@/shared/components/common/status-badge'
 import { EmptyState } from '@/shared/components/feedback/empty-state'
 import {
   Dialog,
@@ -104,7 +105,9 @@ export function List<T extends { id: string }>({
 }
 export function Status({ active }: { active: boolean }) {
   const { t } = useCopy()
-  return <Badge variant={active ? 'success' : 'danger'}>{t(active ? 'active' : 'suspended')}</Badge>
+  return (
+    <StatusBadge tone={active ? 'suite' : 'danger'} label={t(active ? 'active' : 'suspended')} />
+  )
 }
 export function RecordLink({
   row,
@@ -115,7 +118,7 @@ export function RecordLink({
 }) {
   return (
     <Link
-      className="font-semibold underline-offset-4 hover:underline"
+      className="font-semibold text-[var(--color-suite-hover)] underline-offset-4 hover:text-text-primary hover:underline"
       to={base + '/' + kind + '/' + row.id}
     >
       {row.name}
@@ -196,13 +199,10 @@ export function Period() {
 export function Metrics({ items }: { items: [string, string | number][] }) {
   const { t, lang } = useCopy()
   return (
-    <dl className="grid grid-cols-2 gap-5 border-y py-5 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {items.map(([key, v]) => (
-        <div key={key}>
-          <dt className="type-secondary">{t(key)}</dt>
-          <dd className="mt-1 text-2xl font-semibold tabular-nums">{v.toLocaleString(lang)}</dd>
-        </div>
-      ))}
-    </dl>
+        <StatCard key={key} label={t(key)} value={v.toLocaleString(lang)} />
+      ))}{' '}
+    </div>
   )
 }

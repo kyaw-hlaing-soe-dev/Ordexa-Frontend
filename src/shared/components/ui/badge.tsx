@@ -3,18 +3,26 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/shared/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-ds-md border px-2 py-0.5 text-caption font-medium transition-colors',
+  'inline-flex items-center gap-1.5 rounded-ds-sm border px-2 py-0.5 text-caption font-medium transition-colors',
   {
     variants: {
       variant: {
         neutral:
-          'border-[var(--color-border-card)] bg-[var(--color-surface-shell)] text-[var(--color-label)]',
-        brand: 'border-brand/35 bg-brand/10 text-brand',
-        success: 'border-success/35 bg-success/10 text-success',
-        warning: 'border-warning/35 bg-warning/10 text-warning',
-        danger: 'border-danger/35 bg-danger/10 text-danger',
-        info: 'border-info/35 bg-info/10 text-info',
-        purple: 'border-purple/35 bg-purple/10 text-purple',
+          'border-border-card bg-surface-shell text-text-secondary',
+        brand:
+          'border-brand/25 bg-brand text-on-brand',
+        suite:
+          'border-[var(--color-suite)]/25 bg-[var(--color-brand-soft)] text-[var(--color-suite-hover)]',
+        success:
+          'border-success/25 bg-[var(--color-success-soft)] text-success',
+        warning:
+          'border-warning/25 bg-[var(--color-warning-soft)] text-warning',
+        danger:
+          'border-danger/25 bg-[var(--color-danger-soft)] text-danger',
+        info:
+          'border-info/25 bg-[var(--color-info-soft)] text-info',
+        purple:
+          'border-border-card bg-surface-shell text-text-secondary',
       },
     },
     defaultVariants: {

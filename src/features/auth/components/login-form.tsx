@@ -27,7 +27,7 @@ export function LoginForm() {
 
   return (
     <Card className="w-full max-w-md rounded-ds-xl">
-      <CardHeader>
+      <CardHeader className="space-y-1.5 pb-4">
         <h1 className="type-page">{t('loginTitle')}</h1>
         <CardDescription>{t('loginSubtitle')}</CardDescription>
       </CardHeader>
@@ -38,7 +38,7 @@ export function LoginForm() {
               htmlFor="login-email"
               className="block text-sm font-medium text-[var(--color-label)]"
             >
-              {t('email')}
+              {t('email')} <span className="text-danger">*</span>
             </label>
             <Input
               id="login-email"
@@ -48,7 +48,9 @@ export function LoginForm() {
               aria-invalid={Boolean(errors.email)}
             />
             {errors.email ? (
-              <p className="text-caption text-danger">{errors.email.message}</p>
+              <p role="alert" className="text-caption text-danger">
+                {errors.email.message}
+              </p>
             ) : null}
           </div>
 
@@ -57,7 +59,7 @@ export function LoginForm() {
               htmlFor="login-password"
               className="block text-sm font-medium text-[var(--color-label)]"
             >
-              {t('password')}
+              {t('password')} <span className="text-danger">*</span>
             </label>
             <Input
               id="login-password"
@@ -67,12 +69,17 @@ export function LoginForm() {
               aria-invalid={Boolean(errors.password)}
             />
             {errors.password ? (
-              <p className="text-caption text-danger">{errors.password.message}</p>
+              <p role="alert" className="text-caption text-danger">
+                {errors.password.message}
+              </p>
             ) : null}
           </div>
 
           {loginMutation.isError ? (
-            <p role="alert" className="text-sm text-[var(--color-danger)]">
+            <p
+              role="alert"
+              className="rounded-ds-md border border-danger/30 bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-danger"
+            >
               {isApiError(loginMutation.error)
                 ? loginMutation.error.message
                 : 'Unable to sign in. Please try again.'}

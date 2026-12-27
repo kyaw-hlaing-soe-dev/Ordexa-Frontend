@@ -8,7 +8,7 @@ export function TelegramMascot() {
       <ellipse cx="49" cy="82" rx="24" ry="3" fill="#e2e8f0" />
       <g
         className="telegram-mascot-body"
-        stroke="#111111"
+        stroke="#17212b"
         strokeWidth="3"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -28,7 +28,7 @@ export function TelegramMascot() {
         <circle cx="43" cy="13" r="4" fill="#229ed9" />
         <rect x="16" y="31" width="60" height="15" rx="7" fill="#229ed9" />
         <rect x="22" y="23" width="48" height="31" rx="14" fill="#ffffff" />
-        <rect x="28" y="29" width="36" height="19" rx="9" fill="#111111" stroke="none" />
+        <rect x="28" y="29" width="36" height="19" rx="9" fill="#17212b" stroke="none" />
         <path d="M34 39q3-6 6 0m10 0q3-6 6 0" stroke="#fff" fill="none" />
       </g>
     </svg>
@@ -43,14 +43,14 @@ function SocialIcon({ platform }: { platform: 'tiktok' | 'messenger' | 'facebook
           <path
             d="M20 6v14a6 6 0 1 1-5-6"
             fill="none"
-            stroke="#25f4ee"
+            stroke="#60a5fa"
             strokeWidth="4"
             transform="translate(-1 1)"
           />
           <path
             d="M20 6c0 5 3 7 7 7M20 6v14a6 6 0 1 1-5-6"
             fill="none"
-            stroke="#fe2c55"
+            stroke="#f43f5e"
             strokeWidth="4"
             transform="translate(1)"
           />
@@ -93,7 +93,7 @@ export function TelegramOrderScene({ text }: { text: LandingCopy }) {
             cy="183"
             rx="178"
             ry="115"
-            stroke="#b8e4ce"
+            stroke="#cbd5e1"
             strokeDasharray="3 9"
             transform="rotate(-18 245 183)"
           />
@@ -102,25 +102,25 @@ export function TelegramOrderScene({ text }: { text: LandingCopy }) {
             cy="183"
             rx="125"
             ry="148"
-            stroke="#dceee4"
+            stroke="#e2e8f0"
             strokeDasharray="3 9"
             transform="rotate(32 245 183)"
           />
           <path
             d="M85 80Q175 75 240 180M398 90Q320 85 240 180M85 260Q160 265 240 180"
-            stroke="#94ceb0"
+            stroke="#93c5fd"
             strokeWidth="1.5"
             strokeDasharray="4 6"
           />
           {['tiktok', 'messenger', 'facebook'].map((platform) => (
             <g className={`order-packet order-packet-${platform}`} key={platform}>
-              <rect x="-11" y="-8" width="22" height="16" rx="4" fill="#34d399" stroke="#076344" />
-              <path d="m-7-4 7 5 7-5" stroke="#076344" strokeWidth="1.5" />
+              <rect x="-11" y="-8" width="22" height="16" rx="4" fill="#dbeafe" stroke="#1d4ed8" />
+              <path d="m-7-4 7 5 7-5" stroke="#1d4ed8" strokeWidth="1.5" />
             </g>
           ))}
-          <path d="m379 252 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#34d399" />
-          <circle cx="156" cy="36" r="4" fill="#34d399" />
-          <circle cx="334" cy="305" r="3" fill="#9ce9c6" />
+          <path d="m379 252 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#2563eb" />
+          <circle cx="156" cy="36" r="4" fill="#2563eb" />
+          <circle cx="334" cy="305" r="3" fill="#93c5fd" />
         </svg>
         <div className="social-orbit-node social-orbit-tiktok">
           <span className="social-icon">

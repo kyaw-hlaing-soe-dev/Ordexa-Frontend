@@ -1,12 +1,14 @@
 import { LiveSales } from './live-sales'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Download } from 'lucide-react'
+import { Banknote, Download, PackageCheck, Receipt, ShoppingBag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatWorkspaceDate } from '@/shared/lib/date'
 import { MoneyDisplay } from '@/shared/components/common/money-display'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { StatCard } from '@/shared/components/common/stat-card'
+import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { SalesOverviewPrintReport } from '../components/sales-overview-print-report'
 import { SalesDateRangeFilter } from '../components/sales-date-range-filter'
 import {
@@ -14,6 +16,7 @@ import {
   SalesTransactionsTable,
   TopSellingProducts,
 } from '../components/sales-overview-panels'
+import { PeriodComparison } from '../components/period-comparison'
 import { SalesTrendChart } from '../components/sales-trend-chart'
 import { useSalesDateRange } from '../hooks/use-sales-date-range'
 import { DEV_ONLY_SALES_OVERVIEW_DATA } from '../sales-overview.mock'
@@ -23,13 +26,27 @@ import {
   downloadSalesOverviewCsv,
   salesOverviewExportFilename,
 } from '../sales-overview-export'
-import { filterSalesTransactions, resolveSalesDateBounds } from '../sales-overview-date'
+import {
+  filterSalesTransactions,
+  previousPeriod,
+  resolveSalesDateBounds,
+} from '../sales-overview-date'
 import {
   buildSalesTransactionsCsv,
   downloadSalesTransactionsCsv,
   salesTransactionsExportFilename,
 } from '../sales-transactions-export'
 import { isDemoWorkspace } from '@/shared/constants/app.constants'
+
+function printReport(title: string) {
+  const previousTitle = document.title
+  try {
+    document.title = title
+    window.print()
+  } finally {
+    document.title = previousTitle
+  }
+}
 
 interface SalesOverviewPageProps {
   businessId?: string
@@ -169,15 +186,11 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
   }
 
   const exportPdf = () => {
-    const previousTitle = document.title
     try {
-      document.title = pdfFilename.replace(/\.pdf$/, '')
-      window.print()
+      printReport(pdfFilename.replace(/\.pdf$/, ''))
       setExportFeedback({ kind: 'info', message: t('export.pdfReady') })
     } catch {
       setExportFeedback({ kind: 'error', message: t('export.error') })
-    } finally {
-      document.title = previousTitle
     }
   }
 
@@ -187,26 +200,17 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
         title={t('title')}
         description={t('description')}
         menuButton={menuButton}
-        actions={
-          <div className="rounded-ds-md border border-border-card bg-surface-shell px-2.5 py-1.5 text-xs font-medium text-muted-text">
-            {t('developmentSample')}
-          </div>
-        }
+        actions={<Badge variant="neutral">{t('developmentSample')}</Badge>}
       />
 
       <div className="p-panel md:p-6">
-        <div className="@container mx-auto max-w-6xl space-y-panel">
+        <div className="@container mx-auto max-w-6xl space-y-5">
           {exportFeedback ? (
-            <div
-              role={exportFeedback.kind === 'error' ? 'alert' : 'status'}
-              className={
-                exportFeedback.kind === 'error'
-                  ? 'rounded-ds-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger'
-                  : 'rounded-ds-md border border-success/25 bg-success/5 px-3 py-2 text-sm text-success'
-              }
-            >
-              {exportFeedback.message}
-            </div>
+            <ToastBanner
+              kind={exportFeedback.kind}
+              message={exportFeedback.message}
+              onDismiss={() => setExportFeedback(null)}
+            />
           ) : null}
           <SalesDateRangeFilter
             dateRange={dateRange}
@@ -228,7 +232,7 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
                     role="group"
                     id="sales-overview-export-options"
                     aria-label={t('export.options')}
-                    className="absolute right-0 z-20 mt-1 grid min-w-44 gap-1 rounded-ds-md border border-border-card bg-surface p-1 shadow-panel"
+                    className="absolute right-0 z-20 mt-1 grid min-w-44 gap-1 rounded-ds-md border border-border-card bg-surface p-1 shadow-raised"
                     onKeyDown={(event) => {
                       if (event.key === 'Escape') {
                         setExportMenuOpen(false)
@@ -278,18 +282,22 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
           >
             <StatCard
               label={t('metrics.totalSales')}
+              icon={<Banknote className="size-4" />}
               value={<MoneyDisplay amount={overview.metrics.totalSales} />}
             />
             <StatCard
               label={t('metrics.totalOrders')}
+              icon={<ShoppingBag className="size-4" />}
               value={overview.metrics.totalOrders.toLocaleString(countLocale)}
             />
             <StatCard
               label={t('metrics.averageOrderValue')}
+              icon={<Receipt className="size-4" />}
               value={<MoneyDisplay amount={overview.metrics.averageOrderValue} />}
             />
             <StatCard
               label={t('metrics.productsSold')}
+              icon={<PackageCheck className="size-4" />}
               value={overview.metrics.productsSold.toLocaleString(countLocale)}
             />
           </section>
@@ -298,7 +306,20 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
             {!overview.chartData.length && graph.length > 0 && (
               <h3 className="type-secondary mb-2">{t('chart.emptyTitle')}</h3>
             )}
-            <SalesTrendChart chartData={graph.length ? graph : overview.chartData} />
+            <SalesTrendChart chartData={graph.length ? graph : overview.chartData}>
+              {bounds && graph.length > 0 && (
+                <PeriodComparison
+                  bounds={bounds}
+                  current={String(overview.metrics.totalSales)}
+                  demoSales={String(
+                    buildSalesOverviewReport(DEV_ONLY_SALES_OVERVIEW_DATA.transactions, {
+                      preset: 'custom',
+                      ...previousPeriod(bounds),
+                    }).metrics.totalSales,
+                  )}
+                />
+              )}
+            </SalesTrendChart>
           </section>
 
           <section

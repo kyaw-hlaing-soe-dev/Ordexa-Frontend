@@ -2,7 +2,6 @@ import { TableToolbar } from '@/shared/components/data-table/data-table'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
-import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { getCustomDateRangeError } from '../sales-overview-date'
 import type { SalesDatePreset, SalesDateRange } from '../sales-overview.types'
@@ -14,8 +13,25 @@ interface SalesDateRangeFilterProps {
   actions: ReactNode
 }
 
-const PRESETS: SalesDatePreset[] = ['today', 'week', 'month', 'quarter', 'year', 'custom']
-const TRANSACTION_PRESETS: SalesDatePreset[] = ['today', 'week', 'month', 'year', 'custom']
+const PRESETS: SalesDatePreset[] = [
+  'today',
+  'rolling7',
+  'rolling30',
+  'week',
+  'month',
+  'quarter',
+  'year',
+  'custom',
+]
+const TRANSACTION_PRESETS: SalesDatePreset[] = [
+  'today',
+  'rolling7',
+  'rolling30',
+  'week',
+  'month',
+  'year',
+  'custom',
+]
 
 export function SalesDateRangeFilter({
   dateRange,
@@ -69,39 +85,57 @@ function SalesDateRangeControls({
   return (
     <div className="space-y-4">
       <TableToolbar>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40">
           {showLabel ? (
             <p className="mb-2 text-sm font-semibold text-label">{t('dateRange.label')}</p>
           ) : null}
+          <select
+            className="field-control sm:hidden"
+            aria-label={t(groupLabel ?? 'dateRange.label')}
+            value={dateRange.preset}
+            onChange={(e) => {
+              const preset = presets.find((value) => value === e.target.value)
+              if (preset) onPresetChange(preset)
+            }}
+          >
+            {presets.map((preset) => (
+              <option key={preset} value={preset}>
+                {t('dateRange.presets.' + preset)}
+              </option>
+            ))}
+          </select>
           <div
             role="group"
             aria-label={t(groupLabel ?? 'dateRange.label')}
-            className="flex flex-wrap items-center gap-2"
+            className="hidden max-w-full flex-wrap items-center gap-1 rounded-ds-md border border-border-card bg-surface-shell p-1 sm:inline-flex"
           >
-            {presets.map((preset) => (
-              <Button
-                key={preset}
-                type="button"
-                variant={dateRange.preset === preset ? 'default' : 'outline'}
-                size="sm"
-                className="whitespace-nowrap"
-                aria-pressed={dateRange.preset === preset}
-                onClick={() => onPresetChange(preset)}
-              >
-                {t(`dateRange.presets.${preset}`)}
-              </Button>
-            ))}
+            {presets.map((preset) => {
+              const active = dateRange.preset === preset
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onPresetChange(preset)}
+                  className={
+                    active
+                      ? 'min-h-8 whitespace-nowrap rounded-ds-sm bg-brand px-3 py-1 text-xs font-semibold text-on-brand shadow-panel transition-colors sm:text-sm'
+                      : 'min-h-8 whitespace-nowrap rounded-ds-sm px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-surface hover:text-text-primary sm:text-sm'
+                  }
+                >
+                  {t(`dateRange.presets.${preset}`)}
+                </button>
+              )
+            })}
           </div>
         </div>
-        {actions && <div className="ml-auto max-w-full">{actions}</div>}
+        {actions && <div className="ml-auto max-w-full self-end">{actions}</div>}
       </TableToolbar>
 
       {dateRange.preset === 'custom' ? (
-        <fieldset className="min-w-0">
-          <legend className="mb-1.5 text-sm font-semibold text-label">
-            {t('dateRange.customLegend')}
-          </legend>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <fieldset className="min-w-0 border-t border-border-card pt-3.5">
+          <legend className="sr-only">{t('dateRange.customLegend')}</legend>
+          <div className="grid gap-3 sm:max-w-lg sm:grid-cols-2">
             <label className="min-w-0">
               <span className="mb-1 block text-xs font-medium text-muted-text">
                 {t('dateRange.startDate')}

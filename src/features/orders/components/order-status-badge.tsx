@@ -18,7 +18,7 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const { t } = useTranslation('orders')
   const Icon = icons[status]
   return (
-    <span className="order-state">
+    <span className="order-state" data-state={status}>
       <Icon size={15} aria-hidden />
       {t(`statuses.${status}`)}
     </span>
@@ -27,13 +27,13 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   const { t } = useTranslation('orders')
   return (
-    <span className="text-sm font-medium text-neutral-700">{t(`paymentStatuses.${status}`)}</span>
+    <span className="text-sm font-medium text-text-body">{t(`paymentStatuses.${status}`)}</span>
   )
 }
 export function OrderSourceBadge({ source }: { source: OrderSource }) {
   const { t } = useTranslation('orders')
   return (
-    <span className="text-xs font-normal text-neutral-600">
+    <span className="text-xs font-normal text-text-secondary">
       {t(source === 'Telegram Bot' ? 'sources.telegramBot' : 'sources.manual')}
     </span>
   )
@@ -42,7 +42,7 @@ export function ScreenshotVerificationBadge({ status }: { status: PaymentVerific
   const { t } = useTranslation('orders')
   const Icon = status === 'Verified' ? CircleCheck : status === 'Pending' ? Clock : CircleDashed
   return (
-    <span className="order-state">
+    <span className="order-state" data-state={status}>
       <Icon size={15} aria-hidden />
       {t(
         status === 'Verified'

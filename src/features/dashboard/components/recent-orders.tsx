@@ -2,7 +2,7 @@ import { Table } from '@/shared/components/data-table/table'
 import { ReceiptText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { MoneyDisplay } from '@/shared/components/common/money-display'
-import { Badge } from '@/shared/components/ui/badge'
+import { StatusBadge } from '@/shared/components/common/status-badge'
 import type { RecentOrder } from '../dashboard.types'
 import { DashboardCard } from './dashboard-card'
 
@@ -22,15 +22,15 @@ export function RecentOrders({ orders }: { orders?: RecentOrder[] }) {
       ) : (
         <Table aria-label={t('recent')} className="block w-full @xl:table">
           <thead className="sr-only @xl:not-sr-only">
-            <tr className="*:text-muted-text">
-              <th scope="col" className="pl-0">
+            <tr>
+              <th scope="col" className="pl-2">
                 {t('order')}
               </th>
               <th scope="col">{t('customer')}</th>
               <th scope="col" className="text-right">
                 {t('amount')}
               </th>
-              <th scope="col" className="pr-0 text-right">
+              <th scope="col" className="pr-2 text-right">
                 {t('status')}
               </th>
             </tr>
@@ -39,15 +39,15 @@ export function RecentOrders({ orders }: { orders?: RecentOrder[] }) {
             {orders.slice(0, 5).map((order) => (
               <tr
                 key={order.id}
-                className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b py-3 @max-xl:*:border-0 @max-xl:*:p-0 @xl:table-row"
+                className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b py-3 last:border-b-0 @max-xl:*:border-0 @max-xl:*:p-0 @xl:table-row"
               >
-                <td className="pl-0 font-medium">#{order.id}</td>
+                <td className="pl-2 font-semibold text-text-primary">#{order.id}</td>
                 <td className="wrap-anywhere">{order.customer ?? '—'}</td>
-                <td className="text-right font-medium @max-xl:col-start-1 @max-xl:row-start-2 @max-xl:text-left">
+                <td className="text-right font-medium tabular-nums @max-xl:col-start-1 @max-xl:row-start-2 @max-xl:text-left">
                   {order.amount === null ? '—' : <MoneyDisplay amount={order.amount} />}
                 </td>
-                <td className="col-start-2 row-start-2 pr-0 text-right">
-                  <Badge variant={tones[order.status]}>{t(order.status)}</Badge>
+                <td className="col-start-2 row-start-2 pr-2 text-right">
+                  <StatusBadge tone={tones[order.status]} label={t(order.status)} />
                 </td>
               </tr>
             ))}

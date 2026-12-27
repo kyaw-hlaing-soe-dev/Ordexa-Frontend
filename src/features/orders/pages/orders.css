@@ -1,42 +1,23 @@
-.order-workspace,
-[data-order-dialog],
-.manual-orders {
-  --color-brand: #111;
-  --color-brand-hover: #333;
-  --color-success: #222;
-  --color-danger: #171717;
-  --color-label: #525252;
-  --color-text-body: #171717;
-  --color-muted-text: #616161;
-  --color-surface-shell: #f6f6f6;
-  --color-surface-subtle: #fafafa;
-  --color-row-hover: #f7f7f7;
-  --color-border-control: #737373;
-  --color-border-card: #c5c5c5;
-  accent-color: #111;
-}
 .order-workspace {
-  background: white;
   min-height: 100%;
-  color: #161616;
+  background: var(--color-surface-shell);
 }
-.order-workspace :is(button, input, [role='combobox']) {
-  border-radius: 7px;
-}
-.order-workspace :focus-visible,
-[data-order-dialog] :focus-visible {
-  outline: 2px solid #222;
-  outline-offset: 2px;
+.order-workspace table {
+  background: var(--card);
 }
 .order-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block: 1px solid #dedede;
-  padding-block: 1.35rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
+  padding-inline: 1.25rem;
+  border-radius: var(--radius-ds-lg);
+  padding-block: 1.25rem;
   row-gap: 1.25rem;
 }
 .order-metrics div {
-  padding-inline: clamp(0.6rem, 2vw, 2rem);
+  padding-inline: clamp(0.6rem, 2vw, 1.75rem);
   border-left: 1px solid var(--border);
 }
 .order-metrics div:first-child {
@@ -48,33 +29,39 @@
 }
 .order-metrics dt {
   font-size: 0.85rem;
-  color: #575757;
+  font-weight: 500;
+  color: var(--muted);
 }
 .order-metrics dd {
-  font-size: clamp(1.1rem, 2vw, 1.65rem);
-  font-weight: 600;
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  font-weight: 700;
+  color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-  margin-top: 0.3rem;
+  line-height: 1.35;
+  margin-top: 0.35rem;
   overflow-wrap: anywhere;
 }
 .order-state {
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  font-size: 0.84rem;
-  font-weight: 500;
-  color: #262626;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-suite-hover);
+  background: var(--color-suite-soft);
+  border: 1px solid color-mix(in srgb, var(--color-suite) 25%, transparent);
+  border-radius: var(--radius-ds-sm);
+  padding: 0.2rem 0.5rem;
 }
 .order-workspace th {
-  background: #f5f5f5;
-  color: #555;
+  background: var(--color-surface-shell);
+  color: var(--color-label);
 }
 .order-workspace td {
-  padding-block: 1rem;
+  padding-block: 0.9rem;
 }
 .order-workspace tbody button:hover {
-  background: #eaeaea;
+  background: var(--color-row-hover);
 }
 @container (max-width: 42rem) {
   .order-metrics {
@@ -85,4 +72,35 @@
     border: 0;
     padding-left: 0;
   }
+}
+.order-state[data-state='Delivered'],
+.order-state[data-state='Verified'] {
+  background: var(--color-success-soft);
+  border-color: color-mix(in srgb, var(--color-success) 25%, transparent);
+  color: var(--color-success);
+}
+.order-state[data-state='Pending'] {
+  background: var(--color-warning-soft);
+  border-color: color-mix(in srgb, var(--color-warning) 28%, transparent);
+  color: var(--color-warning);
+}
+.order-state[data-state='Confirmed'] {
+  background: var(--color-info-soft);
+  border-color: color-mix(in srgb, var(--color-info) 28%, transparent);
+  color: var(--color-info);
+}
+.order-state[data-state='Processing'] {
+  background: var(--color-brand-soft);
+  border-color: color-mix(in srgb, var(--color-suite) 28%, transparent);
+  color: var(--color-suite-hover);
+}
+.order-state[data-state='Cancelled'] {
+  background: var(--color-danger-soft);
+  border-color: color-mix(in srgb, var(--color-danger) 28%, transparent);
+  color: var(--color-danger);
+}
+.order-state[data-state='NotRequired'] {
+  background: var(--color-surface-shell);
+  border-color: var(--border);
+  color: var(--muted);
 }

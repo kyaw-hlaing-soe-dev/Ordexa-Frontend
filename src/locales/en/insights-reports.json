@@ -28,6 +28,8 @@
     "endDate": "End date",
     "presets": {
       "today": "Today",
+      "rolling7": "Last 7 days",
+      "rolling30": "Last 30 days",
       "week": "Week",
       "month": "Month",
       "quarter": "Quarter",
@@ -62,7 +64,11 @@
     "period": "Period",
     "table": "View values",
     "line": "Line chart",
-    "bars": "Bar chart"
+    "bars": "Bar chart",
+    "compare": "Compare with previous period",
+    "difference": "Change in net sales",
+    "retry": "Retry comparison",
+    "loading": "Loading sales…"
   },
   "topProducts": {
     "title": "Top-Selling Products",

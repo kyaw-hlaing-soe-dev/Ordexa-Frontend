@@ -27,14 +27,14 @@ function StockFields({ row }: { row: ProductRow }) {
   return (
     <>
       <WarehouseSelect locations={row.warehouses} onChange={setWarehouse} />
-      <div className="grid grid-cols-2 gap-1 rounded-ds-lg bg-surface-shell p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-ds-md border border-border-card bg-surface-shell p-1">
         {(['increase', 'decrease'] as const).map((key, i) => (
           <Button
             key={key}
             type="button"
             aria-pressed={remove === Boolean(i)}
             variant="ghost"
-            className="aria-pressed:bg-surface aria-pressed:shadow-sm"
+            className="aria-pressed:bg-surface aria-pressed:shadow-panel aria-pressed:text-text-primary aria-pressed:ring-1 aria-pressed:ring-[var(--color-suite)]"
             onClick={() => setRemove(Boolean(i))}
           >
             {t(key)}

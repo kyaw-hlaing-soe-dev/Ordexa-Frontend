@@ -178,18 +178,21 @@ export function Usage({ limits = false, shopId }: { limits?: boolean; shopId?: s
           ['cost', all.cost],
         ]}
       />
-      <div className="space-y-3">
+      <div className="space-y-3 rounded-ds-lg border bg-surface p-panel shadow-panel">
         <h2 className="type-subsection">{t('byFeature')}</h2>
         {chart.map(({ f, n }) => (
           <div
             key={f}
-            className="grid grid-cols-[minmax(7rem,1fr)_2fr_auto] items-center gap-3 text-sm"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(2rem,2fr)_auto] items-center gap-3 text-sm"
           >
             <span>
               {t(f)} {!data.settings[f] && <Badge>{t('off')}</Badge>}
             </span>
             <div className="rounded-full bg-surface-shell">
-              <div className="h-2 rounded-full bg-brand" style={{ width: (n / max) * 100 + '%' }} />
+              <div
+                className="h-2 rounded-full bg-[var(--color-suite)]"
+                style={{ width: (n / max) * 100 + '%' }}
+              />
             </div>
             <span>{n}</span>
           </div>

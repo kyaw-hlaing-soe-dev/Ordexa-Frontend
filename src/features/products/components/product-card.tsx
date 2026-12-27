@@ -36,8 +36,8 @@ export function Status({ row }: { row: ProductRow }) {
   const status = stockStatus(row)
   return (
     <Badge
-      className="rounded-full border-transparent px-2.5 py-1"
-      variant={status === 'out' ? 'danger' : status === 'low' ? 'warning' : 'success'}
+      className="px-2.5 py-0.5"
+      variant={status === 'out' ? 'danger' : status === 'low' ? 'warning' : 'suite'}
     >
       <span className="size-1.5 rounded-full bg-current" />
       {t(status)}

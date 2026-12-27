@@ -129,7 +129,7 @@ export function VariantEditor(props: FormProps) {
       </div>
       {variants.map((id, i) => (
         <fieldset
-          className="grid min-w-0 gap-3 rounded-ds-lg border border-border-card bg-surface-shell/60 p-4"
+          className="grid min-w-0 gap-3 rounded-ds-lg border border-border-card bg-surface-shell p-4 focus-within:border-[var(--color-suite)]"
           key={id}
         >
           <div className="flex items-center justify-between">

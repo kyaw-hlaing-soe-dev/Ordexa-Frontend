@@ -29,7 +29,7 @@ export function RegisterPage() {
 
   return (
     <Card className="w-full max-w-md rounded-ds-xl">
-      <CardHeader>
+      <CardHeader className="space-y-1.5 pb-4">
         <h1 className="type-page">{t('registerTitle')}</h1>
         <CardDescription>{t('registerSubtitle')}</CardDescription>
       </CardHeader>
@@ -44,7 +44,7 @@ export function RegisterPage() {
               htmlFor="register-name"
               className="block text-sm font-medium text-[var(--color-label)]"
             >
-              {t('name')}
+              {t('name')} <span className="text-danger">*</span>
             </label>
             <Input
               id="register-name"
@@ -53,7 +53,11 @@ export function RegisterPage() {
               {...register('name')}
               aria-invalid={Boolean(errors.name)}
             />
-            {errors.name ? <p className="text-caption text-danger">{errors.name.message}</p> : null}
+            {errors.name ? (
+              <p role="alert" className="text-caption text-danger">
+                {errors.name.message}
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">
@@ -61,7 +65,7 @@ export function RegisterPage() {
               htmlFor="register-email"
               className="block text-sm font-medium text-[var(--color-label)]"
             >
-              {t('email')}
+              {t('email')} <span className="text-danger">*</span>
             </label>
             <Input
               id="register-email"
@@ -71,7 +75,9 @@ export function RegisterPage() {
               aria-invalid={Boolean(errors.email)}
             />
             {errors.email ? (
-              <p className="text-caption text-danger">{errors.email.message}</p>
+              <p role="alert" className="text-caption text-danger">
+                {errors.email.message}
+              </p>
             ) : null}
           </div>
 
@@ -80,7 +86,7 @@ export function RegisterPage() {
               htmlFor="register-password"
               className="block text-sm font-medium text-[var(--color-label)]"
             >
-              {t('password')}
+              {t('password')} <span className="text-danger">*</span>
             </label>
             <Input
               id="register-password"
@@ -90,12 +96,17 @@ export function RegisterPage() {
               aria-invalid={Boolean(errors.password)}
             />
             {errors.password ? (
-              <p className="text-caption text-danger">{errors.password.message}</p>
+              <p role="alert" className="text-caption text-danger">
+                {errors.password.message}
+              </p>
             ) : null}
           </div>
 
           {registerMutation.isError ? (
-            <p role="alert" className="text-sm text-[var(--color-danger)]">
+            <p
+              role="alert"
+              className="rounded-ds-md border border-danger/30 bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-danger"
+            >
               {isApiError(registerMutation.error)
                 ? registerMutation.error.message
                 : 'Unable to create account. Please try again.'}
@@ -106,10 +117,10 @@ export function RegisterPage() {
             {t('createAccount')}
           </Button>
 
-          <div className="pt-2 text-sm text-[var(--color-muted-text)]">
+          <div className="border-t border-border-card pt-3 text-sm text-[var(--color-muted-text)]">
             <Link
               to="/login"
-              className="text-brand font-medium underline underline-offset-4 hover:text-brand-hover"
+              className="font-medium text-[var(--color-suite-hover)] underline underline-offset-4 hover:text-text-primary"
             >
               {t('signIn')}
             </Link>

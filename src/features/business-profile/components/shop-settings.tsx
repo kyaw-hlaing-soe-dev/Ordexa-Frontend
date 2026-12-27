@@ -1,15 +1,20 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CreditCard, Globe, Hash, Truck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
+import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { ErrorState } from '@/shared/components/feedback/error-state'
-import { LoadingState } from '@/shared/components/feedback/loading-state'
+import { LoadingSkeleton } from '@/shared/components/feedback/loading-skeleton'
+import { ToastBanner } from '@/shared/components/feedback/toast-banner'
+import { cn } from '@/shared/lib/utils'
 import { businessKeys } from '../api/business.keys'
 import {
   listShopSettingsWarehouses,
   loadShopSettings,
   saveShopSettings,
-  type ShopSettings,
+  type ShopSettings as ShopSettingsValue,
 } from '../api/shop-settings'
 
 const methods = [
@@ -34,16 +39,20 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
     queryFn: () => listShopSettingsWarehouses(businessId),
     staleTime: 30_000,
   })
-  const [localDraft, setLocalDraft] = useState<ShopSettings | null>(null)
+  const [localDraft, setLocalDraft] = useState<ShopSettingsValue | null>(null)
+  const [savedNotice, setSavedNotice] = useState(false)
   const draft = localDraft ?? query.data ?? null
+
   const mutation = useMutation({
-    mutationFn: (value: ShopSettings) => saveShopSettings(businessId, value),
+    mutationFn: (value: ShopSettingsValue) => saveShopSettings(businessId, value),
     onSuccess: (value) => {
       client.setQueryData(businessKeys.settings(businessId), value)
-      setLocalDraft({ ...value, paymentMethods: [...value.paymentMethods] })
+      setLocalDraft(null)
+      setSavedNotice(true)
     },
   })
-  if (query.isPending || warehouses.isPending) return <LoadingState label={t('settingsLoading')} />
+
+  if (query.isPending || warehouses.isPending) return <LoadingSkeleton rows={5} />
   if (query.isError || warehouses.isError || !draft)
     return (
       <ErrorState
@@ -53,108 +62,177 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
         onRetry={() => void Promise.all([query.refetch(), warehouses.refetch()])}
       />
     )
+
+  const updateDraft = (next: ShopSettingsValue) => {
+    setSavedNotice(false)
+    setLocalDraft(next)
+  }
+
+  const isDirty =
+    localDraft !== null && JSON.stringify(localDraft) !== JSON.stringify(query.data)
+
   const toggleMethod = (method: (typeof methods)[number]) => {
     const paymentMethods = draft.paymentMethods.includes(method)
       ? draft.paymentMethods.filter((item) => item !== method)
       : [...draft.paymentMethods, method]
-    if (paymentMethods.length) setLocalDraft({ ...draft, paymentMethods })
+    if (paymentMethods.length) updateDraft({ ...draft, paymentMethods })
   }
+
+  const prefixPreview = `${draft.orderPrefix || 'ORD'}-2026-0001`
+
   return (
-    <section className="space-y-panel rounded-ds-lg border border-border-card bg-surface p-panel md:p-6">
-      <h2 className="type-card">{t('shopOperations')}</h2>
-      <fieldset disabled={!canEdit || mutation.isPending} className="space-y-panel">
-        <legend className="font-semibold">{t('paymentMethods')}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {methods.map((method) => (
-            <label
-              key={method}
-              className="flex min-h-control items-center gap-3 rounded-ds-md border border-border-card px-3"
-            >
-              <input
-                type="checkbox"
-                checked={draft.paymentMethods.includes(method)}
-                onChange={() => toggleMethod(method)}
+    <div className="space-y-5">
+      {savedNotice && (
+        <ToastBanner
+          kind="success"
+          message={t('settingsSaved')}
+          onDismiss={() => setSavedNotice(false)}
+        />
+      )}
+      {mutation.isError && <ToastBanner kind="error" message={t('settingsSaveError')} />}
+
+      <fieldset disabled={!canEdit || mutation.isPending} className="space-y-5 border-0 p-0">
+        {/* Payment methods */}
+        <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+          <div className="flex items-center gap-2 border-b border-border-card pb-3">
+            <CreditCard size={17} className="text-[var(--color-suite)]" aria-hidden />
+            <h2 className="text-base font-semibold text-text-primary">{t('paymentMethods')}</h2>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {methods.map((method) => {
+              const checked = draft.paymentMethods.includes(method)
+              return (
+                <label
+                  key={method}
+                  className={cn(
+                    'flex min-h-12 cursor-pointer items-center gap-3 rounded-ds-md border px-3.5 py-2.5 text-sm font-medium transition-colors',
+                    checked
+                      ? 'border-[var(--color-suite)] bg-brand-soft text-text-primary'
+                      : 'border-border-card bg-surface text-text-body hover:bg-surface-shell',
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleMethod(method)}
+                    className="size-4 shrink-0 accent-[var(--color-suite)]"
+                  />
+                  <span>
+                    {method === 'KPay'
+                      ? 'KBZPay'
+                      : method === 'Bank Transfer'
+                        ? t('bankTransfer')
+                        : method}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </WorkspaceCard>
+
+        {/* Delivery & fees */}
+        <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+          <div className="flex items-center gap-2 border-b border-border-card pb-3">
+            <Truck size={17} className="text-[var(--color-suite)]" aria-hidden />
+            <h2 className="text-base font-semibold text-text-primary">{t('shopOperations')}</h2>
+          </div>
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-ds-md border border-border-card bg-surface-shell/60 px-4 py-3 text-sm font-medium text-text-primary">
+            <input
+              type="checkbox"
+              checked={draft.deliveryEnabled}
+              onChange={(event) =>
+                updateDraft({ ...draft, deliveryEnabled: event.target.checked })
+              }
+              className="size-4 shrink-0 accent-[var(--color-suite)]"
+            />
+            <span>{t('deliveryEnabled')}</span>
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium text-label">{t('defaultDeliveryFee')} (MMK)</span>
+              <Input
+                type="number"
+                min="0"
+                step="1"
+                value={draft.defaultDeliveryFee}
+                onChange={(event) =>
+                  updateDraft({ ...draft, defaultDeliveryFee: Number(event.target.value) })
+                }
               />
-              {method === 'KPay'
-                ? 'KBZPay'
-                : method === 'Bank Transfer'
-                  ? t('bankTransfer')
-                  : method}
             </label>
-          ))}
-        </div>
-        <label className="flex min-h-control items-center gap-3">
-          <input
-            type="checkbox"
-            checked={draft.deliveryEnabled}
-            onChange={(event) => setLocalDraft({ ...draft, deliveryEnabled: event.target.checked })}
-          />
-          {t('deliveryEnabled')}
-        </label>
-        <label className="block space-y-1">
-          <span>{t('defaultDeliveryFee')} (MMK)</span>
-          <input
-            className="min-h-control w-full rounded-ds-md border border-border-control bg-surface px-3"
-            type="number"
-            min="0"
-            step="1"
-            value={draft.defaultDeliveryFee}
-            onChange={(event) =>
-              setLocalDraft({ ...draft, defaultDeliveryFee: Number(event.target.value) })
-            }
-          />
-        </label>
-        <label className="block space-y-1">
-          <span>{t('defaultWarehouse')}</span>
-          <select
-            className="min-h-control w-full rounded-ds-md border border-border-control bg-surface px-3"
-            value={draft.defaultWarehouseId ?? ''}
-            onChange={(event) =>
-              setLocalDraft({ ...draft, defaultWarehouseId: event.target.value || null })
-            }
-          >
-            <option value="">{t('automaticWarehouse')}</option>
-            {warehouses.data.map((warehouse) => (
-              <option key={warehouse.id} value={warehouse.id}>
-                {warehouse.name}
-                {warehouse.isDefault ? ` · ${t('currentDefault')}` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block space-y-1">
-          <span>{t('orderPrefix')}</span>
-          <input
-            className="min-h-control w-full rounded-ds-md border border-border-control bg-surface px-3 uppercase"
-            maxLength={8}
-            value={draft.orderPrefix}
-            onChange={(event) =>
-              setLocalDraft({
-                ...draft,
-                orderPrefix: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
-              })
-            }
-          />
-        </label>
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium text-label">{t('defaultWarehouse')}</span>
+              <select
+                className="field-control"
+                value={draft.defaultWarehouseId ?? ''}
+                onChange={(event) =>
+                  updateDraft({ ...draft, defaultWarehouseId: event.target.value || null })
+                }
+              >
+                <option value="">{t('automaticWarehouse')}</option>
+                {warehouses.data.map((warehouse) => (
+                  <option key={warehouse.id} value={warehouse.id}>
+                    {warehouse.name}
+                    {warehouse.isDefault ? ` · ${t('currentDefault')}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </WorkspaceCard>
+
+        {/* Order number & regional defaults */}
+        <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+          <div className="flex items-center gap-2 border-b border-border-card pb-3">
+            <Hash size={17} className="text-[var(--color-suite)]" aria-hidden />
+            <h2 className="text-base font-semibold text-text-primary">{t('orderPrefix')}</h2>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium text-label">{t('orderPrefix')}</span>
+              <Input
+                className="uppercase"
+                maxLength={8}
+                value={draft.orderPrefix}
+                onChange={(event) =>
+                  updateDraft({
+                    ...draft,
+                    orderPrefix: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
+                  })
+                }
+              />
+            </label>
+            <div className="flex min-h-control items-center gap-2 rounded-ds-md border border-border-card bg-surface-shell px-3.5 text-sm text-text-secondary">
+              <span className="font-mono font-semibold text-text-primary">{prefixPreview}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 rounded-ds-md border border-border-card bg-surface-shell/60 px-3.5 py-2.5 text-xs text-text-secondary">
+            <Globe size={14} className="shrink-0 text-[var(--color-suite)]" aria-hidden />
+            <span>{t('fixedCurrencyTimezone')}</span>
+          </div>
+        </WorkspaceCard>
       </fieldset>
-      {mutation.isError && (
-        <p role="alert" className="text-danger">
-          {t('settingsSaveError')}
-        </p>
-      )}
-      {mutation.isSuccess && (
-        <p role="status" className="text-success">
-          {t('settingsSaved')}
-        </p>
-      )}
+
       {canEdit && (
-        <div className="flex justify-end">
-          <Button disabled={mutation.isPending} onClick={() => void mutation.mutateAsync(draft)}>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {isDirty && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={mutation.isPending}
+              onClick={() => setLocalDraft(null)}
+            >
+              {t('cancel')}
+            </Button>
+          )}
+          <Button
+            disabled={!isDirty || mutation.isPending}
+            onClick={() => void mutation.mutateAsync(draft)}
+          >
             {t(mutation.isPending ? 'saving' : 'save')}
           </Button>
         </div>
       )}
-      <p className="type-secondary">{t('fixedCurrencyTimezone')}</p>
-    </section>
+    </div>
   )
 }

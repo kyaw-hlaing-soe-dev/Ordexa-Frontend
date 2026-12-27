@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { DEV_ONLY_SALES_OVERVIEW_DATA } from '../sales-overview.mock'
 import {
   filterSalesTransactions,
+  previousPeriod,
   normalizeSalesDatePreset,
   resolveSalesDateBounds,
 } from '../sales-overview-date'
@@ -15,6 +16,8 @@ const range = (preset: SalesDateRange['preset']): SalesDateRange => ({
 })
 
 it.each([
+  ['rolling7', '2026-12-19', '2026-12-25'],
+  ['rolling30', '2026-11-26', '2026-12-25'],
   ['today', '2026-12-25', '2026-12-25'],
   ['week', '2026-12-21', '2026-12-25'],
   ['month', '2026-12-01', '2026-12-25'],
@@ -70,4 +73,11 @@ it('filters an inclusive custom range and returns no records for incomplete or r
       NOW,
     ),
   ).toHaveLength(0)
+})
+
+it('compares equal, non-overlapping periods across leap day', () => {
+  expect(previousPeriod({ startDate: '2024-03-01', endDate: '2024-03-03' })).toEqual({
+    startDate: '2024-02-27',
+    endDate: '2024-02-29',
+  })
 })

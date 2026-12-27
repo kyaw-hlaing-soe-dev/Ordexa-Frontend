@@ -7,7 +7,9 @@ import type {
 } from './sales-overview.types'
 
 export function isSalesDatePreset(value: string | null): value is SalesDatePreset {
-  return ['today', 'week', 'month', 'quarter', 'year', 'custom'].includes(value ?? '')
+  return ['today', 'rolling7', 'rolling30', 'week', 'month', 'quarter', 'year', 'custom'].includes(
+    value ?? '',
+  )
 }
 
 export function normalizeSalesDatePreset(value: string | null): SalesDatePreset | null {
@@ -55,6 +57,8 @@ export function resolveSalesDateBounds(
 
   const today = getYangonDateKey(now)
   if (range.preset === 'today') return { startDate: today, endDate: today }
+  if (range.preset === 'rolling7' || range.preset === 'rolling30')
+    return { startDate: addDays(today, range.preset === 'rolling7' ? -6 : -29), endDate: today }
   if (range.preset === 'week') {
     const [year, month, day] = today.split('-').map(Number)
     const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
@@ -93,4 +97,10 @@ export function filterSalesTransactions(
     const dateKey = getYangonDateKey(transaction.createdAt)
     return dateKey >= bounds.startDate && dateKey <= bounds.endDate
   })
+}
+
+// Both endpoints are inclusive Yangon dates.
+export function previousPeriod({ startDate, endDate }: SalesDateBounds): SalesDateBounds {
+  const days = 1 + (Date.parse(endDate) - Date.parse(startDate)) / 86400000
+  return { startDate: addDays(startDate, -days), endDate: addDays(startDate, -1) }
 }

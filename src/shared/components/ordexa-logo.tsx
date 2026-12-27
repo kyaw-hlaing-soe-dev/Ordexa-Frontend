@@ -8,7 +8,7 @@ export function OrdexaLogo() {
       role="img"
       aria-label="Ordexa"
     >
-      <rect width="100" height="100" rx="24" fill="#000000" />
+      <rect width="100" height="100" rx="24" fill="var(--brand)" />
       <g fill="#FFFFFF">
         <path d="M43 32.2C29.3 30.6 16 40.4 16 55.5C16 68.5 26.3 79 39.5 79C48 79 54.8 75 59.4 68.2L84 32H77.7C74.7 32 72.6 33.2 70.8 35.7L52.5 62.4C49.2 67.7 45 70.6 39.5 70.6C31 70.6 24.4 64 24.4 55.5C24.4 46.7 32.7 39 43 40.8Z" />
         <circle cx="39.4" cy="55.5" r="6.6" />

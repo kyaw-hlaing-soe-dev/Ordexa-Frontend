@@ -88,7 +88,7 @@ export function AdminPage() {
       {isSuccess && (
         <div
           role="status"
-          className="fixed right-4 bottom-4 z-50 rounded-ds-md border bg-surface px-4 py-3 shadow-panel"
+          className="fixed right-4 bottom-4 z-50 rounded-ds-md border border-[var(--color-suite)]/30 bg-surface px-4 py-3 text-sm font-medium text-text-primary shadow-raised"
         >
           {t('saved')}
         </div>

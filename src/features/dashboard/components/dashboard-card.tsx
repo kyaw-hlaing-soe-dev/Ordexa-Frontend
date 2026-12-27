@@ -10,10 +10,15 @@ interface DashboardCardProps {
 
 export function DashboardCard({ title, icon: Icon, children }: DashboardCardProps) {
   return (
-    <WorkspaceCard className="only:col-span-full">
-      <h2 className="type-subsection mb-3 font-bold flex items-center gap-2">
-        <Icon aria-hidden size={20} className="shrink-0 text-text-secondary" />
-        {title}
+    <WorkspaceCard className="only:col-span-full" contentClassName="p-4 sm:p-5">
+      <h2 className="type-subsection mb-3.5 flex items-center gap-2.5 font-semibold text-text-primary">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-ds-sm bg-brand-soft text-[var(--color-suite)]"
+        >
+          <Icon size={16} />
+        </span>
+        <span>{title}</span>
       </h2>
       {children}
     </WorkspaceCard>

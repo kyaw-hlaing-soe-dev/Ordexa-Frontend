@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Check, Menu, Search, Send, ShieldCheck, Snowflake, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  Menu,
+  Search,
+  Send,
+  ShieldCheck,
+  Store,
+  X,
+  Package,
+  Truck,
+} from 'lucide-react'
 import type { Language } from '@/shared/types/common.types'
 import { BrandMark } from '../components/brand-mark'
 import { TelegramOrderScene } from '../components/telegram-mascot'
@@ -11,7 +22,7 @@ function WorkflowPreview({ step, text }: { step: number; text: LandingCopy }) {
   return (
     <div className="flow-preview" aria-label={text.mockLabel}>
       <div className="preview-bar">
-        <Send size={16} aria-hidden="true" />
+        <Send size={15} aria-hidden="true" />
         <strong>{step === 2 ? 'Ordexa Dashboard' : 'Ordexa Telegram Bot'}</strong>
         <span className="preview-dot" />
       </div>
@@ -56,7 +67,7 @@ function WorkflowPreview({ step, text }: { step: number; text: LandingCopy }) {
         <div className="preview-content">
           <span className="preview-label">{text.search}</span>
           <div className="mock-search">
-            <Search size={16} aria-hidden="true" />
+            <Search size={15} aria-hidden="true" />
             <strong>cl</strong>
             <span className="search-caret" />
           </div>
@@ -77,7 +88,7 @@ function WorkflowPreview({ step, text }: { step: number; text: LandingCopy }) {
           </div>
           <div className="mock-save">
             {text.save}
-            <ArrowRight size={16} aria-hidden="true" />
+            <ArrowRight size={15} aria-hidden="true" />
           </div>
         </div>
       )}
@@ -152,7 +163,12 @@ export function LandingPage({
           >
             <a href="#features">{text.features}</a>
             <a href="#questions">{text.questions}</a>
-            <button type="button" onClick={onToggleLanguage} lang={text.switchLangAttr}>
+            <button
+              type="button"
+              className="nav-lang"
+              onClick={onToggleLanguage}
+              lang={text.switchLangAttr}
+            >
               {text.switchLabel}
             </button>
             <Link className="nav-signin" to="/login">
@@ -166,27 +182,27 @@ export function LandingPage({
         <section className="shop-hero">
           <div className="shop-intro">
             <p className="seller-audience">
-              <Snowflake size={18} className="shrink-0" aria-hidden="true" />
+              <Store size={16} className="shrink-0" aria-hidden="true" />
               {text.audience}
             </p>
             <h1>
               {text.headline}
               <br />
-              {text.accent}
+              <span>{text.accent}</span>
             </h1>
             <p className="hero-description">{text.intro}</p>
             <div className="hero-actions">
-              <a className="shop-action" href="#features">
-                {text.start}
-                <ArrowRight size={18} aria-hidden="true" />
-              </a>
               <Link className="shop-action action-dashboard" to="/login">
                 {text.signIn}
-                <ArrowRight size={18} aria-hidden="true" />
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
+              <a className="shop-action" href="#features">
+                {text.start}
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
             </div>
             <p className="seller-channels">
-              TikTok <span>/</span> Facebook <span>/</span> Messenger
+              Telegram <span>·</span> MMK <span>·</span> English / မြန်မာ
             </p>
           </div>
           <TelegramOrderScene text={text} />
@@ -214,8 +230,17 @@ export function LandingPage({
         <section className="value-section">
           <h2>{text.heading}</h2>
           <div className="value-grid">
-            {text.cards.map(([name, title, body]) => (
+            {text.cards.map(([name, title, body], index) => (
               <article key={name}>
+                <span className="value-icon" aria-hidden="true">
+                  {index === 0 ? (
+                    <Send size={20} />
+                  ) : index === 1 ? (
+                    <Package size={20} />
+                  ) : (
+                    <Truck size={20} />
+                  )}
+                </span>
                 <h3>{title}</h3>
                 <p>{body}</p>
               </article>
@@ -238,7 +263,7 @@ export function LandingPage({
           <p>{text.ctaBody}</p>
           <Link className="shop-action action-dashboard" to="/login">
             {text.signIn}
-            <ArrowRight size={18} aria-hidden="true" />
+            <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </section>
       </main>

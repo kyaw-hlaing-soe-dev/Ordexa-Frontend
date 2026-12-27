@@ -1,5 +1,5 @@
 import { ChartColumn, ChartLine } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { groupSales, type Period } from '../sales-periods'
 import { useTranslation } from 'react-i18next'
 import {
@@ -18,7 +18,13 @@ import { formatMmk } from '@/shared/lib/currency'
 import { formatWorkspaceDate } from '@/shared/lib/date'
 import type { SalesOverviewChartPoint } from '../sales-overview.types'
 
-export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPoint[] }) {
+export function SalesTrendChart({
+  chartData,
+  children,
+}: {
+  children?: ReactNode
+  chartData: SalesOverviewChartPoint[]
+}) {
   const { t, i18n } = useTranslation('insightsReports')
   const lang = i18n.resolvedLanguage === 'my' ? 'my' : 'en'
   const [showValues, setShowValues] = useState(false)
@@ -30,16 +36,22 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
     label: formatWorkspaceDate(point.date, lang, 'axis'),
     range: point.end === point.date ? point.date : point.date + ' – ' + point.end,
   }))
+  const totalSales = data.reduce((sum, p) => sum + p.sales, 0)
 
   return (
-    <WorkspaceCard contentClassName="h-full">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <WorkspaceCard contentClassName="h-full p-4 sm:p-5">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="type-card font-semibold">{t('chart.title')}</h2>
-          <p className="type-secondary mt-1">{t('chart.' + period + 'Help')}</p>
+          <h2 className="type-card font-semibold text-text-primary">{t('chart.title')}</h2>
+          <p className="type-secondary mt-0.5">{t('chart.' + period + 'Help')}</p>
+          {data.length > 0 && Number.isSafeInteger(totalSales) ? (
+            <p className="mt-2 text-xl font-bold tracking-tight tabular-nums text-text-primary">
+              {formatMmk(totalSales)}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl border border-border-card p-1">
+          <div className="flex rounded-ds-md border border-border-card bg-surface-shell p-1">
             {[false, true].map((kind) => (
               <button
                 key={String(kind)}
@@ -48,16 +60,16 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                 aria-pressed={bars === kind}
                 aria-label={t(kind ? 'chart.bars' : 'chart.line')}
                 title={t(kind ? 'chart.bars' : 'chart.line')}
-                className="rounded-lg p-2.5 text-muted-text hover:bg-row-hover aria-pressed:bg-brand-soft aria-pressed:text-brand"
+                className="rounded-ds-sm p-2 text-text-secondary transition-colors hover:text-text-primary aria-pressed:bg-surface aria-pressed:text-[var(--color-suite)] aria-pressed:shadow-panel"
               >
-                {kind ? <ChartColumn size={18} /> : <ChartLine size={18} />}
+                {kind ? <ChartColumn size={17} /> : <ChartLine size={17} />}
               </button>
             ))}
           </div>
           <div
             role="group"
             aria-label={t('chart.period')}
-            className="flex max-w-full flex-wrap gap-1 rounded-xl bg-surface-shell p-1"
+            className="flex max-w-full flex-wrap gap-1 rounded-ds-md border border-border-card bg-surface-shell p-1"
           >
             {periods.map((key) => (
               <button
@@ -65,7 +77,7 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                 type="button"
                 onClick={() => setPeriod(key)}
                 aria-pressed={period === key}
-                className="min-h-10 rounded-lg px-3 text-sm font-medium text-text-secondary hover:bg-brand-soft aria-pressed:bg-brand aria-pressed:text-white"
+                className="min-h-8 rounded-ds-sm px-3 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary aria-pressed:bg-brand aria-pressed:font-semibold aria-pressed:text-on-brand sm:text-sm"
               >
                 {t('chart.' + key)}
               </button>
@@ -76,9 +88,15 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
       {data.length ? (
         <>
           <p className="sr-only">{t('chart.accessibleSummary')}</p>
-          <div className="h-64 w-full" role="img" aria-label={t('chart.accessibleSummary')}>
+          <div className="h-72 w-full" role="img" aria-label={t('chart.accessibleSummary')}>
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
+              <ComposedChart data={data} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="ordexaSalesFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-suite)" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="var(--color-suite)" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid
                   vertical={false}
                   stroke="var(--color-border-card)"
@@ -86,10 +104,12 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: 'var(--color-muted-text)', fontSize: 14 }}
+                  tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }}
                   tickLine={false}
                   axisLine={{ stroke: 'var(--color-border-card)' }}
-                  interval="preserveStartEnd"
+                  tickMargin={8}
+                  minTickGap={32}
+                  interval={data.length > 20 ? 3 : data.length > 12 ? 1 : 0}
                 />
                 <YAxis
                   allowDecimals={false}
@@ -100,7 +120,7 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                       maximumFractionDigits: 1,
                     }).format(value)
                   }
-                  tick={{ fill: 'var(--color-muted-text)', fontSize: 14 }}
+                  tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -110,44 +130,63 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                   contentStyle={{
                     borderRadius: 'var(--radius-ds-md)',
                     borderColor: 'var(--color-border-card)',
-                    color: 'var(--color-text-body)',
+                    backgroundColor: 'var(--color-surface)',
+                    boxShadow: 'var(--shadow-raised)',
+                    color: 'var(--color-text-primary)',
+                    fontSize: '0.875rem',
                   }}
-                  labelStyle={{ color: 'var(--color-muted-text)' }}
+                  labelStyle={{ color: 'var(--color-text-secondary)', fontWeight: 600 }}
                 />
                 {bars ? (
                   <Bar
                     dataKey="sales"
                     name={t('chart.salesLabel')}
-                    fill="var(--color-brand)"
-                    radius={[5, 5, 0, 0]}
-                    maxBarSize={56}
+                    fill="var(--color-suite)"
+                    radius={[6, 6, 0, 0]}
+                    maxBarSize={44}
                     isAnimationActive={false}
                   />
                 ) : (
                   <Area
                     isAnimationActive={false}
-                    dot={data.length <= 12 ? { r: 3, fill: 'var(--color-brand)' } : false}
-                    type="linear"
+                    dot={
+                      data.length <= 14
+                        ? {
+                            r: 3.5,
+                            fill: 'var(--color-surface)',
+                            stroke: 'var(--color-suite)',
+                            strokeWidth: 2,
+                          }
+                        : false
+                    }
+                    type="monotone"
                     dataKey="sales"
                     name={t('chart.salesLabel')}
-                    stroke="var(--color-brand)"
+                    stroke="var(--color-suite)"
                     strokeWidth={2.5}
-                    fill="var(--color-brand)"
-                    fillOpacity={0.09}
-                    activeDot={{ r: 5, strokeWidth: 2, fill: 'var(--color-surface)' }}
+                    fill="url(#ordexaSalesFill)"
+                    activeDot={{
+                      r: 5.5,
+                      strokeWidth: 2,
+                      stroke: 'var(--color-suite)',
+                      fill: 'var(--color-surface)',
+                    }}
                   />
-                )}{' '}
+                )}
               </ComposedChart>
             </ResponsiveContainer>
           </div>
+          {children}
           <details
             onToggle={(e) => setShowValues(e.currentTarget.open)}
-            className="mt-3 border-t pt-3"
+            className="mt-4 border-t border-border-card pt-3"
           >
-            <summary className="cursor-pointer font-medium text-brand">{t('chart.table')}</summary>
+            <summary className="cursor-pointer text-sm font-medium text-[var(--color-suite-hover)] hover:underline">
+              {t('chart.table')}
+            </summary>
             {showValues && (
-              <div className="max-h-64 overflow-auto">
-                <table className="w-full text-sm tabular-nums">
+              <div className="mt-3 max-h-64 overflow-auto rounded-ds-md border border-border-card">
+                <table className="workspace-table w-full text-sm tabular-nums">
                   <thead>
                     <tr>
                       <th scope="col">{t('chart.period')}</th>
@@ -160,7 +199,7 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                     {data.map((row) => (
                       <tr key={row.date}>
                         <td>{row.range}</td>
-                        <td className="text-right">{formatMmk(row.sales)}</td>
+                        <td className="text-right font-medium">{formatMmk(row.sales)}</td>
                       </tr>
                     ))}
                   </tbody>

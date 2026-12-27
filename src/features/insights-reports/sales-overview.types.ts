@@ -15,7 +15,8 @@ export interface SalesOverviewTransaction {
   status: SalesOverviewOrderStatus
 }
 
-export type SalesDatePreset = 'today' | 'week' | 'month' | 'quarter' | 'year' | 'custom'
+export type SalesDatePreset =
+  'today' | 'rolling7' | 'rolling30' | 'week' | 'month' | 'quarter' | 'year' | 'custom'
 
 export interface SalesDateRange {
   preset: SalesDatePreset

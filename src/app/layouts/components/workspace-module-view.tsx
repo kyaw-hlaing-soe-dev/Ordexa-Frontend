@@ -1,6 +1,7 @@
+import { PageHeader } from '@/shared/components/common/page-header'
 import { LanguageSettings } from './language-settings'
 import { lazy, Suspense, type ReactNode } from 'react'
-import { BusinessProfilePage, type useBusinessProfile } from '@/features/business-profile'
+import { BusinessProfilePage } from '@/features/business-profile'
 import { DashboardPage, ShopDashboard, WorkspaceModulePage } from '@/features/dashboard'
 import { EmployeesPage } from '@/features/employees'
 import { ShopSettings } from '@/features/business-profile'
@@ -32,9 +33,8 @@ interface WorkspaceModuleViewProps {
   title: string
   lang: 'en' | 'my'
   menuButton: ReactNode
-  liveBusiness?: { id: string; name: string; role: string }
+  liveBusiness?: { id: string; name: string; role: import('@/features/auth').BusinessRole }
   currentUserId?: string
-  demoShop?: NonNullable<ReturnType<typeof useBusinessProfile>['data']>
 }
 
 export function WorkspaceModuleView({
@@ -45,31 +45,31 @@ export function WorkspaceModuleView({
   menuButton,
   liveBusiness,
   currentUserId,
-  demoShop,
 }: WorkspaceModuleViewProps) {
   switch (module) {
     case 'settings':
       return (
-        <div className="mx-auto max-w-6xl space-y-6">
-          <h1 className="type-page">{title}</h1>
-          <LanguageSettings />
-          {liveBusiness && (
-            <ShopSettings businessId={liveBusiness.id} canEdit={liveBusiness.role === 'OWNER'} />
-          )}
-        </div>
+        <>
+          <PageHeader title={title} actions={null} menuButton={menuButton} />
+          <div className="mx-auto max-w-5xl space-y-5 p-panel md:p-6">
+            <LanguageSettings />
+            {liveBusiness && (
+              <ShopSettings businessId={liveBusiness.id} canEdit={liveBusiness.role === 'OWNER'} />
+            )}
+          </div>
+        </>
       )
 
     case 'dashboard':
       return liveBusiness ? (
         <ShopDashboard
           businessId={liveBusiness.id}
-          shop={{ name: liveBusiness.name, logo: '' }}
           title={title}
           menuButton={menuButton}
           lang={lang}
         />
       ) : (
-        <DashboardPage shop={demoShop} title={title} menuButton={menuButton} lang={lang} />
+        <DashboardPage title={title} menuButton={menuButton} lang={lang} />
       )
 
     case 'products':
@@ -115,7 +115,16 @@ export function WorkspaceModuleView({
           menuButton={menuButton}
         />
       ) : (
-        <WorkspaceModulePage title={title} />
+        <>
+          <PageHeader title={title} menuButton={menuButton} actions={null} />
+          <div className="mx-auto max-w-6xl p-panel md:p-6">
+            <p className="rounded-ds-lg border border-border-card bg-surface p-6 text-text-secondary shadow-panel">
+              {lang === 'en'
+                ? 'Sign in as a shop owner to invite staff and manage their access.'
+                : 'ဝန်ထမ်းများ ဖိတ်ခေါ်ပြီး လုပ်ပိုင်ခွင့်များ စီမံရန် ဆိုင်ပိုင်ရှင်အဖြစ် ဝင်ပါ။'}
+            </p>
+          </div>
+        </>
       )
 
     case 'profile':
