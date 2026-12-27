@@ -77,6 +77,18 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
   }, [exportMenuOpen])
 
   const bounds = resolveSalesDateBounds(dateRange)
+  const dailySales = new Map(overview.chartData.map((point) => [point.date, point.sales]))
+  const graph = []
+  if (bounds) {
+    const start = Date.parse(bounds.startDate)
+    const end = Date.parse(bounds.endDate)
+    if (end - start <= 366 * 86400000) {
+      for (let day = start; day <= end; day += 86400000) {
+        const date = new Date(day).toISOString().slice(0, 10)
+        graph.push({ date, sales: dailySales.get(date) ?? 0 })
+      }
+    }
+  }
   const rangeLabel = bounds
     ? bounds.startDate === bounds.endDate
       ? formatWorkspaceDate(bounds.startDate, lang)
@@ -283,7 +295,10 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
           </section>
 
           <section aria-label={t('chart.title')}>
-            <SalesTrendChart chartData={overview.chartData} />
+            {!overview.chartData.length && graph.length > 0 && (
+              <h3 className="type-secondary mb-2">{t('chart.emptyTitle')}</h3>
+            )}
+            <SalesTrendChart chartData={graph.length ? graph : overview.chartData} />
           </section>
 
           <section

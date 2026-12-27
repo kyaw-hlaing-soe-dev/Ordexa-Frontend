@@ -201,7 +201,7 @@ function Results({
     points.push({ date, sales: Number(series.get(date) ?? 0) })
   }
   const canChart =
-    r.orders > 0 && Number.isSafeInteger(points.reduce((sum, p) => sum + Math.abs(p.sales), 0))
+    points.length > 0 && Number.isSafeInteger(points.reduce((sum, p) => sum + Math.abs(p.sales), 0))
   return (
     <>
       <p className="type-secondary">
@@ -237,16 +237,17 @@ function Results({
       </p>
       <div className="grid gap-panel @5xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="min-w-0">
+          {!r.orders && (
+            <p className="mb-2 type-secondary" role="status">
+              {l('No deliveries match these filters.', 'ဤစစ်ထုတ်မှုနှင့် ကိုက်ညီသော ပို့ပြီးအော်ဒါ မရှိပါ။')}
+            </p>
+          )}
           {canChart ? (
             <SalesTrendChart chartData={points} />
           ) : (
-            <WorkspaceCard>
-              <p role="status">
-                {r.orders
-                  ? l('See the daily table for exact amounts.', 'နေ့စဉ်ဇယားတွင် ပမာဏအတိအကျကြည့်ပါ။')
-                  : l('No deliveries match these filters.', 'ဤစစ်ထုတ်မှုနှင့် ကိုက်ညီသော ပို့ပြီးအော်ဒါ မရှိပါ။')}
-              </p>
-            </WorkspaceCard>
+            <p role="status">
+              {l('See the daily table for exact amounts.', 'နေ့စဉ်ဇယားတွင် ပမာဏအတိအကျကြည့်ပါ။')}
+            </p>
           )}
           {!canChart && (
             <details className="mt-2">

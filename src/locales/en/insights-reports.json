@@ -60,7 +60,9 @@
     "weekHelp": "Weeks start on Monday",
     "monthHelp": "Net sales by calendar month",
     "period": "Period",
-    "table": "View values"
+    "table": "View values",
+    "line": "Line chart",
+    "bars": "Bar chart"
   },
   "topProducts": {
     "title": "Top-Selling Products",

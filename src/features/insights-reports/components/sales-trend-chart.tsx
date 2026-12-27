@@ -1,9 +1,11 @@
+import { ChartColumn, ChartLine } from 'lucide-react'
 import { useState } from 'react'
 import { groupSales, type Period } from '../sales-periods'
 import { useTranslation } from 'react-i18next'
 import {
   Area,
-  AreaChart,
+  ComposedChart,
+  Bar,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -20,6 +22,7 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
   const { t, i18n } = useTranslation('insightsReports')
   const lang = i18n.resolvedLanguage === 'my' ? 'my' : 'en'
   const [showValues, setShowValues] = useState(false)
+  const [bars, setBars] = useState(false)
   const [period, setPeriod] = useState<Period>('day')
   const periods = ['day', 'week', 'month'] as const
   const data = groupSales(chartData, period).map((point) => ({
@@ -35,22 +38,39 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
           <h2 className="type-card font-semibold">{t('chart.title')}</h2>
           <p className="type-secondary mt-1">{t('chart.' + period + 'Help')}</p>
         </div>
-        <div
-          role="group"
-          aria-label={t('chart.period')}
-          className="flex max-w-full flex-wrap gap-1 rounded-xl bg-surface-shell p-1"
-        >
-          {periods.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setPeriod(key)}
-              aria-pressed={period === key}
-              className="min-h-10 rounded-lg px-3 text-sm font-medium text-text-secondary hover:bg-brand-soft aria-pressed:bg-brand aria-pressed:text-white"
-            >
-              {t('chart.' + key)}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-xl border border-border-card p-1">
+            {[false, true].map((kind) => (
+              <button
+                key={String(kind)}
+                type="button"
+                onClick={() => setBars(kind)}
+                aria-pressed={bars === kind}
+                aria-label={t(kind ? 'chart.bars' : 'chart.line')}
+                title={t(kind ? 'chart.bars' : 'chart.line')}
+                className="rounded-lg p-2.5 text-muted-text hover:bg-row-hover aria-pressed:bg-brand-soft aria-pressed:text-brand"
+              >
+                {kind ? <ChartColumn size={18} /> : <ChartLine size={18} />}
+              </button>
+            ))}
+          </div>
+          <div
+            role="group"
+            aria-label={t('chart.period')}
+            className="flex max-w-full flex-wrap gap-1 rounded-xl bg-surface-shell p-1"
+          >
+            {periods.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setPeriod(key)}
+                aria-pressed={period === key}
+                className="min-h-10 rounded-lg px-3 text-sm font-medium text-text-secondary hover:bg-brand-soft aria-pressed:bg-brand aria-pressed:text-white"
+              >
+                {t('chart.' + key)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       {data.length ? (
@@ -58,8 +78,12 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
           <p className="sr-only">{t('chart.accessibleSummary')}</p>
           <div className="h-64 w-full" role="img" aria-label={t('chart.accessibleSummary')}>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
-                <CartesianGrid stroke="var(--color-border-card)" strokeDasharray="3 3" />
+              <ComposedChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
+                <CartesianGrid
+                  vertical={false}
+                  stroke="var(--color-border-card)"
+                  strokeDasharray="3 3"
+                />
                 <XAxis
                   dataKey="label"
                   tick={{ fill: 'var(--color-muted-text)', fontSize: 14 }}
@@ -69,8 +93,13 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                 />
                 <YAxis
                   allowDecimals={false}
-                  width={90}
-                  tickFormatter={(value: number) => formatMmk(value, { withCurrency: false })}
+                  width={68}
+                  tickFormatter={(value: number) =>
+                    new Intl.NumberFormat('en', {
+                      notation: 'compact',
+                      maximumFractionDigits: 1,
+                    }).format(value)
+                  }
                   tick={{ fill: 'var(--color-muted-text)', fontSize: 14 }}
                   tickLine={false}
                   axisLine={false}
@@ -85,19 +114,30 @@ export function SalesTrendChart({ chartData }: { chartData: SalesOverviewChartPo
                   }}
                   labelStyle={{ color: 'var(--color-muted-text)' }}
                 />
-                <Area
-                  isAnimationActive={false}
-                  dot={data.length === 1}
-                  type="linear"
-                  dataKey="sales"
-                  name={t('chart.salesLabel')}
-                  stroke="var(--color-brand)"
-                  strokeWidth={2.5}
-                  fill="var(--color-brand)"
-                  fillOpacity={0.09}
-                  activeDot={{ r: 5, strokeWidth: 2, fill: 'var(--color-surface)' }}
-                />
-              </AreaChart>
+                {bars ? (
+                  <Bar
+                    dataKey="sales"
+                    name={t('chart.salesLabel')}
+                    fill="var(--color-brand)"
+                    radius={[5, 5, 0, 0]}
+                    maxBarSize={56}
+                    isAnimationActive={false}
+                  />
+                ) : (
+                  <Area
+                    isAnimationActive={false}
+                    dot={data.length <= 12 ? { r: 3, fill: 'var(--color-brand)' } : false}
+                    type="linear"
+                    dataKey="sales"
+                    name={t('chart.salesLabel')}
+                    stroke="var(--color-brand)"
+                    strokeWidth={2.5}
+                    fill="var(--color-brand)"
+                    fillOpacity={0.09}
+                    activeDot={{ r: 5, strokeWidth: 2, fill: 'var(--color-surface)' }}
+                  />
+                )}{' '}
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
           <details
