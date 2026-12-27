@@ -138,12 +138,7 @@ export function TelegramInbox({
                 >
                   {t('Review', 'စစ်ဆေးရန်')}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPending(d.id)}
-                >
+                <Button type="button" variant="outline" size="sm" onClick={() => setPending(d.id)}>
                   {t('Discard', 'ဖျက်ရန်')}
                 </Button>
               </div>
@@ -170,12 +165,7 @@ export function TelegramInbox({
                 >
                   {t('Confirm', 'အတည်ပြုရန်')}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPending('')}
-                >
+                <Button type="button" variant="outline" size="sm" onClick={() => setPending('')}>
                   {t('Cancel', 'ပယ်ဖျက်ရန်')}
                 </Button>
               </div>

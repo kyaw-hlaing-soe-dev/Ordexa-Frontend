@@ -7,22 +7,15 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        neutral:
-          'border-border-card bg-surface-shell text-text-secondary',
-        brand:
-          'border-brand/25 bg-brand text-on-brand',
+        neutral: 'border-border-card bg-surface-shell text-text-secondary',
+        brand: 'border-brand/25 bg-brand text-on-brand',
         suite:
           'border-[var(--color-suite)]/25 bg-[var(--color-brand-soft)] text-[var(--color-suite-hover)]',
-        success:
-          'border-success/25 bg-[var(--color-success-soft)] text-success',
-        warning:
-          'border-warning/25 bg-[var(--color-warning-soft)] text-warning',
-        danger:
-          'border-danger/25 bg-[var(--color-danger-soft)] text-danger',
-        info:
-          'border-info/25 bg-[var(--color-info-soft)] text-info',
-        purple:
-          'border-border-card bg-surface-shell text-text-secondary',
+        success: 'border-success/25 bg-[var(--color-success-soft)] text-success',
+        warning: 'border-warning/25 bg-[var(--color-warning-soft)] text-warning',
+        danger: 'border-danger/25 bg-[var(--color-danger-soft)] text-danger',
+        info: 'border-info/25 bg-[var(--color-info-soft)] text-info',
+        purple: 'border-border-card bg-surface-shell text-text-secondary',
       },
     },
     defaultVariants: {

@@ -25,7 +25,7 @@ export function BusinessSummary({ summary }: { summary?: Summary }) {
             <dl className="flex h-full flex-col justify-between gap-3">
               <dt className="type-secondary flex items-center justify-between gap-2 font-medium">
                 <span>{t(key)}</span>
-                  <span
+                <span
                   aria-hidden="true"
                   className="inline-flex size-8 shrink-0 items-center justify-center rounded-ds-md border border-[var(--color-suite)]/20 bg-[var(--color-suite-soft)] text-[var(--color-suite)]"
                 >

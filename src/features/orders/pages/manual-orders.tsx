@@ -1,7 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ClipboardList, Download, Plus, RefreshCw, SlidersHorizontal } from 'lucide-react'
+import {
+  ArrowLeft,
+  ClipboardList,
+  Download,
+  Plus,
+  RefreshCw,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { SearchInput } from '@/shared/components/common/search-input'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
@@ -200,10 +207,7 @@ export function ManualOrders({
         {orders.isError || products.isError || warehouses.isError || settings.isError ? (
           <ErrorState
             title={t('Could not load shop data', 'အချက်အလက် ဖွင့်မရပါ')}
-            description={t(
-              'Could not load shop data. Refresh to retry.',
-              'ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။',
-            )}
+            description={t('Could not load shop data. Refresh to retry.', 'ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။')}
             retryLabel={t('Retry', 'ထပ်ကြိုးစားရန်')}
             onRetry={() => void client.invalidateQueries({ queryKey: scope })}
           />
@@ -292,7 +296,11 @@ export function ManualOrders({
                 <details className="rounded-ds-md border border-border-card bg-surface-shell/60 px-3 py-2 text-sm">
                   <summary className="flex min-h-8 cursor-pointer items-center justify-between gap-2 font-medium text-text-primary">
                     <span className="inline-flex items-center gap-2">
-                      <SlidersHorizontal size={14} className="text-[var(--color-suite)]" aria-hidden />
+                      <SlidersHorizontal
+                        size={14}
+                        className="text-[var(--color-suite)]"
+                        aria-hidden
+                      />
                       {t('Dates, balances & export', 'ရက်စွဲ၊ ငွေစာရင်းနှင့် ဖိုင်ထုတ်ရန်')}
                       {(start || end) && (
                         <span className="size-1.5 rounded-full bg-[var(--color-suite)]" />

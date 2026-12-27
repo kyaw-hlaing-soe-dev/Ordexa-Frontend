@@ -68,8 +68,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
     setLocalDraft(next)
   }
 
-  const isDirty =
-    localDraft !== null && JSON.stringify(localDraft) !== JSON.stringify(query.data)
+  const isDirty = localDraft !== null && JSON.stringify(localDraft) !== JSON.stringify(query.data)
 
   const toggleMethod = (method: (typeof methods)[number]) => {
     const paymentMethods = draft.paymentMethods.includes(method)
@@ -140,9 +139,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
             <input
               type="checkbox"
               checked={draft.deliveryEnabled}
-              onChange={(event) =>
-                updateDraft({ ...draft, deliveryEnabled: event.target.checked })
-              }
+              onChange={(event) => updateDraft({ ...draft, deliveryEnabled: event.target.checked })}
               className="size-4 shrink-0 accent-[var(--color-suite)]"
             />
             <span>{t('deliveryEnabled')}</span>

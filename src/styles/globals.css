@@ -321,7 +321,7 @@
 .workspace-table thead tr:first-child th:last-child {
   border-start-end-radius: var(--radius-ds-md);
 }
-  .workspace-table th {
+.workspace-table th {
   background: var(--color-surface-shell);
   color: var(--color-text-secondary);
   font-size: 0.78125rem;

@@ -4,8 +4,7 @@ import { cn } from '@/shared/lib/utils'
 export type ToastKind = 'success' | 'info' | 'warning' | 'error'
 
 const styles: Record<ToastKind, string> = {
-  success:
-    'border-success/25 bg-[var(--color-success-soft)] text-success',
+  success: 'border-success/25 bg-[var(--color-success-soft)] text-success',
   info: 'border-info/25 bg-[var(--color-info-soft)] text-info',
   warning: 'border-warning/25 bg-[var(--color-warning-soft)] text-warning',
   error: 'border-danger/25 bg-[var(--color-danger-soft)] text-danger',

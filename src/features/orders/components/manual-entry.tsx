@@ -246,7 +246,11 @@ export function ManualEntry({
             </div>
 
             {(busy || message) && (
-              <p role="status" aria-live="polite" className="text-xs font-medium text-text-secondary">
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-xs font-medium text-text-secondary"
+              >
                 {busy ? t('Looking up…', 'ရှာနေသည်…') : message}
               </p>
             )}

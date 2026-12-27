@@ -152,7 +152,9 @@ export function ManualDetail({
       <dl className="space-y-2 rounded-ds-md border border-border-card bg-surface-shell/60 p-4 text-sm tabular-nums">
         <div className="flex items-center justify-between">
           <dt className="text-text-secondary">{t('Subtotal', 'ပစ္စည်းတန်ဖိုး')}</dt>
-          <dd className="font-medium text-text-primary">{Number(o.subtotal).toLocaleString()} MMK</dd>
+          <dd className="font-medium text-text-primary">
+            {Number(o.subtotal).toLocaleString()} MMK
+          </dd>
         </div>
         {Number(o.discount) > 0 && (
           <div className="flex items-center justify-between">
@@ -218,9 +220,7 @@ export function ManualDetail({
                 image,
               })
             } catch {
-              setError(
-                t('Use a smaller, clear screenshot (up to 8 MB).', '၈ MB အောက်ပုံကို သုံးပါ'),
-              )
+              setError(t('Use a smaller, clear screenshot (up to 8 MB).', '၈ MB အောက်ပုံကို သုံးပါ'))
             } finally {
               setUploading(false)
             }
@@ -339,11 +339,7 @@ export function ManualDetail({
           <div className="flex flex-wrap gap-2">
             {pending &&
               (cod || paid) &&
-              button(
-                'confirm',
-                t('Confirm and deduct stock', 'အတည်ပြုပြီး လက်ကျန်နုတ်မည်'),
-                'default',
-              )}
+              button('confirm', t('Confirm and deduct stock', 'အတည်ပြုပြီး လက်ကျန်နုတ်မည်'), 'default')}
             {pending && paid && !s.waiting && button('wait', t('Wait for restock', 'ပစ္စည်းစောင့်မည်'))}
             {o.orderStatus === 'Confirmed' &&
               button('pack', t('Mark packed', 'ထုပ်ပိုးပြီး'), 'default')}
@@ -424,7 +420,10 @@ export function ManualDetail({
                     </legend>
                     <div className="grid grid-cols-2 gap-3">
                       {['good', 'bad'].map((k) => (
-                        <label key={k} className="space-y-1 text-xs font-medium text-text-secondary">
+                        <label
+                          key={k}
+                          className="space-y-1 text-xs font-medium text-text-secondary"
+                        >
                           <span>
                             {k === 'good' ? t('Sellable', 'ရောင်းနိုင်') : t('Damaged', 'ပျက်စီး')}
                           </span>
@@ -580,9 +579,13 @@ export function ManualDetail({
               </div>
               <p className="mt-0.5 text-xs tabular-nums text-text-secondary">
                 {new Date(e.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' })}
-                {[e.data.reason, e.data.reference, e.data.amount, e.data.courier, e.data.tracking]
-                  .filter(Boolean)
-                  .length > 0 &&
+                {[
+                  e.data.reason,
+                  e.data.reference,
+                  e.data.amount,
+                  e.data.courier,
+                  e.data.tracking,
+                ].filter(Boolean).length > 0 &&
                   ' · ' +
                     [
                       e.data.reason,

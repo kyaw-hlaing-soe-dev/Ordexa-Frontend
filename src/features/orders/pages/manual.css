@@ -39,7 +39,8 @@
   background: var(--color-success-soft);
 }
 
-.manual-orders .stage:is([data-stage='Cancelled'], [data-stage='failed'], [data-stage='inspected']) {
+.manual-orders
+  .stage:is([data-stage='Cancelled'], [data-stage='failed'], [data-stage='inspected']) {
   color: var(--color-danger);
   border-color: color-mix(in srgb, var(--color-danger) 28%, transparent);
   background: var(--color-danger-soft);

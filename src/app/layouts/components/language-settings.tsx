@@ -9,14 +9,18 @@ export function LanguageSettings() {
     <section className="rounded-ds-lg border border-border-card bg-surface p-5 shadow-panel md:p-6">
       <fieldset className="space-y-4">
         <div className="space-y-1">
-          <legend className="text-base font-semibold text-text-primary">{t('displayLanguage')}</legend>
+          <legend className="text-base font-semibold text-text-primary">
+            {t('displayLanguage')}
+          </legend>
           <p className="type-secondary">{t('languagePreferenceHint')}</p>
         </div>
         <div className="grid gap-3 sm:max-w-lg sm:grid-cols-2">
-          {([
-            { code: 'my', label: 'မြန်မာ', hint: 'Myanmar Unicode' },
-            { code: 'en', label: 'English', hint: 'English UI' },
-          ] as const).map(({ code, label, hint }) => (
+          {(
+            [
+              { code: 'my', label: 'မြန်မာ', hint: 'Myanmar Unicode' },
+              { code: 'en', label: 'English', hint: 'English UI' },
+            ] as const
+          ).map(({ code, label, hint }) => (
             <label
               key={code}
               lang={code}

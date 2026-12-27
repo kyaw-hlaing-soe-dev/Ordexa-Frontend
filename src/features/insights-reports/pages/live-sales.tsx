@@ -182,7 +182,11 @@ const statIcons = [
   <RotateCcw key="refunds" className="size-4" />,
 ]
 
-function PaymentBreakdownCard({ report: r, fields, l }: {
+function PaymentBreakdownCard({
+  report: r,
+  fields,
+  l,
+}: {
   report: SalesReport
   fields: string[][]
   l: Translate
@@ -194,7 +198,12 @@ function PaymentBreakdownCard({ report: r, fields, l }: {
   const pct = (value: number) => Math.round((value / sum) * 100)
 
   const segments = [
-    { key: 'digital', label: l('Digital', 'ဒစ်ဂျစ်တယ်'), value: digital, color: 'bg-[var(--color-suite)]' },
+    {
+      key: 'digital',
+      label: l('Digital', 'ဒစ်ဂျစ်တယ်'),
+      value: digital,
+      color: 'bg-[var(--color-suite)]',
+    },
     { key: 'cod', label: l('COD', 'COD'), value: cod, color: 'bg-brand' },
     { key: 'due', label: l('Due', 'ရရန်'), value: due, color: 'bg-warning' },
   ]
@@ -381,10 +390,15 @@ function Results({
 
       {!!r.products.length && (
         <WorkspaceCard contentClassName="p-4 sm:p-5">
-          <h2 className="type-card mb-4 font-semibold text-text-primary">{t('topProducts.title')}</h2>
+          <h2 className="type-card mb-4 font-semibold text-text-primary">
+            {t('topProducts.title')}
+          </h2>
           <div className="grid gap-4 @3xl:grid-cols-2">
             {r.products.map((p, index) => {
-              const share = Math.max(4, Math.round((Number(BigInt(p.sales)) / maxProductSales) * 100))
+              const share = Math.max(
+                4,
+                Math.round((Number(BigInt(p.sales)) / maxProductSales) * 100),
+              )
               return (
                 <div key={p.id} className="space-y-1.5">
                   <div className="flex items-start justify-between gap-3">
@@ -393,7 +407,9 @@ function Results({
                         {index + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className="wrap-anywhere text-sm font-medium text-text-primary">{p.name}</p>
+                        <p className="wrap-anywhere text-sm font-medium text-text-primary">
+                          {p.name}
+                        </p>
                         <p className="text-xs text-text-secondary">
                           {p.units} {l('units', 'ခု')}
                         </p>
@@ -404,7 +420,10 @@ function Results({
                     </span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-shell">
-                    <div className="h-full rounded-full bg-[var(--color-suite)]" style={{ width: `${share}%` }} />
+                    <div
+                      className="h-full rounded-full bg-[var(--color-suite)]"
+                      style={{ width: `${share}%` }}
+                    />
                   </div>
                 </div>
               )

@@ -67,12 +67,7 @@ function LiveTotals({ shop, filter, current }: { shop: string; filter: Filter; c
 function Totals({ current, previous }: { current: string; previous: string }) {
   const { t } = useTranslation('insightsReports')
   const delta = BigInt(current) - BigInt(previous)
-  const deltaTone =
-    delta > 0n
-      ? 'text-success'
-      : delta < 0n
-        ? 'text-danger'
-        : 'text-text-primary'
+  const deltaTone = delta > 0n ? 'text-success' : delta < 0n ? 'text-danger' : 'text-text-primary'
   return (
     <dl className="mt-2.5 flex flex-wrap gap-x-8 gap-y-2 tabular-nums">
       <div>

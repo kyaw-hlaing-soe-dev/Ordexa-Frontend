@@ -30,9 +30,7 @@ export function BusinessIdentity({ profile }: { profile: Profile }) {
           </h2>
           <Badge variant="suite">{t(profile.category)}</Badge>
         </div>
-        {profile.city ? (
-          <p className="text-sm text-text-secondary">{profile.city}</p>
-        ) : null}
+        {profile.city ? <p className="text-sm text-text-secondary">{profile.city}</p> : null}
       </div>
     </WorkspaceCard>
   )

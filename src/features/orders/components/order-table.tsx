@@ -140,10 +140,7 @@ export function OrderTable({
       <div className="grid gap-3 @5xl:hidden">
         {orders.map((order) => {
           return (
-            <WorkspaceCard
-              key={order.id}
-              contentClassName="space-y-3 wrap-anywhere text-sm p-4"
-            >
+            <WorkspaceCard key={order.id} contentClassName="space-y-3 wrap-anywhere text-sm p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <button

@@ -108,12 +108,7 @@ function Products() {
             )}
           </div>
         ))}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => append({ name: '' })}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={() => append({ name: '' })}>
           <Plus size={15} aria-hidden />
           {t('add')}
         </Button>
@@ -238,7 +233,9 @@ export function BusinessProfileForm({
           className="mx-auto max-w-5xl space-y-5 p-panel md:p-6"
           onSubmit={submit}
         >
-          {save.isError && <ToastBanner kind="error" message={t(live ? 'failedServer' : 'failed')} />}
+          {save.isError && (
+            <ToastBanner kind="error" message={t(live ? 'failedServer' : 'failed')} />
+          )}
           {damaged && <ToastBanner kind="warning" message={t('invalid')} />}
 
           <fieldset disabled={busy || isSubmitting} className="min-w-0 space-y-5 border-0 p-0">
@@ -260,7 +257,10 @@ export function BusinessProfileForm({
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <div className="min-w-0 space-y-1.5 [&_input]:scroll-mb-28 [&_textarea]:scroll-mb-28">
-                      <label htmlFor="shop-category" className="block text-sm font-medium text-label">
+                      <label
+                        htmlFor="shop-category"
+                        className="block text-sm font-medium text-label"
+                      >
                         {t('category')}
                         <span className="ml-0.5 text-danger">*</span>
                       </label>

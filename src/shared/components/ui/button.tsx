@@ -8,10 +8,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          'shadow-panel bg-brand text-on-brand hover:bg-brand-hover',
-        accent:
-          'shadow-panel bg-brand text-on-brand hover:bg-brand-hover',
+        default: 'shadow-panel bg-brand text-on-brand hover:bg-brand-hover',
+        accent: 'shadow-panel bg-brand text-on-brand hover:bg-brand-hover',
         destructive: 'bg-danger text-on-brand enabled:hover:brightness-90',
         outline:
           'border border-border-card shadow-panel hover:border-border-control bg-surface text-text-primary hover:bg-surface-shell',
