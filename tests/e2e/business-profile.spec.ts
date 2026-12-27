@@ -28,13 +28,10 @@ for (const lang of ['my', 'en']) {
     await category.click()
     await page.getByRole('option').first().click()
     await page.locator('[name="products.0.name"]').fill('Shirt')
-    await page.locator('form summary').first().click()
     await page.locator('#shop-phone').fill('12')
-    await page.locator('form summary').first().click()
     await save.click()
     await expect(page.locator('#shop-phone')).toBeFocused()
     await page.locator('#shop-phone').fill('၀၉၁၂၃၄၅၆၇၈၉')
-    await page.locator('form summary').last().click()
     await page.locator('#shop-telegram').fill('@cherryshop')
     await page.locator('input[type=file]').setInputFiles({
       name: 'test.png',
@@ -49,10 +46,13 @@ for (const lang of ['my', 'en']) {
     await expect(page.getByRole('heading', { name: 'Cherry' })).toBeVisible()
     await page.reload()
     await expect(page.locator('main img')).toBeVisible()
-    await expect(page.locator('main a')).toHaveAttribute('href', 'https://t.me/cherryshop')
+    await expect(page.locator('main a[href="https://t.me/cherryshop"]')).toHaveAttribute(
+      'href',
+      'https://t.me/cherryshop',
+    )
     await page.setViewportSize({ width: 375, height: 800 })
     await page.screenshot({ path: info.outputPath('profile.png'), fullPage: true })
-    await page.locator('main button').last().click()
+    await page.getByRole('button', { name: lang === 'en' ? 'Edit profile' : 'ပြင်ဆင်မယ်' }).click()
     await name.fill('Changed')
     await page.getByRole('button', { name: lang === 'en' ? 'Cancel' : 'မလုပ်တော့ပါ' }).click()
     await page.getByRole('button', { name: lang === 'en' ? 'Keep editing' : 'ဆက်ပြင်မယ်' }).click()
@@ -62,8 +62,9 @@ for (const lang of ['my', 'en']) {
       .getByRole('button', { name: lang === 'en' ? 'Discard' : 'ဖျက်မယ်', exact: true })
       .click()
     await expect(page.getByRole('heading', { name: 'Cherry' })).toBeVisible()
-    await page.goto('/businesses/demo/dashboard')
-    await expect(page.locator('main').getByText('Cherry')).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Cherry' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Changed' })).toHaveCount(0)
   })
 }
 
@@ -138,6 +139,6 @@ test('keeps a profile draft after a failed write and recovers from a malformed r
  open.onerror=()=>reject(open.error)
  })`)
   await page.reload()
-  await expect(page.getByRole('alert')).toContainText('damaged')
+  await expect(page.getByRole('status').filter({ hasText: 'damaged' })).toBeVisible()
   await expect(name).toHaveValue('')
 })
