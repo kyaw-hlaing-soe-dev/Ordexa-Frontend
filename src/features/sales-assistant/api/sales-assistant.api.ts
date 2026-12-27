@@ -20,6 +20,7 @@ export async function getTelegramConfiguration(businessId: string, signal?: Abor
     `/businesses/${encodeURIComponent(businessId)}/sales-assistant/configuration`,
     { signal },
   )
+  if (response.data === null) return null
   const configuration = configurationSchema.parse(response.data)
   if (configuration.businessId !== businessId)
     throw new Error('Telegram configuration scope did not match the request.')
@@ -45,10 +46,10 @@ const checkSchema = z.object({
     .optional(),
 })
 export type BotCheck = z.infer<typeof checkSchema>
-export async function checkTelegramBot(shop: string, token?: string) {
+export async function checkTelegramBot(shop: string) {
   const response = await apiClient.post<{ data: unknown }>(
     '/businesses/' + encodeURIComponent(shop) + '/sales-assistant/configuration/check',
-    { token },
+    {},
   )
   return checkSchema.parse(response.data)
 }

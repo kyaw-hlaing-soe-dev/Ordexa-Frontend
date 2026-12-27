@@ -45,3 +45,11 @@ Implemented authenticated customer search/detail/create/edit/delete and CSV expo
 - [x] Ship monochrome three-step UI previews and an accessible animated SVG badge respecting reduced motion.
 - [x] Verify responsive Chrome behavior, existing demo navigation, TypeScript, build and landing tests; record repository-wide test/format limitations in the tracker.
 - [ ] Verify the finalized flow against the live Telegram/backend implementation separately from this illustrative landing page.
+
+## Telegram Integration status - 27 December 2026
+
+- [x] Show backend configuration/check status, read-only business ID and webhook path in the existing Telegram Bot page.
+- [x] Show recent API-backed pending drafts with loading, empty, error and retry states; explain that receipt and order-sync history are unavailable.
+- [x] Remove frontend bot-token collection and token payloads; retain backend-only credential checks and existing pairing/enable controls.
+- [x] Cover demo isolation, business mismatch rejection, tenant query separation and English/Myanmar labels.
+- [ ] Publish a backend receipt/order-sync history endpoint and verify real Telegram delivery with an authenticated owner.
