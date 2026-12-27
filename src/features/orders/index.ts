@@ -10,3 +10,4 @@ export type {
   PaymentVerificationStatus,
 } from './types/order.types'
 export { listDemoOrders } from './api/orders.demo'
+export { telegramApi } from './api/telegram'

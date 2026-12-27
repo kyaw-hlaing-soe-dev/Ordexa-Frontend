@@ -1,13 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Send } from 'lucide-react'
+import { Send, CircleCheck, Copy, ArrowRight, Link2, ExternalLink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { isDemoWorkspace } from '@/shared/constants/app.constants'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
 import { ErrorState } from '@/shared/components/feedback/error-state'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
-import { getTelegramConfiguration, updateTelegramConfiguration } from '../api/sales-assistant.api'
+import { telegramApi } from '@/features/orders'
+import {
+  checkTelegramBot,
+  type BotCheck,
+  getTelegramConfiguration,
+  updateTelegramConfiguration,
+} from '../api/sales-assistant.api'
 
 interface Props {
   businessId: string
@@ -15,69 +23,247 @@ interface Props {
   menuButton?: ReactNode
 }
 
-export function SalesAssistantPage({ businessId, title, menuButton }: Props) {
+export function SalesAssistantPage({ businessId: shop, title, menuButton }: Props) {
   const { t } = useTranslation('salesAssistant')
   const client = useQueryClient()
-  const key = ['businesses', businessId, 'sales-assistant', 'configuration'] as const
-  const demo = isDemoWorkspace(businessId)
-  const configuration = useQuery({
+  const key = ['businesses', shop, 'sales-assistant', 'configuration'] as const
+  const demo = isDemoWorkspace(shop)
+  const config = useQuery({
     queryKey: key,
-    queryFn: ({ signal }) => getTelegramConfiguration(businessId, signal),
+    queryFn: ({ signal }) => getTelegramConfiguration(shop, signal),
     enabled: !demo,
     retry: false,
   })
-  const update = useMutation({
-    mutationFn: (enabled: boolean) => updateTelegramConfiguration(businessId, enabled),
-    onSuccess: (value) => client.setQueryData(key, value),
+  const [check, setCheck] = useState<BotCheck>()
+  const [checking, setChecking] = useState(false)
+  const [copied, setCopied] = useState('')
+  const data = config.data
+  const api = telegramApi(shop)
+  const inbox = useQuery({
+    queryKey: ['businesses', shop, 'telegram'],
+    queryFn: api.inbox,
+    enabled: !demo && !!data?.enabled,
+    retry: false,
+    refetchInterval: (q) => (q.state.data?.paired ? false : 5000),
   })
-  const status = demo ? 'demo' : configuration.data?.status
-
+  const pair = useMutation({ mutationFn: api.pair, retry: false })
+  const update = useMutation({
+    mutationFn: (enabled: boolean) => updateTelegramConfiguration(shop, enabled),
+    onSuccess: (value) => {
+      client.setQueryData(key, value)
+      pair.reset()
+      void client.invalidateQueries({ queryKey: ['businesses', shop, 'telegram'] })
+    },
+  })
+  async function verify(token?: string) {
+    setChecking(true)
+    setCheck(undefined)
+    try {
+      const result = await checkTelegramBot(shop, token)
+      setCheck(result)
+      if (token && result.state === 'verified') await config.refetch()
+    } catch {
+      setCheck({ state: 'failed' })
+    } finally {
+      setChecking(false)
+    }
+  }
+  async function copy(value: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(value)
+    } catch {
+      setCopied('failed')
+    }
+  }
+  const enabled = !!data?.enabled && !!data.credentialsConfigured
+  const paired = enabled && inbox.data?.paired
+  const serverSettings =
+    'APP_ENV=development\nTELEGRAM_BUSINESS_ID=' + shop + '\nTELEGRAM_POLLING=true'
+  const orders = '/businesses/' + encodeURIComponent(shop) + '/orders'
   return (
     <>
-      <PageHeader title={title} menuButton={menuButton} actions={null} />
-      <div className="p-panel md:p-6">
-        <div className="mx-auto max-w-3xl space-y-panel">
-          <WorkspaceCard contentClassName="space-y-3">
-            <div className="flex items-center gap-3">
-              <Send aria-hidden="true" className="size-5" />
-              <h2 className="type-subsection font-bold">{t('title')}</h2>
+      <PageHeader
+        title={title}
+        menuButton={menuButton}
+        actions={
+          <span className="rounded-full bg-brand-soft px-3 py-1.5 text-sm font-semibold text-brand-hover">
+            {t(demo ? 'preview' : paired ? 'paired' : enabled ? 'enabled' : 'setup')}
+          </span>
+        }
+      />
+      <div className="mx-auto grid max-w-5xl items-start gap-5 p-panel md:p-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <WorkspaceCard contentClassName="space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-brand-soft p-3 text-brand">
+              <Send aria-hidden size={22} />
             </div>
-            {demo ? (
-              <p className="type-secondary">{t('demo')}</p>
-            ) : configuration.isPending ? (
-              <LoadingState label={t('loading')} />
-            ) : configuration.isError ? (
-              <ErrorState
-                title={t('unavailable')}
-                description={t('retryHelp')}
-                retryLabel={t('retry')}
-                onRetry={() => void configuration.refetch()}
-              />
-            ) : (
-              <>
-                <p role="status" className="type-secondary">
-                  {status ? t(status) : t('unavailable')}
+            <h2 className="type-section">{t('connect')}</h2>
+          </div>
+          {demo ? (
+            <p className="type-secondary">{t('demo')}</p>
+          ) : config.isPending ? (
+            <LoadingState label={t('loading')} />
+          ) : !data ? (
+            <ErrorState
+              title={t('unavailable')}
+              description={t('retryHelp')}
+              retryLabel={t('retry')}
+              onRetry={() => void config.refetch()}
+            />
+          ) : (
+            <>
+              {!data.credentialsConfigured && !data.acceptsToken && (
+                <div className="space-y-3">
+                  <p>{t('server')}</p>
+                  <pre className="rounded-xl bg-surface-shell p-3 text-sm whitespace-pre-wrap break-all select-all">
+                    {serverSettings}
+                  </pre>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" onClick={() => copy(serverSettings)}>
+                      <Copy size={16} />
+                      {t(copied === serverSettings ? 'copied' : 'copy')}
+                    </Button>
+                    <Button disabled={config.isFetching} onClick={() => void config.refetch()}>
+                      {t('refresh')}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {data.acceptsToken && (
+                <form
+                  className="space-y-3"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    const form = e.currentTarget
+                    const token = String(new FormData(form).get('token')).trim()
+                    form.reset()
+                    void verify(token)
+                  }}
+                >
+                  <label className="grid gap-2 font-medium">
+                    {t('token')}
+                    <Input
+                      name="token"
+                      type="password"
+                      autoComplete="off"
+                      required
+                      maxLength={100}
+                      disabled={checking}
+                    />
+                  </label>
+                  <p className="type-secondary">{t('session')}</p>
+                  <Button disabled={checking}>{t(checking ? 'checking' : 'verify')}</Button>
+                </form>
+              )}
+              {data.credentialsConfigured && (
+                <div className="space-y-3">
+                  <p className="type-secondary">{t(data.polling ? 'local' : 'webhook')}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant={check?.state === 'verified' ? 'outline' : 'default'}
+                      disabled={checking}
+                      onClick={() => verify()}
+                    >
+                      {t(checking ? 'checking' : 'verify')}
+                    </Button>
+                    <Button
+                      variant={enabled ? 'outline' : 'default'}
+                      disabled={
+                        update.isPending || checking || (!enabled && check?.state !== 'verified')
+                      }
+                      onClick={() => update.mutate(!enabled)}
+                    >
+                      {t(enabled ? 'disable' : 'enable')}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {check && (
+                <p
+                  role="status"
+                  className={check.state === 'verified' ? 'text-brand' : 'text-danger'}
+                >
+                  {t(check.state)}{' '}
+                  {check.username && (
+                    <a
+                      className="font-semibold underline"
+                      href={'https://t.me/' + check.username}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      @{check.username}
+                    </a>
+                  )}
                 </p>
-                <p className="type-secondary">{t('providerNotice')}</p>
-                {!configuration.data?.credentialsConfigured && (
-                  <p className="type-secondary">{t('configureHelp')}</p>
-                )}
-                {configuration.data?.credentialsConfigured && (
-                  <button
-                    type="button"
-                    className="min-h-control rounded-ds-md border border-border-card px-4 font-medium hover:bg-surface-subtle disabled:opacity-60"
-                    disabled={update.isPending || !configuration.data}
-                    onClick={() => update.mutate(!configuration.data?.enabled)}
-                  >
-                    {configuration.data.enabled ? t('disable') : t('enable')}
-                  </button>
-                )}
-                {update.isError && <p role="alert">{t('saveError')}</p>}
-              </>
-            )}
-          </WorkspaceCard>
-          <p className="type-secondary">{t('privacy')}</p>
-        </div>
+              )}
+              {update.isError && <p role="alert">{t('saveError')}</p>}
+              {enabled && (
+                <div className="space-y-3 border-t pt-5">
+                  <h3 className="flex items-center gap-2 font-semibold">
+                    {paired ? (
+                      <CircleCheck className="text-brand" size={20} />
+                    ) : (
+                      <Link2 size={20} />
+                    )}
+                    {t(paired ? 'paired' : 'link')}
+                  </h3>
+                  {inbox.isError ? (
+                    <Button variant="outline" onClick={() => void inbox.refetch()}>
+                      {t('retry')}
+                    </Button>
+                  ) : paired ? (
+                    <Button asChild>
+                      <a href={orders}>
+                        {t('orders')}
+                        <ArrowRight size={16} />
+                      </a>
+                    </Button>
+                  ) : (
+                    <>
+                      <p className="type-secondary">{t('linkHelp')}</p>
+                      <Button
+                        disabled={pair.isPending || inbox.isPending}
+                        onClick={() => pair.mutate()}
+                      >
+                        {t(pair.data ? 'renew' : 'pair')}
+                      </Button>
+                      {pair.data && (
+                        <div className="space-y-2 rounded-xl bg-brand-soft p-3">
+                          <code className="block break-all select-all">/pair {pair.data.code}</code>
+                          <Button variant="outline" onClick={() => copy('/pair ' + pair.data.code)}>
+                            <Copy size={16} />
+                            {t(copied === '/pair ' + pair.data.code ? 'copied' : 'copy')}
+                          </Button>
+                        </div>
+                      )}
+                      {pair.isError && <p role="alert">{t('saveError')}</p>}
+                    </>
+                  )}
+                </div>
+              )}
+              {copied === 'failed' && <p role="alert">{t('copyHelp')}</p>}
+            </>
+          )}
+        </WorkspaceCard>
+        <WorkspaceCard contentClassName="space-y-4">
+          <h2 className="type-card font-semibold">{t('guide')}</h2>
+          <ol className="list-decimal space-y-4 pl-5 marker:font-bold marker:text-brand">
+            <li>
+              {t('create')}{' '}
+              <a
+                href="https://t.me/BotFather"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand underline"
+              >
+                BotFather <ExternalLink aria-hidden size={14} className="inline" />
+              </a>
+            </li>
+            <li>{t('forward')}</li>
+            <li>{t('approve')}</li>
+          </ol>
+        </WorkspaceCard>
       </div>
     </>
   )

@@ -6,6 +6,8 @@ const configurationSchema = z.object({
   enabled: z.boolean(),
   botUsername: z.string().nullable(),
   credentialsConfigured: z.boolean(),
+  acceptsToken: z.boolean().default(false),
+  polling: z.boolean().default(false),
   status: z.enum(['unavailable', 'configured_unverified', 'disabled']),
   providerVerified: z.literal(false),
   updatedAt: z.string().nullable(),
@@ -33,4 +35,20 @@ export async function updateTelegramConfiguration(businessId: string, enabled: b
   if (configuration.businessId !== businessId)
     throw new Error('Telegram configuration scope did not match the request.')
   return configuration
+}
+
+const checkSchema = z.object({
+  state: z.enum(['verified', 'failed', 'no_webhook', 'webhook_conflict']),
+  username: z
+    .string()
+    .regex(/^[a-zA-Z0-9_]{5,32}$/)
+    .optional(),
+})
+export type BotCheck = z.infer<typeof checkSchema>
+export async function checkTelegramBot(shop: string, token?: string) {
+  const response = await apiClient.post<{ data: unknown }>(
+    '/businesses/' + encodeURIComponent(shop) + '/sales-assistant/configuration/check',
+    { token },
+  )
+  return checkSchema.parse(response.data)
 }

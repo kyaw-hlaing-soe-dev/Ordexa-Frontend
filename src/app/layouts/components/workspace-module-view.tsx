@@ -132,7 +132,12 @@ export function WorkspaceModuleView({
     case 'sales-assistant':
       return (
         <Suspense fallback={<LoadingState label={title} />}>
-          <SalesAssistantPage businessId={businessId} title={title} menuButton={menuButton} />
+          <SalesAssistantPage
+            key={businessId}
+            businessId={businessId}
+            title={title}
+            menuButton={menuButton}
+          />
         </Suspense>
       )
 

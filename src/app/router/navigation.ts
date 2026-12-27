@@ -40,7 +40,7 @@ export const WORKSPACE_GROUPS: readonly WorkspaceGroup[] = [
       { path: 'orders', icon: ShoppingCart, en: 'Orders', my: 'အော်ဒါများ' },
       { path: 'products', icon: Package, en: 'Products & Inventory', my: 'ကုန်ပစ္စည်းနှင့် လက်ကျန်' },
       { path: 'customers', icon: Users, en: 'Customers', my: 'ဖောက်သည်များ' },
-      { path: 'sales-assistant', icon: Bot, en: 'Sales Assistant', my: 'AI အရောင်းလက်ထောက်' },
+      { path: 'sales-assistant', icon: Bot, en: 'Telegram Bot', my: 'Telegram Bot' },
     ],
   },
   {

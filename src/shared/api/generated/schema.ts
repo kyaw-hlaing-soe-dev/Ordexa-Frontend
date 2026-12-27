@@ -1054,6 +1054,22 @@ export interface paths {
         patch: operations["updateSavedMarketingPlan"];
         trace?: never;
     };
+    "/api/v1/businesses/{businessId}/sales-assistant/configuration/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkTelegramBot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessId}/sales-assistant/configuration": {
         parameters: {
             query?: never;
@@ -1302,6 +1318,8 @@ export interface components {
             enabled: boolean;
             botUsername: string | null;
             credentialsConfigured: boolean;
+            acceptsToken: boolean;
+            polling: boolean;
             /** @enum {string} */
             status: "unavailable" | "configured_unverified" | "disabled";
             /** @enum {boolean} */
@@ -6820,6 +6838,88 @@ export interface operations {
                 };
             };
             /** @description Only draft plans can be updated */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            /** Format: uuid */
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    checkTelegramBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Bot identity and delivery configuration check */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            state: "verified" | "failed" | "webhook_conflict" | "no_webhook";
+                            username?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            /** Format: uuid */
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+            /** @description Owner access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            /** Format: uuid */
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+            /** @description Check server settings */
             409: {
                 headers: {
                     [name: string]: unknown;

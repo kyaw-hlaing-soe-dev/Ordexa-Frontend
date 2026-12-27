@@ -42,9 +42,9 @@ describe('DashboardLayout workspace navigation', () => {
     }
     await user.click(screen.getAllByRole('link', { name: 'Sales Overview' })[0])
     expect(await screen.findByRole('heading', { level: 1, name: 'Sales Overview' })).toBeVisible()
-    await user.click(screen.getAllByRole('link', { name: 'Sales Assistant' })[0])
+    await user.click(screen.getAllByRole('link', { name: 'Telegram Bot' })[0])
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Sales Assistant' }),
+      await screen.findByRole('heading', { level: 1, name: 'Telegram Bot' }),
     ).toBeInTheDocument()
     await user.click(screen.getAllByRole('link', { name: 'Products & Inventory' })[0])
     expect(

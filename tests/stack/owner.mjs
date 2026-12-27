@@ -90,6 +90,16 @@ try {
     await expect(page.locator('main')).toBeVisible()
     expect(await page.getByRole('alert').allTextContents()).toEqual([])
   }
+  if (local) {
+    await expect(page.getByRole('heading', { name: 'Telegram Bot', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Get pairing code' }).click()
+    await expect(page.locator('main code')).toHaveText(/^\/pair [a-f0-9]{24}$/)
+    await page.goto(prefix + 'sales-overview')
+    await page.getByRole('button', { name: 'Bar chart' }).click()
+    await expect(page.locator('.recharts-bar')).toBeVisible()
+    await page.getByRole('button', { name: 'Line chart' }).click()
+    await expect(page.locator('.recharts-area')).toBeVisible()
+  }
   const scope = '/api/v1' + new URL(prefix).pathname
   for (const path of [
     'products',
