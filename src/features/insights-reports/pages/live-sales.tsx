@@ -200,6 +200,8 @@ function Results({
     const date = new Date(time).toISOString().slice(0, 10)
     points.push({ date, sales: Number(series.get(date) ?? 0) })
   }
+  const canChart =
+    r.orders > 0 && Number.isSafeInteger(points.reduce((sum, p) => sum + Math.abs(p.sales), 0))
   return (
     <>
       <p className="type-secondary">
@@ -235,7 +237,7 @@ function Results({
       </p>
       <div className="grid gap-panel @5xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          {r.orders && points.every((p) => Number.isSafeInteger(p.sales)) ? (
+          {canChart ? (
             <SalesTrendChart chartData={points} />
           ) : (
             <WorkspaceCard>
@@ -246,19 +248,21 @@ function Results({
               </p>
             </WorkspaceCard>
           )}
-          <details className="mt-2">
-            <summary className="cursor-pointer py-2 font-medium">
-              {l('Daily sales table', 'နေ့စဉ်အရောင်းဇယား')}
-            </summary>
-            <DataTable
-              label={t('chart.title')}
-              rows={points.map((p) => ({ id: p.date, amount: series.get(p.date) ?? '0' }))}
-              columns={[
-                { label: t('transactions.date'), cell: (d) => d.id },
-                { label: t('chart.salesLabel'), numeric: true, cell: (d) => money(d.amount) },
-              ]}
-            />
-          </details>
+          {!canChart && (
+            <details className="mt-2">
+              <summary className="cursor-pointer py-2 font-medium">
+                {l('Daily sales table', 'နေ့စဉ်အရောင်းဇယား')}
+              </summary>
+              <DataTable
+                label={t('chart.title')}
+                rows={points.map((p) => ({ id: p.date, amount: series.get(p.date) ?? '0' }))}
+                columns={[
+                  { label: t('transactions.date'), cell: (d) => d.id },
+                  { label: t('chart.salesLabel'), numeric: true, cell: (d) => money(d.amount) },
+                ]}
+              />
+            </details>
+          )}
         </div>
         <WorkspaceCard contentClassName="space-y-3">
           <h2 className="type-card font-semibold">

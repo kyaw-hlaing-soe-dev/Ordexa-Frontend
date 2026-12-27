@@ -49,7 +49,7 @@ try {
   await staff.getByRole('button', { name: 'New order' }).click()
   await staff.getByLabel('Customer name').fill('Payment test')
   await staff.getByLabel('Phone', { exact: true }).fill('090000002')
-  await staff.getByLabel('Delivery address').fill('Yangon')
+  await staff.getByLabel('Delivery address', { exact: true }).fill('Yangon')
   await staff.getByRole('button', { name: /WEB123/ }).click()
   await staff.getByRole('combobox', { name: 'Payment' }).selectOption('WavePay')
   await staff.getByRole('button', { name: 'Submit for approval' }).click()
@@ -80,6 +80,15 @@ try {
     await page.goto(prefix + 'sales-overview')
     await expect(page.locator('main dd').first()).toHaveText('75,000 MMK')
     await expect(page.locator('main')).toContainText('Cotton shirt')
+    if (lang === 'en') {
+      for (const interval of ['Weekly', 'Monthly', 'Daily']) {
+        await page.getByRole('button', { name: interval, exact: true }).click()
+        await expect(page.getByRole('button', { name: interval, exact: true })).toHaveAttribute(
+          'aria-pressed',
+          'true',
+        )
+      }
+    }
     for (const width of [360, 768, 1280, 1440]) {
       await page.setViewportSize({ width, height: 960 })
       await page.evaluate(() => document.fonts.ready)
@@ -114,6 +123,17 @@ try {
   await expect(page.locator('.order-detail')).toBeVisible()
   const { verifyCustomers } = await import('./customer.mjs')
   await verifyCustomers(page, staff, prefix)
+  await staff.goto(prefix + 'orders')
+  await staff.getByRole('button', { name: /Telegram.*1 draft/ }).click()
+  await staff.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(staff.getByLabel('Customer name')).toHaveValue('Telegram buyer')
+  await expect(staff.getByLabel('Phone', { exact: true })).toHaveValue('09112233445')
+  await expect(staff.getByLabel('Delivery address', { exact: true })).toHaveValue('Yangon')
+  await expect(staff.locator('.checkout-bar')).toContainText('50,000')
+  await staff.getByRole('checkbox', { name: /I checked/ }).check()
+  await staff.getByRole('button', { name: 'Submit for approval' }).click()
+  await expect(staff.locator('.order-detail')).toContainText('Telegram buyer')
+  await expect(staff.getByRole('button', { name: /Telegram.*0 draft/ })).toBeVisible()
 } finally {
   await browser.close()
 }

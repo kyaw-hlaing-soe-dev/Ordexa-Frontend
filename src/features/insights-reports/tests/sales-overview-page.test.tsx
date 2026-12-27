@@ -79,9 +79,7 @@ it('renders the selected period across the Sales Overview sections', () => {
   expect(within(metrics).getByText('43,400 MMK')).toBeVisible()
   expect(within(metrics).getByText('11')).toBeVisible()
 
-  expect(
-    screen.getByRole('img', { name: 'Daily completed sales in the selected date range.' }),
-  ).toBeVisible()
+  expect(screen.getByRole('img', { name: 'Net sales for the selected period.' })).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Top-Selling Products' })).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Order Summary' })).toBeVisible()
   expect(screen.getByText('Completed')).toBeVisible()
@@ -132,9 +130,7 @@ it('updates the overview when its custom date range changes', () => {
   expect(within(metrics).getByText('2')).toBeVisible()
   expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(6)
   expect(screen.getAllByText(/Inle Lotus Scarf/)).not.toHaveLength(0)
-  expect(
-    screen.getByRole('img', { name: 'Daily completed sales in the selected date range.' }),
-  ).toBeVisible()
+  expect(screen.getByRole('img', { name: 'Net sales for the selected period.' })).toBeVisible()
 })
 
 it('keeps transaction filtering independent from overview metrics', () => {

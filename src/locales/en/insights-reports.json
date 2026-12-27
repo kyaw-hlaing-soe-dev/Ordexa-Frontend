@@ -50,9 +50,17 @@
     "title": "Sales Trend",
     "description": "Daily completed sales for the selected dates.",
     "salesLabel": "Sales",
-    "accessibleSummary": "Daily completed sales in the selected date range.",
+    "accessibleSummary": "Net sales for the selected period.",
     "emptyTitle": "No sales in this date range",
-    "emptyDescription": "Choose another date range to view sales activity."
+    "emptyDescription": "Choose another date range to view sales activity.",
+    "day": "Daily",
+    "week": "Weekly",
+    "month": "Monthly",
+    "dayHelp": "Net sales by delivery day",
+    "weekHelp": "Weeks start on Monday",
+    "monthHelp": "Net sales by calendar month",
+    "period": "Period",
+    "table": "View values"
   },
   "topProducts": {
     "title": "Top-Selling Products",
