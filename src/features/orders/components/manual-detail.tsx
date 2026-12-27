@@ -48,7 +48,10 @@ export function ManualDetail({
   return (
     <section className="order-detail">
       <div className="order-split">
-        <small>#{o.orderNumber}</small>
+        <small>
+          #{o.orderNumber}
+          {o.source === 'Telegram Bot' && ' · Telegram'}
+        </small>
         <span className="stage" data-stage={s.shipping ?? o.orderStatus}>
           {label(s.shipping ?? o.orderStatus)}
         </span>

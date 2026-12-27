@@ -1,3 +1,5 @@
+import { readTelegram } from '../utils/telegram'
+import type { TelegramDraft } from '../api/telegram'
 import { customerOrderStatus, addressLabel } from '@/shared/lib/customer-labels'
 import { useEffect, useRef, useState } from 'react'
 import { manualApi, type Contact, type ManualShopSettings, type Product } from '../api/manual'
@@ -8,16 +10,19 @@ export function ManualEntry({
   settings,
   shop,
   submit,
+  draft,
 }: {
   t: Translate
   products: Product[]
   settings: ManualShopSettings
   shop: string
+  draft?: TelegramDraft
   submit: (body: object) => void
 }) {
-  const [phone, setPhone] = useState(''),
-    [name, setName] = useState(''),
-    [address, setAddress] = useState(''),
+  const [suggestions] = useState(() => readTelegram(draft?.messages ?? [], products))
+  const [phone, setPhone] = useState(suggestions.phone),
+    [name, setName] = useState(suggestions.name),
+    [address, setAddress] = useState(suggestions.address),
     [message, setMessage] = useState('')
   const [matches, setMatches] = useState<Contact['matches']>([])
   const [selected, setSelected] = useState<Contact['selected']>(null)
@@ -62,8 +67,14 @@ export function ManualEntry({
         const buyer = result.selected
         setSelected(buyer)
         setName(buyer.name)
-        setAddress(buyer.addresses[0]?.value ?? '')
-        setIndex(buyer.addresses.length ? 0 : -1)
+        setAddress(suggestions.address || (buyer.addresses[0]?.value ?? ''))
+        setIndex(
+          suggestions.address
+            ? buyer.addresses.findIndex((a) => a.value === suggestions.address)
+            : buyer.addresses.length
+              ? 0
+              : -1,
+        )
         setNewBuyer(false)
       } else {
         setMatches(result.matches)
@@ -85,7 +96,7 @@ export function ManualEntry({
     }
   }
   const [search, setSearch] = useState('')
-  const [cart, setCart] = useState<Record<string, number>>({})
+  const [cart, setCart] = useState<Record<string, number>>(suggestions.cart)
   const [discount, setDiscount] = useState(0),
     [fee, setFee] = useState<number | null>(null)
   const deliveryFee = fee ?? settings.defaultDeliveryFee
@@ -99,6 +110,7 @@ export function ManualEntry({
         const paymentMethod = String(data.get('method'))
         if (busy || (!selected && !newBuyer && !(await lookup()))) return
         submit({
+          telegramDraftId: draft?.id,
           customerId: selected?.id ?? null,
           customerVersion: selected?.version,
           addressIndex: index < 0 ? undefined : index,
@@ -110,11 +122,51 @@ export function ManualEntry({
           notes: data.get('notes'),
           paymentMethod,
           paymentStatus: paymentMethod === 'Cash on Delivery' ? 'COD' : 'Prepaid',
-          items: lines.map((p) => ({ productId: p.id, quantity: cart[p.id] })),
+          items: lines.map((p) => ({
+            productId: p.id,
+            quantity: cart[p.id],
+            reviewedPrice: draft ? String(p.price) : undefined,
+          })),
         })
       }}
     >
-      <h2>{t('New order', 'အော်ဒါအသစ်')}</h2>
+      <h2>{draft ? 'Telegram · #' + draft.id.slice(0, 8) : t('New order', 'အော်ဒါအသစ်')}</h2>
+      {draft && (
+        <div className="space-y-2 rounded-xl bg-brand-soft p-4">
+          <strong>{t('Original messages', 'မူရင်းစာများ')}</strong>
+          <div className="max-h-52 overflow-auto whitespace-pre-wrap wrap-anywhere">
+            {draft.messages.map((m, i) => (
+              <p className="border-b border-border-card py-2" key={i}>
+                {m}
+              </p>
+            ))}
+          </div>
+          {(!suggestions.phone || !suggestions.name || !suggestions.address) && (
+            <p className="text-warning">
+              {t('Complete the missing customer details.', 'ဝယ်သူအချက်အလက် ဖြည့်ပါ။')}
+            </p>
+          )}
+          {suggestions.unmatched.length > 0 && (
+            <p className="text-warning">
+              {t('Check items and quantities', 'ပစ္စည်းနှင့် အရေအတွက် စစ်ပါ')} ·{' '}
+              {suggestions.unmatched.join(' · ')}
+            </p>
+          )}
+          {suggestions.prices.length > 0 && (
+            <p className="text-warning">
+              {t('Price differs. Catalogue prices apply.', 'ဈေးနှုန်းကွာနေပါသည်။ ဆိုင်ဈေးကို သုံးထားပါသည်။')}{' '}
+              {suggestions.prices.join(' · ')}
+            </p>
+          )}
+          <label className="flex items-center gap-2">
+            <input style={{ width: 'auto', minHeight: 20 }} type="checkbox" required />
+            {t(
+              'I checked the buyer, delivery address, items and prices.',
+              'ဝယ်သူ၊ လိပ်စာ၊ ပစ္စည်းနှင့် ဈေးနှုန်း စစ်ပြီးပါပြီ။',
+            )}
+          </label>
+        </div>
+      )}
       {!settings.deliveryEnabled && (
         <p role="alert">
           {t(

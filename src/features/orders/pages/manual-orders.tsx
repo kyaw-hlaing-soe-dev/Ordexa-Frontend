@@ -1,3 +1,5 @@
+import { TelegramInbox } from '../components/telegram-inbox'
+import type { TelegramDraft } from '../api/telegram'
 import { orderBalances } from '../utils/order-balances'
 import { isOrderInDateFilter } from '../utils/order-filters'
 import { downloadOrdersExport } from '../utils/order-export'
@@ -29,6 +31,7 @@ export function ManualOrders({
     [search, setSearch] = useState(''),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState('')
+  const [draft, setDraft] = useState<TelegramDraft>()
   const api = manualApi(shop)
   const client = useQueryClient()
   const scope = ['businesses', shop]
@@ -136,6 +139,7 @@ export function ManualOrders({
     }
   }
   const go = (id: string) => {
+    setDraft(undefined)
     select(id)
     setMessage('')
   }
@@ -157,6 +161,14 @@ export function ManualOrders({
           {t('New order', 'အော်ဒါအသစ်')}
         </button>
       </div>
+      <TelegramInbox
+        shop={shop}
+        t={t}
+        review={(item) => {
+          go('new')
+          setDraft(item)
+        }}
+      />
       {orders.isError || products.isError || warehouses.isError || settings.isError ? (
         <p role="alert">{t('Could not load shop data. Refresh to retry.', 'ပြန်ဖွင့်ပါ')}</p>
       ) : null}
@@ -334,8 +346,10 @@ export function ManualOrders({
             </p>
           )}
           {selected === 'new' ? (
-            settings.data ? (
+            settings.data && products.data ? (
               <ManualEntry
+                key={draft?.id ?? 'manual'}
+                draft={draft}
                 shop={shop}
                 products={products.data ?? []}
                 settings={settings.data}
