@@ -50,7 +50,7 @@ test('uses Myanmar and light surfaces on first visit even with a legacy dark pre
   await expect(page.getByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeVisible()
   await expect(page.locator('.dashboard-layout main')).toHaveCSS(
     'background-color',
-    'rgb(245, 245, 245)',
+    'rgb(243, 247, 246)',
   )
 })
 

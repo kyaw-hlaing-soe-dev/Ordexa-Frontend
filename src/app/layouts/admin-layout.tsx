@@ -58,14 +58,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       aria-label={t(demo ? 'demo' : 'liveAdmin')}
       className="flex min-h-dvh flex-col gap-1 p-4 text-sm"
     >
-      <div className="mb-4 flex items-center gap-2 type-card text-brand">
+      <div className="mb-4 flex items-center gap-2 border-b border-border-card px-2 pb-4 type-card text-brand">
         <OrdexaLogo />
         Ordexa Admin
       </div>
       {links.map(([k, Icon, group]) => (
         <div key={k}>
           {group && (
-            <p className="mt-5 mb-2 px-3 text-caption text-muted-text">
+            <p className="mt-4 mb-2 px-3 text-caption font-semibold text-brand-hover">
               {group === 'AI' ? group : t(group)}
             </p>
           )}
@@ -83,7 +83,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </NavLink>
         </div>
       ))}
-      <div className="mt-auto px-3 pt-8">
+      <div className="mt-auto rounded-xl bg-row-hover px-3 pt-4">
         <strong>{demo ? 'May Thu' : admin.data?.data.displayName}</strong>
         <p className="type-secondary">{t('SUPER_ADMIN')}</p>
         <Link

@@ -42,7 +42,7 @@
 
   --color-surface: #ffffff;
   --color-surface-subtle: var(--color-surface);
-  --color-surface-shell: #f5f5f5;
+  --color-surface-shell: #f3f7f6;
   --color-row-hover: #eff9f5;
   --color-border-card: #c6d3ce;
   --color-border-control: #687a73;
@@ -55,7 +55,7 @@
   --color-placeholder: #53535e;
   --color-brand: #07634e;
   --color-brand-hover: #064b3d;
-  --color-brand-soft: #dcf5eb;
+  --color-brand-soft: #d6f4e9;
   --color-success: #086344;
   --color-warning: #854300;
   --color-danger: #ab2536;

@@ -37,9 +37,11 @@ export function PageHeader({
             {description ? <p className="mt-1 type-secondary">{description}</p> : null}
           </div>
         </div>
-        <div className="flex min-h-control items-center justify-between gap-2 @3xl:gap-5">
-          {actions}
-        </div>
+        {actions && (
+          <div className="flex min-h-control items-center justify-between gap-2 @3xl:gap-5">
+            {actions}
+          </div>
+        )}
       </div>
     </div>
   )

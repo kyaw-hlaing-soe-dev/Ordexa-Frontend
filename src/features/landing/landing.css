@@ -965,89 +965,39 @@
   }
 }
 
-/* Action colors and raised finishes follow the supplied button reference. */
 .seller-landing .shop-action,
-#shop-navigation .nav-signin {
-  background: linear-gradient(180deg, #007eaf, #006d9f);
-  color: #fff;
-  border: 1px solid #0074a5;
-  border-radius: 999px;
-  font-weight: 650;
-  box-shadow:
-    0 7px 16px #008ac42b,
-    inset 0 1px 1px #ffffff38;
-}
-.seller-landing .shop-action:hover,
-#shop-navigation .nav-signin:hover {
-  background: linear-gradient(180deg, #0074a5, #005d8b);
-  color: #fff;
-}
-.seller-landing .action-dashboard {
-  background: linear-gradient(180deg, #6c60e9, #5545ce);
-  border: 2px solid #5c4bd5;
-  border-radius: 11px;
-  box-shadow:
-    0 7px 18px #6654d933,
-    inset 0 0 0 2px #ffffff20;
-}
-.seller-landing .action-dashboard:hover {
-  background: linear-gradient(180deg, #6052db, #4938bc);
-}
-.action-demo {
-  background: linear-gradient(180deg, #ff951f, #ff7719);
-  color: #102b23;
-  border: 3px solid #102b23;
-  border-radius: 11px;
-  box-shadow: 4px 5px 0 #102b23;
-}
-.action-demo:hover {
-  background: linear-gradient(180deg, #ffa43a, #ff8629);
-}
-.action-demo:active {
-  box-shadow: 1px 2px 0 #102b23;
-}
-.action-confirm,
+#shop-navigation .nav-signin,
 .mock-save,
 .order-scene-status {
-  background: linear-gradient(180deg, #07835c, #06694d);
-  color: #fff;
-  border: 2px solid #086e50;
-  border-radius: 999px;
-  box-shadow:
-    inset 0 0 0 2px #ffffff16,
-    0 4px 10px #09805b18;
+  border-radius: var(--radius-ds-md);
+  border: 1px solid transparent;
+  color: white;
+  background: #08634d;
+  font-weight: 600;
 }
-.action-confirm:hover {
-  background: linear-gradient(180deg, #077551, #05563f);
+.hero-actions .shop-action:first-child {
+  background: white;
+  color: #095141;
+  border-color: #9cbdb3;
 }
-.order-scene-status::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #43f5af;
-  box-shadow: 0 0 8px #43f5af99;
+.hero-actions .shop-action:first-child:hover {
+  background: #eff9f5;
 }
-.order-scene-status > svg {
-  display: none;
+.seller-landing .action-dashboard:hover,
+#shop-navigation .nav-signin:hover {
+  background: #044333;
+  color: white;
 }
-.seller-landing .stock-demo-action {
-  margin-bottom: 5px;
+.closing-section .action-dashboard {
+  background: #b9f4db;
+  color: #063c30;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .shop-action,
-  #shop-navigation .nav-signin,
-  .stock-demo-action {
-    transition:
-      box-shadow 160ms ease,
-      transform 160ms ease;
-  }
-  .shop-action:hover,
-  #shop-navigation .nav-signin:hover {
-    transform: translateY(-1px);
-  }
-  .action-demo:active {
-    transform: translate(3px, 3px);
-  }
+.closing-section .action-dashboard:hover {
+  background: white;
+  color: #063c30;
+}
+.order-scene-status {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-ink);
+  white-space: normal;
 }

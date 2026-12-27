@@ -372,3 +372,9 @@ Added `vercel.json` SPA deep-link fallback and documented separate staging/produ
 Sellers pair from Orders after the owner enables Telegram in Sales Assistant. The web form suggests contact details and catalogue items from forwarded text. It flags ambiguous lines and price differences for review. The backend setup guide is context/TELEGRAM_INTAKE.md. The local test stack uses synthetic Telegram messages and test identities.
 
 Sales Overview groups Yangon sales dates by day, Monday-based week or calendar month. The graph has a matching exact-value table. Shared surfaces use emerald actions, mint selections and readable neutral borders across the shop, admin and landing page. Local checks passed for 109 unit tests, 37 browser checks, signed-in PostgreSQL workflows, type checking, lint, formatting and build. Live bot delivery remains unverified.
+
+## Local Telegram Bot and Sales Overview
+
+Owners can open Telegram Bot to configure the local API, check the bot and pair their account. The existing sales-assistant URL is preserved. Orders handles draft review. The development token entered in the form expires when the API stops. Sales Overview supports line and bar views with daily, weekly and monthly grouping. The landing page, admin and seller workspace share green accents.
+
+Local verification passed with 110 frontend tests, 37 Chrome checks and a PostgreSQL stack run covering owner pairing code generation and chart switching. Telegram responses were simulated. Live delivery remains unverified.
