@@ -7,7 +7,6 @@ import { PageHeader } from '@/shared/components/common/page-header'
 import { StatusBadge } from '@/shared/components/common/status-badge'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
 import { ErrorState } from '@/shared/components/feedback/error-state'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
 import { ToastBanner } from '@/shared/components/feedback/toast-banner'
@@ -26,7 +25,7 @@ interface Props {
 }
 
 export function SalesAssistantPage({ businessId: shop, title, menuButton }: Props) {
-  const { t } = useTranslation('salesAssistant')
+  const { t, i18n } = useTranslation('salesAssistant')
   const client = useQueryClient()
   const key = ['businesses', shop, 'sales-assistant', 'configuration'] as const
   const demo = isDemoWorkspace(shop)
@@ -44,26 +43,26 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
   const inbox = useQuery({
     queryKey: ['businesses', shop, 'telegram'],
     queryFn: api.inbox,
-    enabled: !demo && !!data?.enabled,
+    enabled: !demo && !!data,
     retry: false,
-    refetchInterval: (q) => (q.state.data?.paired ? false : 5000),
+    refetchInterval: (q) => (data?.enabled && !q.state.data?.paired ? 5000 : false),
   })
   const pair = useMutation({ mutationFn: api.pair, retry: false })
   const update = useMutation({
     mutationFn: (enabled: boolean) => updateTelegramConfiguration(shop, enabled),
     onSuccess: (value) => {
       client.setQueryData(key, value)
+      setCheck(undefined)
       pair.reset()
       void client.invalidateQueries({ queryKey: ['businesses', shop, 'telegram'] })
     },
   })
-  async function verify(token?: string) {
+  async function verify() {
     setChecking(true)
     setCheck(undefined)
     try {
-      const result = await checkTelegramBot(shop, token)
+      const result = await checkTelegramBot(shop)
       setCheck(result)
-      if (token && result.state === 'verified') await config.refetch()
     } catch {
       setCheck({ state: 'failed' })
     } finally {
@@ -97,6 +96,105 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
         }
       />
       <div className="mx-auto grid max-w-5xl items-start gap-5 p-panel md:p-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <WorkspaceCard contentClassName="space-y-4 p-4 sm:p-6" className="lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="type-section">{t('integration.title')}</h2>
+            <div role="status" aria-live="polite">
+              <StatusBadge
+                tone={
+                  config.isError || check?.state === 'failed'
+                    ? 'danger'
+                    : check?.state === 'verified'
+                      ? 'success'
+                      : 'neutral'
+                }
+                label={t(
+                  demo
+                    ? 'preview'
+                    : config.isPending
+                      ? 'loading'
+                      : config.isError
+                        ? 'integration.error'
+                        : checking
+                          ? 'checking'
+                          : check
+                            ? check.state
+                            : data
+                              ? 'integration.' + data.status
+                              : 'integration.empty',
+                )}
+              />
+            </div>
+          </div>
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <dt className="type-secondary">{t('integration.businessId')}</dt>
+              <dd className="mt-1 break-all text-sm font-medium">{shop}</dd>
+            </div>
+            <div>
+              <dt className="type-secondary">{t('integration.webhookPath')}</dt>
+              <dd className="mt-1 break-all text-sm font-medium">
+                /api/v1/sales-assistant/webhook
+              </dd>
+            </div>
+          </dl>
+          <div className="space-y-3 border-t border-border-card pt-4">
+            <h3 className="font-semibold">{t('integration.activity')}</h3>
+            {/* The published API has no webhook receipt or order-sync history endpoint.
+                Existing /businesses/:id/telegram supplies pending drafts only; do not
+                infer delivery success or recorded orders from these API-backed drafts. */}
+            <p className="type-secondary">{t('integration.receiptsUnavailable')}</p>
+            {demo ? (
+              <p className="type-secondary">{t('demo')}</p>
+            ) : config.isPending || (!!data && inbox.isPending) ? (
+              <LoadingState label={t('integration.loadingActivity')} />
+            ) : config.isError || inbox.isError ? (
+              <ErrorState
+                title={t('integration.activityError')}
+                description={t('retryHelp')}
+                retryLabel={t('retry')}
+                onRetry={() => {
+                  if (config.isError) void config.refetch()
+                  else void inbox.refetch()
+                }}
+              />
+            ) : !inbox.data?.drafts.length ? (
+              <p className="type-secondary">{t('integration.noDrafts')}</p>
+            ) : (
+              <ul className="divide-y divide-border-card">
+                {[...inbox.data.drafts]
+                  .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+                  .slice(0, 10)
+                  .map((draft) => (
+                    <li
+                      key={draft.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <p className="break-all text-sm">{draft.id}</p>
+                        <p className="type-secondary">
+                          {new Intl.DateTimeFormat(
+                            i18n.resolvedLanguage === 'my' ? 'my-MM' : 'en-GB',
+                            { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Yangon' },
+                          ).format(new Date(draft.createdAt))}
+                        </p>
+                      </div>
+                      <StatusBadge tone="warning" label={t('integration.draft')} />
+                    </li>
+                  ))}
+              </ul>
+            )}
+            {!demo && data && (
+              <Button
+                variant="outline"
+                disabled={inbox.isFetching}
+                onClick={() => void inbox.refetch()}
+              >
+                {t('integration.refreshActivity')}
+              </Button>
+            )}
+          </div>
+        </WorkspaceCard>
         <WorkspaceCard contentClassName="space-y-5 p-4 sm:p-6">
           <div className="flex items-center gap-3">
             <div className="rounded-ds-lg border border-[var(--color-suite)]/20 bg-[var(--color-suite-soft)] p-3 text-[var(--color-suite)]">
@@ -108,16 +206,18 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
             <p className="type-secondary">{t('demo')}</p>
           ) : config.isPending ? (
             <LoadingState label={t('loading')} />
-          ) : !data ? (
+          ) : config.isError ? (
             <ErrorState
-              title={t('unavailable')}
+              title={t('integration.error')}
               description={t('retryHelp')}
               retryLabel={t('retry')}
               onRetry={() => void config.refetch()}
             />
+          ) : !data ? (
+            <p className="type-secondary">{t('integration.empty')}</p>
           ) : (
             <>
-              {!data.credentialsConfigured && !data.acceptsToken && (
+              {!data.credentialsConfigured && (
                 <div className="space-y-3">
                   <p className="text-sm text-text-body">{t('server')}</p>
                   <pre className="rounded-ds-md border border-border-card bg-surface-shell p-3 text-sm whitespace-pre-wrap break-all select-all">
@@ -128,37 +228,17 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
                       <Copy size={16} />
                       {t(copied === serverSettings ? 'copied' : 'copy')}
                     </Button>
-                    <Button disabled={config.isFetching} onClick={() => void config.refetch()}>
+                    <Button
+                      disabled={config.isFetching}
+                      onClick={() => {
+                        setCheck(undefined)
+                        void config.refetch()
+                      }}
+                    >
                       {t('refresh')}
                     </Button>
                   </div>
                 </div>
-              )}
-              {data.acceptsToken && (
-                <form
-                  className="space-y-3"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    const form = e.currentTarget
-                    const token = String(new FormData(form).get('token')).trim()
-                    form.reset()
-                    void verify(token)
-                  }}
-                >
-                  <label className="grid gap-2 font-medium text-label">
-                    {t('token')}
-                    <Input
-                      name="token"
-                      type="password"
-                      autoComplete="off"
-                      required
-                      maxLength={100}
-                      disabled={checking}
-                    />
-                  </label>
-                  <p className="type-secondary">{t('session')}</p>
-                  <Button disabled={checking}>{t(checking ? 'checking' : 'verify')}</Button>
-                </form>
               )}
               {data.credentialsConfigured && (
                 <div className="space-y-3">
