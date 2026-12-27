@@ -7,7 +7,7 @@ export function statusLabel(t: Translate, key: string) {
     paid: t('Verified', 'ငွေစစ်ပြီး'),
     courier: t('Courier collected', 'ပို့သူငွေရပြီး'),
     settled: t('Shop received', 'ဆိုင်ငွေရပြီး'),
-    Pending: t('Pending', 'စောင့်ဆိုင်းဆဲ'),
+    Pending: t('Pending review', 'စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ'),
     Confirmed: t('Confirmed', 'အတည်ပြုပြီး'),
     Processing: t('Packed', 'ထုပ်ပိုးပြီး'),
     sent: t('Dispatched', 'ပို့ထားသည်'),
