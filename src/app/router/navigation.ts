@@ -93,8 +93,9 @@ export function canOpenModule(path: string, role?: import('@/features/auth').Bus
         import.meta.env.VITE_MANUAL_ORDERS === 'true')
     )
   if (!role || role === 'OWNER') return true
-  if (['members', 'sales-assistant'].includes(path)) return false
+  if (path === 'members') return false
   return (
-    role === 'MANAGER' || ['dashboard', 'orders', 'products', 'profile', 'settings'].includes(path)
+    role === 'MANAGER' ||
+    ['dashboard', 'orders', 'products', 'profile', 'settings', 'sales-assistant'].includes(path)
   )
 }

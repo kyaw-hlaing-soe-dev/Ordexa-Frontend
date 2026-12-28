@@ -1,5 +1,15 @@
 # Ordexa progress
 
+## Telegram shop links and order totals — 28 December 2026
+
+Aligned the Telegram configuration schema and connection-check response with the sibling backend's published OpenAPI contract and `context/TELEGRAM_INTAKE.md`. Regenerated the frontend types. Generate Shop Link fetches the active shop's backend-provided `deepLink`, validates its bot host and shop binding, and offers open/copy actions. The integration card reports account pairing and transport health, including pending updates and all published failure states. Removed raw environment snippets and polling setup instructions. Members can access connection checks; only owners see enable/disable controls. Shop changes reset transient link, pairing and health results. Demo isolation is preserved.
+
+The inbox retains backend-recorded Confirmed/Pending review orders and parsed customer, phone and item snapshots, now including the authoritative whole-MMK total. Loading and failed order reads no longer appear as an empty order list. Draft review remains secondary; the frontend does not reconstruct confirmed orders from raw messages or calculate their totals.
+
+The existing API base configuration is retained: `/api/v1` proxies to `http://localhost:3000` in Vite; a separate origin can use `VITE_API_BASE_URL=http://localhost:3000/api/v1` (with backend CORS configured). No environment files or credentials were changed.
+
+Verification: `npm run typecheck`, `npm run build`, and `npm run lint` passed. The full Vitest run passed 130 tests with one previously recorded lazy Sales Overview navigation timeout. The affected navigation test plus Telegram, inbox and role-navigation tests then passed together with one worker: 37 tests. Tests cover generated/copyable links, missing and unsafe links, business switching without parent remounting, new health states, member controls, demo isolation, retries, bilingual status/detail rendering and totals. The build retains the 770.51 kB main-chunk warning. The local backend on port 3000 was unreachable; authenticated live delivery and browser viewport verification remain unverified.
+
 ## Phase 1 — 12 December 2026
 
 Reviewed frontend 06cd157 and backend 73de775. Updated the audit, architecture, scope, API compatibility, development, release and task guidance in context. The [audit](AUDIT.md) records commands, counts, dependency findings and limits. [Tasks](TASKS.md) identifies implementation gates.

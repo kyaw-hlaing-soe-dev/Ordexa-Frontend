@@ -122,6 +122,8 @@ export function ManualOrders({
           shop={shop}
           t={t}
           orders={orders.data ?? []}
+          ordersLoading={orders.isPending}
+          ordersError={orders.isError}
           products={products.data ?? []}
           viewOrder={go}
           review={(item) => {
