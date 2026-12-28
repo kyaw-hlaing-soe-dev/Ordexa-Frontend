@@ -1,21 +1,14 @@
 # Ordexa API compatibility
 
-The [browser snapshot](../contracts/openapi.json) declares OpenAPI 3.1.0 with /api/v1 as the base. Backend 73de775 declares OpenAPI 3.0.3 with GET / only. The six browser paths are expectations awaiting server support.
+The [browser snapshot](../contracts/openapi.json) uses OpenAPI 3.0.3. Keep it in sync with the reviewed backend snapshot.
 
-| Consumer | Required shape or behavior |
-| --- | --- |
-| GET /health | API health response, independent of Nginx /health |
-| POST /auth/login and /auth/register | Validated input, cookie session and data with user, businesses and capabilities |
-| GET /auth/me | Same session structure, 401 if expired |
-| POST /auth/logout | Revoke session, handle 204 and clear cached data |
-| GET /businesses | Verified memberships for scope selection |
+## Contract changes
 
-## Migration sequence
+1. Run `node --import tsx scripts/generate-openapi.ts` in the backend. Review the contract diff and check external callers before removing any operation.
+2. Copy the reviewed artifact to `contracts/openapi.json`. Run `pnpm api:generate` and commit the snapshot and generated types together.
+3. Run type checks, unit tests, browser tests and the local API stack. A second generation must leave a clean diff.
 
-1. Preserve the current snapshot while the backend implements compatible routes and derives Swagger from validated response DTOs. Replacing it with the greeting-only document would break auth and error type imports.
-2. Compare effective URLs, methods, response codes, required fields, error payloads, auth and CSRF handling. Agree on compatible optional fields and retain existing aliases during transition. Require approval and a versioning plan for breaking changes.
-3. Pin the reviewed backend commit and artifact checksum in the contract update. Regenerate and compile all consumers. CI checks a clean regenerated diff. Verify login, logout, expiry and scope switching against a real test server before release. [Generation workflow](API_INTEGRATION.md)
-4. Adopt /business-profile, /products, /inventory, /customers, /orders and /analytics incrementally. Then add /sales-assistant, /marketing-analyst and /marketing-planner. Each proposal needs an implemented server operation before a production screen uses it.
+Marketing and Performance are retired. Dashboard and Sales Overview remain active. Admin settings support assistant preferences and monthly limits. The backend reads legacy settings without returning obsolete keys. Coordinate rollout with the API because older clients may still submit those keys.
 
 ## Transport expectations
 

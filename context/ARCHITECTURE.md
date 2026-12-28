@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   Browser --> Router
-  Router --> Demo[Public local demo]
+  Router --> Demo[Local test fixtures]
   Router --> Guard[Verified workspace]
   Guard --> Features[Feature pages]
   Features --> Hooks[Query hooks]
@@ -52,3 +52,11 @@ sequenceDiagram
 TanStack Query owns server data. React Hook Form and Zod own input. Search, filters and pagination belong in the URL. Temporary dialogs stay in React. Zustand holds UI preferences and any existing local cart. Clear scoped queries, selections and carts when identity changes. Split heavy chart routes after measuring production output.
 
 See [boundaries](BOUNDARIES.md), [UI guidance](ui-context.md) and [contract migration](API_SPEC.md).
+
+## Order workspace ownership
+
+The manual orders page composes the queue, draft editor and detail panel. The useManualOrders hook scopes server reads by shop and role. The useOrderAction hook guards repeat submissions and refreshes the shop cache. The useOrderBuyer hook ignores stale lookups and keeps profiles that share a phone separate.
+
+Keep dates and queue filters in the URL. Keep buyer searches in memory because they can contain phone numbers. Use the shared Yangon calendar helpers in orders, reports, inventory and admin. The backend owns prices, final totals, inventory and payment decisions.
+
+Use the [API workflow](API_SPEC.md) for generated contracts. For rollback, restore compatible frontend and backend revisions together. If old database objects are needed, follow the backend recovery guide before enabling an older client.
