@@ -17,7 +17,7 @@ export async function verifyCustomers(page, staff, prefix) {
   await button('Edit customer').waitFor()
   await staff.goto(prefix + 'orders')
   await staff.getByRole('button', { name: 'New order' }).click()
-  const phone = staff.getByLabel('Phone', { exact: true })
+  const phone = staff.getByLabel(/^Phone/)
   await phone.fill('090000001')
   await staff.getByRole('button', { name: 'Find customer' }).click()
   await staff.getByRole('button', { name: /Aye Aye/ }).click()
