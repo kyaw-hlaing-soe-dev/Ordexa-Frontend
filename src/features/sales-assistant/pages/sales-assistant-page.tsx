@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Send, CircleCheck, Copy, ArrowRight, Link2, ExternalLink } from 'lucide-react'
+import { Send, CircleCheck, Copy, ArrowRight, Link2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useState, type ReactNode } from 'react'
 import { isDemoWorkspace } from '@/shared/constants/app.constants'
@@ -22,9 +22,14 @@ interface Props {
   businessId: string
   title: string
   menuButton?: ReactNode
+  canEdit?: boolean
 }
 
-export function SalesAssistantPage({ businessId: shop, title, menuButton }: Props) {
+export function SalesAssistantPage(props: Props) {
+  return <ShopTelegramPage key={props.businessId} {...props} />
+}
+
+function ShopTelegramPage({ businessId: shop, title, menuButton, canEdit = false }: Props) {
   const { t, i18n } = useTranslation('salesAssistant')
   const client = useQueryClient()
   const key = ['businesses', shop, 'sales-assistant', 'configuration'] as const
@@ -47,6 +52,14 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
     retry: false,
     refetchInterval: (q) => (data?.enabled && !q.state.data?.paired ? 5000 : false),
   })
+  const shopLink = useMutation({
+    mutationFn: async () => {
+      const value = await getTelegramConfiguration(shop)
+      client.setQueryData(key, value)
+      if (!value?.deepLink) throw new Error('Shop link unavailable')
+      return value.deepLink
+    },
+  })
   const pair = useMutation({ mutationFn: api.pair, retry: false })
   const update = useMutation({
     mutationFn: (enabled: boolean) => updateTelegramConfiguration(shop, enabled),
@@ -54,6 +67,7 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
       client.setQueryData(key, value)
       setCheck(undefined)
       pair.reset()
+      shopLink.reset()
       void client.invalidateQueries({ queryKey: ['businesses', shop, 'telegram'] })
     },
   })
@@ -79,8 +93,7 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
   }
   const enabled = !!data?.enabled && !!data.credentialsConfigured
   const paired = enabled && inbox.data?.paired
-  const serverSettings =
-    'APP_ENV=development\nTELEGRAM_BUSINESS_ID=' + shop + '\nTELEGRAM_POLLING=true'
+  const health = check?.state ?? data?.health.state
   const orders = '/businesses/' + encodeURIComponent(shop) + '/orders'
 
   return (
@@ -102,9 +115,10 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
             <div role="status" aria-live="polite">
               <StatusBadge
                 tone={
-                  config.isError || check?.state === 'failed'
+                  config.isError ||
+                  (health && !['verified', 'unavailable', 'polling_starting'].includes(health))
                     ? 'danger'
-                    : check?.state === 'verified'
+                    : health === 'verified'
                       ? 'success'
                       : 'neutral'
                 }
@@ -117,8 +131,8 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
                         ? 'integration.error'
                         : checking
                           ? 'checking'
-                          : check
-                            ? check.state
+                          : health
+                            ? health
                             : data
                               ? 'integration.' + data.status
                               : 'integration.empty',
@@ -132,12 +146,63 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
               <dd className="mt-1 break-all text-sm font-medium">{shop}</dd>
             </div>
             <div>
-              <dt className="type-secondary">{t('integration.webhookPath')}</dt>
+              <dt className="type-secondary">{t('integration.health')}</dt>
               <dd className="mt-1 break-all text-sm font-medium">
-                /api/v1/sales-assistant/webhook
+                {data ? t('integration.' + data.health.mode) : '—'}
               </dd>
             </div>
           </dl>
+          {!demo && data && (
+            <div className="space-y-3">
+              <p className="type-secondary">{t('integration.linkHelp')}</p>
+              <Button
+                disabled={shopLink.isPending || !data.credentialsConfigured || !data.enabled}
+                onClick={() => {
+                  setCopied('')
+                  shopLink.mutate()
+                }}
+              >
+                {t(shopLink.isPending ? 'integration.generating' : 'integration.generate')}
+              </Button>
+              {shopLink.isSuccess && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    className="min-w-0 break-all underline"
+                    href={shopLink.data}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {shopLink.data}
+                  </a>
+                  <Button variant="outline" onClick={() => copy(shopLink.data)}>
+                    <Copy size={16} aria-hidden />
+                    {t(copied === shopLink.data ? 'copied' : 'copy')}
+                  </Button>
+                </div>
+              )}
+              {shopLink.isError && (
+                <ToastBanner kind="error" message={t('integration.linkError')} />
+              )}
+              <p className="type-secondary">
+                {t(
+                  inbox.isPending
+                    ? 'integration.loadingActivity'
+                    : inbox.isError
+                      ? 'integration.activityError'
+                      : paired
+                        ? 'paired'
+                        : 'integration.notPaired',
+                )}
+              </p>
+              {(check?.pendingUpdates ?? data.health.pendingUpdates) != null && (
+                <p className="type-secondary">
+                  {t('integration.pendingUpdates', {
+                    count: check?.pendingUpdates ?? data.health.pendingUpdates ?? 0,
+                  })}
+                </p>
+              )}
+            </div>
+          )}
           <div className="space-y-3 border-t border-border-card pt-4">
             <h3 className="font-semibold">{t('integration.activity')}</h3>
             {/* The published API has no webhook receipt or order-sync history endpoint.
@@ -220,14 +285,7 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
               {!data.credentialsConfigured && (
                 <div className="space-y-3">
                   <p className="text-sm text-text-body">{t('server')}</p>
-                  <pre className="rounded-ds-md border border-border-card bg-surface-shell p-3 text-sm whitespace-pre-wrap break-all select-all">
-                    {serverSettings}
-                  </pre>
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" onClick={() => copy(serverSettings)}>
-                      <Copy size={16} />
-                      {t(copied === serverSettings ? 'copied' : 'copy')}
-                    </Button>
                     <Button
                       disabled={config.isFetching}
                       onClick={() => {
@@ -242,7 +300,7 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
               )}
               {data.credentialsConfigured && (
                 <div className="space-y-3">
-                  <p className="type-secondary">{t(data.polling ? 'local' : 'webhook')}</p>
+                  <p className="type-secondary">{t('integration.healthHelp')}</p>
                   <div className="flex flex-wrap gap-2">
                     <Button
                       variant={check?.state === 'verified' ? 'outline' : 'default'}
@@ -251,15 +309,17 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
                     >
                       {t(checking ? 'checking' : 'verify')}
                     </Button>
-                    <Button
-                      variant={enabled ? 'outline' : 'default'}
-                      disabled={
-                        update.isPending || checking || (!enabled && check?.state !== 'verified')
-                      }
-                      onClick={() => update.mutate(!enabled)}
-                    >
-                      {t(enabled ? 'disable' : 'enable')}
-                    </Button>
+                    {canEdit && (
+                      <Button
+                        variant={enabled ? 'outline' : 'default'}
+                        disabled={
+                          update.isPending || checking || (!enabled && check?.state !== 'verified')
+                        }
+                        onClick={() => update.mutate(!enabled)}
+                      >
+                        {t(enabled ? 'disable' : 'enable')}
+                      </Button>
+                    )}
                   </div>
                 </div>
               )}
@@ -343,17 +403,7 @@ export function SalesAssistantPage({ businessId: shop, title, menuButton }: Prop
         <WorkspaceCard contentClassName="space-y-4 p-4 sm:p-6">
           <h2 className="type-card font-semibold text-text-primary">{t('guide')}</h2>
           <ol className="list-decimal space-y-4 pl-5 marker:font-bold marker:text-[var(--color-suite)] [&>li]:pl-1 [&>li+li]:border-t [&>li+li]:border-border-card [&>li+li]:pt-4">
-            <li>
-              {t('create')}{' '}
-              <a
-                href="https://t.me/BotFather"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[var(--color-suite-hover)] underline underline-offset-4 hover:text-text-primary"
-              >
-                BotFather <ExternalLink aria-hidden size={14} className="inline" />
-              </a>
-            </li>
+            <li>{t('integration.openShop')}</li>
             <li>{t('forward')}</li>
             <li>{t('approve')}</li>
           </ol>

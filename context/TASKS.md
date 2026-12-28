@@ -13,6 +13,13 @@ The 20-day target allows overlapping work. Build against reviewed DTOs and deter
 
 For each phase record objective, touched paths, checks, results and unresolved failures in the [tracker](progress-tracker.md). The contract, ownership and stock tests take priority over scenario comparison.
 
+## Telegram contract alignment — 28 December 2026
+
+- [x] Consume platform shop links and transport health; remove frontend environment setup instructions.
+- [x] Keep account pairing scoped to the active shop, allow member connection checks, and reserve configuration writes for owners.
+- [x] Display recorded Telegram order customer, phone, items, status and server total; retain draft review as a fallback.
+- [ ] Verify authenticated shop switching and real Telegram delivery against a running backend. See the tracker for local test results.
+
 ## Preorder acceptance
 
 - Phase 3 · Orders and Customers — add a scoped preorder queue, filters, history, changed-price review, cancellation and conversion to a linked NEW order.

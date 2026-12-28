@@ -1317,6 +1317,14 @@ export interface components {
             businessId: string;
             enabled: boolean;
             botUsername: string | null;
+            deepLink: string | null;
+            health: {
+                /** @enum {string} */
+                mode: "webhook" | "polling";
+                /** @enum {string} */
+                state: "unavailable" | "verified" | "failed" | "webhook_conflict" | "no_webhook" | "delivery_error" | "polling_starting" | "polling_error";
+                pendingUpdates: number | null;
+            };
             credentialsConfigured: boolean;
             acceptsToken: boolean;
             polling: boolean;
@@ -6881,8 +6889,9 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            state: "verified" | "failed" | "webhook_conflict" | "no_webhook";
+                            state: "verified" | "failed" | "webhook_conflict" | "no_webhook" | "delivery_error" | "polling_starting" | "polling_error";
                             username?: string;
+                            pendingUpdates?: number;
                         };
                     };
                 };
