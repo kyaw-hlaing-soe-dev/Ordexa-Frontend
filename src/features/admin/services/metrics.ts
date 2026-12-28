@@ -1,6 +1,7 @@
+import { getYangonDateKey } from '@/shared/lib/date'
 import type { AiUsageRecord } from '../types/admin'
 export function since(period: string) {
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Yangon' }).format(new Date())
+  const today = getYangonDateKey(new Date())
   if (period === 'month') return today.slice(0, 8) + '01'
   const days = ({ today: 1, last7: 7, last90: 90 } as Record<string, number>)[period] ?? 30
   return new Date(Date.parse(today) - (days - 1) * 86400000).toISOString().slice(0, 10)

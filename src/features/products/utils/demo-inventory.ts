@@ -1,7 +1,8 @@
+import { getYangonDateKey } from '@/shared/lib/date'
 import type { Inventory, Lot, Product, Pick, Purchase, Supplier } from '../types/inventory.types'
 
 export function today() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Yangon' }).format(new Date())
+  return getYangonDateKey(new Date())
 }
 
 export function balances(data: Inventory, sku: string, location: string, date: string) {

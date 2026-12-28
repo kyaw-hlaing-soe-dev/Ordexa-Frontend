@@ -1,5 +1,4 @@
-import { DEFAULT_TIMEZONE } from '@/shared/constants/app.constants'
-import { formatYangonDate } from '@/shared/lib/date'
+import { getYangonDateKey, addDays, formatYangonDate } from '@/shared/lib/date'
 import type {
   DateFilterPreset,
   Order,
@@ -7,27 +6,7 @@ import type {
   OrderOverviewMetrics,
 } from '../types/order.types'
 
-export function getYangonDateKey(value: Date | string): string {
-  const date = typeof value === 'string' ? new Date(value) : value
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: DEFAULT_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date)
-
-  const year = parts.find((p) => p.type === 'year')?.value ?? '1970'
-  const month = parts.find((p) => p.type === 'month')?.value ?? '01'
-  const day = parts.find((p) => p.type === 'day')?.value ?? '01'
-  return `${year}-${month}-${day}`
-}
-
-function addDaysToDateKey(dateKey: string, deltaDays: number): string {
-  const [y, m, d] = dateKey.split('-').map(Number)
-  const utc = new Date(Date.UTC(y, m - 1, d + deltaDays))
-  return utc.toISOString().slice(0, 10)
-}
-
+export { getYangonDateKey } from '@/shared/lib/date'
 export function isOrderInDateFilter(
   orderCreatedAt: string,
   preset: DateFilterPreset,
@@ -45,7 +24,7 @@ export function isOrderInDateFilter(
   }
 
   if (preset === 'week') {
-    const weekStartKey = addDaysToDateKey(todayKey, -6)
+    const weekStartKey = addDays(todayKey, -6)
     return orderKey >= weekStartKey && orderKey <= todayKey
   }
 

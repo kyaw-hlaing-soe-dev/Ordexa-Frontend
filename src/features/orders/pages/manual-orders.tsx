@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router'
+import { isDateKey } from '@/shared/lib/date'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useManualOrders, useOrderAction } from '../hooks/use-manual-orders'
@@ -46,9 +48,24 @@ export function ManualOrders({
   )
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState<TelegramDraft>()
-  const [start, setStart] = useState('')
-  const [end, setEnd] = useState('')
-  const [filter, choose] = useState('all')
+  const [params, setParams] = useSearchParams()
+  const date = (key: string) => {
+    const value = params.get(key) ?? ''
+    return isDateKey(value) ? value : ''
+  }
+  const start = date('from')
+  const end = date('through')
+  const group = params.get('queue') ?? ''
+  const filter = ['review', 'ship', 'closed'].includes(group) ? group : 'all'
+  function updateFilters(values: Record<string, string>) {
+    const next = new URLSearchParams(params)
+    next.delete('order')
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    }
+    setParams(next, { replace: true })
+  }
 
   const { orders, products, warehouses, settings, refresh } = useManualOrders(shop, staff)
   const rows = (orders.data ?? []).filter(
@@ -155,7 +172,7 @@ export function ManualOrders({
                       type="button"
                       aria-pressed={active}
                       onClick={() => {
-                        choose(g.id)
+                        updateFilters({ queue: g.id === 'all' ? '' : g.id })
                         go('')
                       }}
                       className={cn(
@@ -186,7 +203,7 @@ export function ManualOrders({
                       key={name}
                       type="button"
                       onClick={() => {
-                        choose('all')
+                        updateFilters({ queue: '' })
                         go('')
                         setSearch('@' + name)
                       }}
@@ -225,7 +242,7 @@ export function ManualOrders({
                           value={start}
                           max={end}
                           onChange={(e) => {
-                            setStart(e.target.value)
+                            updateFilters({ from: e.target.value })
                             go('')
                           }}
                         />
@@ -237,7 +254,7 @@ export function ManualOrders({
                           min={start}
                           value={end}
                           onChange={(e) => {
-                            setEnd(e.target.value)
+                            updateFilters({ through: e.target.value })
                             go('')
                           }}
                         />
@@ -249,8 +266,7 @@ export function ManualOrders({
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          setStart('')
-                          setEnd('')
+                          updateFilters({ from: '', through: '' })
                         }}
                       >
                         {t('Clear dates', 'ရက်စွဲဖယ်ရန်')}

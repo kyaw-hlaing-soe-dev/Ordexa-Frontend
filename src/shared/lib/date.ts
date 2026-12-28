@@ -44,3 +44,31 @@ export function formatWorkspaceDate(
   if (style === 'full') return formatYangonDate(date, lang, { weekday: 'long', month: 'long' })
   return formatYangonDate(date, lang, style === 'axis' ? { year: undefined } : undefined)
 }
+
+const dayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: DEFAULT_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+export function getYangonDateKey(value: Date | string): string {
+  const date = typeof value === 'string' ? new Date(value) : value
+  const parts = dayFormatter.formatToParts(date)
+
+  const year = parts.find((part) => part.type === 'year')?.value ?? '1970'
+  const month = parts.find((part) => part.type === 'month')?.value ?? '01'
+  const day = parts.find((part) => part.type === 'day')?.value ?? '01'
+  return `${year}-${month}-${day}`
+}
+
+export function addDays(dateKey: string, amount: number): string {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + amount)).toISOString().slice(0, 10)
+}
+
+export function isDateKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) === value
+}
