@@ -1004,56 +1004,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/businesses/{businessId}/performance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Reads tenant-scoped imported metrics. Missing or malformed snapshots return unavailable. Imported values are never represented as live-verified provider data. */
-        get: operations["getBusinessPerformance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/businesses/{businessId}/marketing-planner/plans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSavedMarketingPlans"];
-        put?: never;
-        /** @description Saves a draft only. User-submitted evidence cannot claim provider verification. */
-        post: operations["saveMarketingPlan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/businesses/{businessId}/marketing-planner/plans/{planId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteSavedMarketingPlan"];
-        options?: never;
-        head?: never;
-        patch: operations["updateSavedMarketingPlan"];
-        trace?: never;
-    };
     "/api/v1/businesses/{businessId}/sales-assistant/configuration/check": {
         parameters: {
             query?: never;
@@ -1095,7 +1045,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Requires the X-Telegram-Bot-Api-Secret-Token header. Groups private seller messages into drafts for review in Orders. */
+        /** @description Requires the X-Telegram-Bot-Api-Secret-Token header. Runs paired private-chat order intake with inline confirmation; creates confirmed orders through the Orders intake port. */
         post: operations["receiveTelegramWebhook"];
         delete?: never;
         options?: never;
@@ -1209,114 +1159,19 @@ export interface components {
                 status: "new" | "confirmed" | "packed" | "delivered";
             }[];
         };
-        PerformanceResponse: {
-            /** Format: uuid */
-            businessId: string;
-            /** @enum {string} */
-            provider: "tiktok";
-            /**
-             * @default week
-             * @enum {string}
-             */
-            period: "today" | "week" | "days30" | "month";
-            /** @enum {string} */
-            status: "unavailable" | "available_unverified";
-            account: string | null;
-            /** Format: date-time */
-            observedAt: string | null;
-            report: {
-                totals: {
-                    views: number | null;
-                    likes: number | null;
-                    comments: number | null;
-                    shares: number | null;
-                };
-                previous?: {
-                    views: number | null;
-                    likes: number | null;
-                    comments: number | null;
-                    shares: number | null;
-                } | null;
-                daily: {
-                    /** Format: date */
-                    date: string;
-                    views: number | null;
-                    likes: number | null;
-                    comments: number | null;
-                    shares: number | null;
-                }[];
-                videos: {
-                    [key: string]: unknown;
-                }[];
-            } | null;
-            evidence: {
-                source: string;
-                /** Format: uri */
-                url?: string;
-                /** Format: date-time */
-                observedAt?: string;
-                note?: string;
-            }[];
-            /** @enum {string} */
-            verification: "not_verified";
-            message?: string;
-            source?: string;
-        };
-        SavedMarketingPlan: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            businessId: string;
-            title: string;
-            /** @enum {string} */
-            status: "DRAFT" | "APPROVED" | "ARCHIVED";
-            payload: {
-                [key: string]: unknown;
-            };
-            evidence: {
-                /** @enum {string} */
-                source: "USER_SUBMITTED";
-                sourceId?: string;
-                /** Format: uri */
-                sourceUrl?: string;
-                title?: string;
-                /** Format: date-time */
-                observedAt?: string;
-                confidence?: number;
-                metrics?: {
-                    [key: string]: unknown;
-                };
-            }[] | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        SavedMarketingPlanInput: {
-            title: string;
-            payload: {
-                [key: string]: unknown;
-            };
-            evidence?: {
-                /** @enum {string} */
-                source: "USER_SUBMITTED";
-                sourceId?: string;
-                /** Format: uri */
-                sourceUrl?: string;
-                title?: string;
-                /** Format: date-time */
-                observedAt?: string;
-                confidence?: number;
-                metrics?: {
-                    [key: string]: unknown;
-                };
-            }[];
-        };
         TelegramConfiguration: {
             /** Format: uuid */
             businessId: string;
             enabled: boolean;
             botUsername: string | null;
+            deepLink: string | null;
+            health: {
+                /** @enum {string} */
+                mode: "webhook" | "polling";
+                /** @enum {string} */
+                state: "unavailable" | "verified" | "failed" | "webhook_conflict" | "no_webhook" | "delivery_error" | "polling_starting" | "polling_error";
+                pendingUpdates: number | null;
+            };
             credentialsConfigured: boolean;
             acceptsToken: boolean;
             polling: boolean;
@@ -5807,13 +5662,9 @@ export interface operations {
                     defaultActive: boolean;
                     defaults: {
                         monthly: number;
-                        analyst: number;
-                        planner: number;
                         assistant: number;
                         enabled: boolean;
                     };
-                    analyst: boolean;
-                    planner: boolean;
                     assistant: boolean;
                 };
             };
@@ -6455,406 +6306,6 @@ export interface operations {
             };
         };
     };
-    getBusinessPerformance: {
-        parameters: {
-            query?: {
-                period?: "today" | "week" | "days30" | "month";
-            };
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Authenticated performance snapshot or explicit unavailable status */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PerformanceResponse"];
-                    };
-                };
-            };
-            /** @description Invalid period or business ID */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Missing or invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Shop access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    listSavedMarketingPlans: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Business-scoped saved marketing plans */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SavedMarketingPlan"][];
-                    };
-                };
-            };
-            /** @description Missing or invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Shop access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    saveMarketingPlan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavedMarketingPlanInput"];
-            };
-        };
-        responses: {
-            /** @description Saved draft plan */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SavedMarketingPlan"];
-                    };
-                };
-            };
-            /** @description Invalid plan data */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Missing or invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Only owners and managers can save plans */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    deleteSavedMarketingPlan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-                planId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Draft plan deleted */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Only owners and managers can delete plans */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Plan not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Only draft plans can be deleted */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    updateSavedMarketingPlan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-                planId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavedMarketingPlanInput"];
-            };
-        };
-        responses: {
-            /** @description Updated saved draft plan */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SavedMarketingPlan"];
-                    };
-                };
-            };
-            /** @description Invalid plan data */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Missing or invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Only owners and managers can update plans */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Plan not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-            /** @description Only draft plans can be updated */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: {
-                            code: string;
-                            message: string;
-                            /** Format: uuid */
-                            requestId: string;
-                        };
-                    };
-                };
-            };
-        };
-    };
     checkTelegramBot: {
         parameters: {
             query?: never;
@@ -6881,8 +6332,9 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            state: "verified" | "failed" | "webhook_conflict" | "no_webhook";
+                            state: "verified" | "failed" | "webhook_conflict" | "no_webhook" | "delivery_error" | "polling_starting" | "polling_error";
                             username?: string;
+                            pendingUpdates?: number;
                         };
                     };
                 };
@@ -7115,8 +6567,7 @@ export interface operations {
                             /** @enum {boolean} */
                             received: true;
                             duplicate: boolean;
-                            /** @enum {boolean} */
-                            processed: false;
+                            processed: boolean;
                         };
                     };
                 };
