@@ -20,7 +20,7 @@ export interface AdminSnapshot {
   currentUserId: string
   usage: AiUsageRecord[]
   usageAvailable: boolean
-  usageFeatures: readonly ('analyst' | 'planner' | 'assistant')[]
+  usageFeatures: readonly 'assistant'[]
   monthlyUsage: Record<string, number> | null
   usageTruncated: boolean
 }

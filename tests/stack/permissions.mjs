@@ -8,18 +8,16 @@ assert(origin.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(origi
 assert.match(ORDEXA_BUSINESS_ID ?? '', /^[a-f0-9-]{36}$/i)
 const shop = '/api/v1/businesses/' + ORDEXA_BUSINESS_ID + '/'
 const routes = [
-  ...['dashboard', 'orders', 'members', 'performance', 'marketing-planner/plans'].map(
-    (path) => shop + path,
-  ),
+  ...['dashboard', 'orders', 'members'].map((path) => shop + path),
   '/api/v1/admin/me',
 ]
 const expected = {
-  owner: [200, 200, 200, 200, 200, 403],
-  manager: [200, 200, 403, 200, 403, 403],
-  staff: [200, 403, 403, 403, 403, 403],
+  owner: [200, 200, 200, 403],
+  manager: [200, 200, 403, 403],
+  staff: [200, 403, 403, 403],
   other: routes.map(() => 403),
   // The platform administrator belongs to the other test shop only.
-  admin: [403, 403, 403, 403, 403, 200],
+  admin: [403, 403, 403, 200],
 }
 const browser = await chromium.launch({ channel: 'chrome' })
 try {

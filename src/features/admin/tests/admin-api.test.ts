@@ -27,9 +27,7 @@ describe('live admin API mutations', () => {
             timezone: 'Asia/Yangon',
             registration: true,
             defaultActive: true,
-            defaults: { monthly: 500, analyst: 200, planner: 100, assistant: 300, enabled: true },
-            analyst: true,
-            planner: true,
+            defaults: { monthly: 500, assistant: 300, enabled: true },
             assistant: true,
           },
         })
@@ -68,9 +66,7 @@ describe('live admin API mutations', () => {
             timezone: 'Asia/Yangon',
             registration: true,
             defaultActive: true,
-            defaults: { monthly: 500, analyst: 200, planner: 100, assistant: 300, enabled: true },
-            analyst: true,
-            planner: true,
+            defaults: { monthly: 500, assistant: 300, enabled: true },
             assistant: true,
           },
         })
@@ -78,7 +74,7 @@ describe('live admin API mutations', () => {
         return Promise.resolve({
           data: [],
           available: true,
-          features: ['analyst', 'planner'],
+          features: [],
         })
       return Promise.resolve({ data: [] })
     })
@@ -88,8 +84,6 @@ describe('live admin API mutations', () => {
       id: 'business-id',
       value: {
         monthly: 300,
-        analyst: 200,
-        planner: 100,
         assistant: 300,
         enabled: true,
       },

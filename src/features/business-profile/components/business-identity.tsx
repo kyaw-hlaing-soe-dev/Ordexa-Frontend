@@ -19,7 +19,7 @@ export function Logo({ name, logo }: Pick<Profile, 'name' | 'logo'>) {
 }
 
 export function BusinessIdentity({ profile }: { profile: Profile }) {
-  const { t } = useTranslation('analyst')
+  const { t } = useTranslation('categories')
   return (
     <WorkspaceCard contentClassName="flex flex-wrap items-center gap-4 p-5 sm:gap-5 sm:p-6">
       <Logo {...profile} />

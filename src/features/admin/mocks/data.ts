@@ -44,7 +44,7 @@ const stores = [
   'Oak Home',
   'Silver Star',
 ]
-const defaults = { monthly: 500, analyst: 200, planner: 100, assistant: 300, enabled: true }
+const defaults = { monthly: 500, assistant: 300, enabled: true }
 export function seed(now = new Date()): AdminData {
   const ago = (hours: number) => new Date(now.getTime() - hours * 3600000).toISOString()
   const users = Array.from({ length: 50 }, (_, i) => ({
@@ -89,8 +89,6 @@ export function seed(now = new Date()): AdminData {
       currency: 'MMK',
       timezone: 'Asia/Yangon',
       defaults,
-      analyst: true,
-      planner: true,
       assistant: true,
     },
     logs: shops

@@ -25,7 +25,7 @@ export function useAdminQuery() {
         currentUserId: actor,
         usage: service.usage(data),
         usageAvailable: true,
-        usageFeatures: ['analyst', 'planner', 'assistant'] as const,
+        usageFeatures: ['assistant'] as const,
         monthlyUsage: null,
         usageTruncated: false,
       }
@@ -40,7 +40,7 @@ export function useAdminQuery() {
             currentUserId: actor,
             usage: service.usage(data),
             usageAvailable: true,
-            usageFeatures: ['analyst', 'planner', 'assistant'] as const,
+            usageFeatures: ['assistant'] as const,
             monthlyUsage: null,
             usageTruncated: false,
           }))
@@ -54,7 +54,7 @@ export const AdminContext = createContext<{
   currentUserId: string
   usage: AiUsageRecord[]
   usageAvailable: boolean
-  usageFeatures: readonly ('analyst' | 'planner' | 'assistant')[]
+  usageFeatures: readonly 'assistant'[]
   monthlyUsage: Record<string, number> | null
   usageTruncated: boolean
   live: boolean

@@ -136,7 +136,7 @@ export function BusinessProfileForm({
 }: Props) {
   const { t } = useTranslation('business')
   const live = !isDemoWorkspace(businessId)
-  const { t: categoryLabel } = useTranslation('analyst')
+  const { t: categoryLabel } = useTranslation('categories')
   const form = useForm<Profile>({
     resolver: zodResolver(profileSchema),
     shouldFocusError: false,

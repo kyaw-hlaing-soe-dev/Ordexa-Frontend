@@ -1,20 +1,16 @@
 import { z } from 'zod'
 export const roles = ['SUPER_ADMIN', 'SUPPORT_ADMIN', 'VIEWER'] as const
-export const features = ['analyst', 'planner', 'assistant'] as const
+export const features = ['assistant'] as const
 export const categories = ['fashion', 'beauty', 'food', 'electronics', 'home', 'other'] as const
 const quota = z.int().min(0).max(10000000)
 export const limitsSchema = z.object({
   monthly: quota,
-  analyst: quota,
-  planner: quota,
   assistant: quota,
   enabled: z.boolean(),
 })
 const businessLimitsSchema = z.object({
   monthly: quota,
   enabled: z.boolean(),
-  analyst: quota.optional(),
-  planner: quota.optional(),
   assistant: quota.optional(),
 })
 export const settingsSchema = z.object({
@@ -25,8 +21,6 @@ export const settingsSchema = z.object({
   registration: z.boolean(),
   defaultActive: z.boolean(),
   defaults: limitsSchema,
-  analyst: z.boolean(),
-  planner: z.boolean(),
   assistant: z.boolean(),
 })
 const identity = z.object({ id: z.string(), name: z.string(), active: z.boolean() })
@@ -105,7 +99,7 @@ export interface AiUsageRecord {
 export const aiUsageRecordSchema = z.object({
   shop: z.string(),
   day: z.iso.date(),
-  feature: z.enum(['analyst', 'planner', 'assistant']),
+  feature: z.enum(['assistant']),
   requests: z.int().min(0),
   failed: z.int().min(0),
   input: z.int().min(0).nullable(),

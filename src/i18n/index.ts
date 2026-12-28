@@ -2,8 +2,8 @@ import enBusiness from '../locales/en/business.json'
 import myBusiness from '../locales/my/business.json'
 import myDashboard from '../locales/my/dashboard.json'
 import enDashboard from '../locales/en/dashboard.json'
-import enAnalyst from '../locales/en/analyst.json'
-import myAnalyst from '../locales/my/analyst.json'
+import enCategories from '../locales/en/categories.json'
+import myCategories from '../locales/my/categories.json'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import enAdmin from '../locales/en/admin.json'
@@ -61,7 +61,7 @@ if (!i18n.isInitialized) {
       en: {
         common: enCommon,
         admin: enAdmin,
-        analyst: enAnalyst,
+        categories: enCategories,
         business: enBusiness,
         dashboard: enDashboard,
         auth: enAuth,
@@ -74,7 +74,7 @@ if (!i18n.isInitialized) {
       my: {
         common: myCommon,
         admin: myAdmin,
-        analyst: myAnalyst,
+        categories: myCategories,
         business: myBusiness,
         dashboard: myDashboard,
         auth: myAuth,
