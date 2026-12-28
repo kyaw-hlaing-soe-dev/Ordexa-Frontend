@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useManualOrders, useOrderAction } from '../hooks/use-manual-orders'
 import {
   ArrowLeft,
   ClipboardList,
@@ -23,11 +23,11 @@ import type { TelegramDraft } from '../api/telegram'
 import { orderBalances } from '../utils/order-balances'
 import { isOrderInDateFilter } from '../utils/order-filters'
 import { downloadOrdersExport } from '../utils/order-export'
-import type { Receipt } from '../api/manual'
-import { ManualEntry, type Translate } from '../components/manual-entry'
+import { needsRefund, orderQueue } from '../utils/order-queue'
+import { ManualEntry } from '../components/manual-entry'
 import { statusLabel } from '../utils/manual-status'
 import { ManualDetail } from '../components/manual-detail'
-import { manualApi, type Quote } from '../api/manual'
+import type { Translate } from '../types/translate'
 import './manual.css'
 
 export function ManualOrders({
@@ -45,121 +45,27 @@ export function ManualOrders({
     () => new URLSearchParams(window.location.search).get('order') ?? '',
   )
   const [search, setSearch] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
   const [draft, setDraft] = useState<TelegramDraft>()
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [filter, choose] = useState('all')
 
-  const api = manualApi(shop)
-  const client = useQueryClient()
-  const scope = ['businesses', shop]
-  const orders = useQuery({
-    queryKey: [...scope, 'orders', 'queue', staff],
-    queryFn: () => api.orders(staff),
-    refetchInterval: 30000,
-  })
-  const products = useQuery({ queryKey: [...scope, 'products', 'manual'], queryFn: api.products })
-  const warehouses = useQuery({
-    queryKey: [...scope, 'warehouses', 'manual'],
-    queryFn: api.warehouses,
-  })
-  const settings = useQuery({
-    queryKey: [...scope, 'settings'],
-    queryFn: api.settings,
-    staleTime: 30_000,
-  })
-
+  const { orders, products, warehouses, settings, refresh } = useManualOrders(shop, staff)
   const rows = (orders.data ?? []).filter(
     (r) => !(start || end) || isOrderInDateFilter(r.createdAt, 'custom', start, end),
   )
 
-  const needsRefund = (r: Receipt) =>
-    Boolean(
-      r.workflow.pending ||
-      (r.orderStatus === 'Cancelled' &&
-        r.workflow.payment === 'paid' &&
-        r.items.some((i) => (r.workflow.units?.[i.productId] ?? 0) < i.quantity) &&
-        Number(r.totalAmount) > (r.workflow.refunded ?? 0)),
-    )
-
-  const groups = [
-    { id: 'all', title: t('All', 'အားလုံး'), match: () => true },
-    {
-      id: 'review',
-      title: t('To review', 'စစ်ရန်'),
-      match: (r: Receipt) =>
-        r.orderStatus === 'Pending' ||
-        (r.orderStatus === 'Delivered' && ['due', 'courier'].includes(r.workflow.payment)) ||
-        needsRefund(r) ||
-        r.workflow.shipping === 'received',
-    },
-    {
-      id: 'ship',
-      title: t('Delivery', 'ပို့ရန်'),
-      match: (r: Receipt) => ['Confirmed', 'Processing'].includes(r.orderStatus),
-    },
-    {
-      id: 'closed',
-      title: t('Closed', 'ပြီးဆုံး'),
-      match: (r: Receipt) =>
-        ['Cancelled', 'Delivered'].includes(r.orderStatus) &&
-        !needsRefund(r) &&
-        (r.orderStatus === 'Cancelled' || ['paid', 'settled'].includes(r.workflow.payment)),
-    },
-  ]
-
-  const visible = rows
-    .filter(groups.find((g) => g.id === filter)!.match)
-    .filter((r) =>
-      search.startsWith('@')
-        ? r.workflow.payment === 'courier' &&
-          (r.workflow.courierKey ?? r.workflow.courier?.toLowerCase()) === search.slice(1)
-        : [r.customerName, r.phone, r.orderNumber, r.workflow.courier]
-            .join(' ')
-            .toLowerCase()
-            .includes(search.trim().toLowerCase()),
-    )
-
+  const { visible, groups, balances } = orderQueue(rows, filter, search, t)
   const o = selected ? orders.data?.find((r) => r.id === selected) : visible[0]
   const totals = orderBalances(visible)
-  const balances = new Map<string, bigint>()
-  for (const r of rows) {
-    if (r.workflow.payment === 'courier' && r.workflow.courier) {
-      const key = r.workflow.courierKey ?? r.workflow.courier.toLowerCase()
-      balances.set(key, (balances.get(key) ?? 0n) + BigInt(r.totalAmount))
-    }
-  }
-
-  async function save(action: string, data: object = {}): Promise<Quote | undefined> {
-    setBusy(true)
-    setMessage('')
-    try {
-      const result =
-        action === 'new' ? await api.create(data) : o ? await api.act(o, action, data) : undefined
-      if (result && 'fee' in result) return result
-      if (result && 'id' in result && typeof result.id === 'string') select(result.id)
-      if (action !== 'new' && o) select(o.id)
-      await client.invalidateQueries({ queryKey: scope })
-    } catch {
-      setMessage(
-        action === 'confirm'
-          ? t(
-              'Could not confirm. Check available stock and payment.',
-              'အတည်မပြုနိုင်ပါ။ လက်ကျန်နှင့် ငွေချေမှုကို စစ်ပါ။',
-            )
-          : t(
-              'Could not save. Check the details and latest status before retrying.',
-              'မသိမ်းနိုင်ပါ။ အချက်အလက်နှင့် အခြေအနေကို ပြန်စစ်ပါ။',
-            ),
-      )
-      void orders.refetch()
-    } finally {
-      setBusy(false)
-    }
-  }
-
+  const { busy, message, setMessage, save } = useOrderAction(
+    shop,
+    o,
+    select,
+    refresh,
+    orders.refetch,
+    t,
+  )
   const go = (id: string) => {
     setDraft(undefined)
     select(id)
@@ -178,7 +84,7 @@ export function ManualOrders({
               variant="outline"
               size="icon"
               aria-label={t('Refresh', 'ပြန်ဖွင့်ရန်')}
-              onClick={() => client.invalidateQueries({ queryKey: scope })}
+              onClick={() => refresh()}
             >
               <RefreshCw
                 size={16}
@@ -212,7 +118,7 @@ export function ManualOrders({
             title={t('Could not load shop data', 'အချက်အလက် ဖွင့်မရပါ')}
             description={t('Could not load shop data. Refresh to retry.', 'ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။')}
             retryLabel={t('Retry', 'ထပ်ကြိုးစားရန်')}
-            onRetry={() => void client.invalidateQueries({ queryKey: scope })}
+            onRetry={() => void refresh()}
           />
         ) : null}
 

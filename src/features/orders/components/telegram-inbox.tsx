@@ -9,7 +9,7 @@ import { telegramApi, type TelegramDraft } from '../api/telegram'
 import type { Product, Receipt } from '../api/manual'
 import { statusLabel } from '../utils/manual-status'
 import { readTelegram } from '../utils/telegram'
-import type { Translate } from './manual-entry'
+import type { Translate } from '../types/translate'
 
 export function TelegramInbox({
   shop,

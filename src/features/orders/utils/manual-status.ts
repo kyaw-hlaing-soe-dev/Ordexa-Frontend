@@ -1,4 +1,4 @@
-import type { Translate } from '../components/manual-entry'
+import type { Translate } from '../types/translate'
 export function statusLabel(t: Translate, key: string) {
   const labels: Record<string, string> = {
     due: t('Awaiting payment', 'ငွေစောင့်နေသည်'),

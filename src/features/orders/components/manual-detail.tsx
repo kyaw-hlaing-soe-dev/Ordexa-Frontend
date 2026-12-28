@@ -6,7 +6,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Badge } from '@/shared/components/ui/badge'
 import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { compress, manualApi, type Receipt, type Quote } from '../api/manual'
-import type { Translate } from './manual-entry'
+import type { Translate } from '../types/translate'
 import { statusLabel } from '../utils/manual-status'
 
 export function ManualDetail({
