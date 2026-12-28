@@ -231,7 +231,6 @@ function DemoOrders({ businessId, menuButton, checkoutOnly = false }: OrdersPage
 
       <CreateManualOrderDialog
         key={productsQuery.data?.[0]?.id}
-        live={!isDemoWorkspace(businessId)}
         open={createOpen}
         onOpenChange={setCreateOpen}
         products={productsQuery.data ?? []}
