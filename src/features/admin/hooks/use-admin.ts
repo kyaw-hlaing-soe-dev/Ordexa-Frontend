@@ -5,11 +5,22 @@ import { useTranslation } from 'react-i18next'
 import { service } from '../services/admin.service'
 import { actor } from '../mocks/data'
 import { adminApi } from '../api/admin.api'
-import type { AdminData, AiUsageRecord, Change } from '../types/admin'
+import type { AdminData, Change } from '../types/admin'
 import type { AdminSnapshot } from '../api/admin.api'
 import { useLocation } from 'react-router'
 const demoQueryKey = ['admin', 'demo', 'v1'] as const
 const liveQueryKey = ['admin', 'live', 'v1'] as const
+function demoSnapshot(data: AdminData): AdminSnapshot {
+  return {
+    data,
+    currentUserId: actor,
+    usage: service.usage(data),
+    usageAvailable: true,
+    usageFeatures: ['assistant'],
+    monthlyUsage: null,
+    usageTruncated: false,
+  }
+}
 export function useAdminQuery() {
   const { pathname } = useLocation()
   const demo = pathname === base || pathname.startsWith(base + '/')
@@ -20,49 +31,27 @@ export function useAdminQuery() {
     queryFn: async (): Promise<AdminSnapshot> => {
       if (!demo) return adminApi.snapshot()
       const data = await service.read()
-      return {
-        data,
-        currentUserId: actor,
-        usage: service.usage(data),
-        usageAvailable: true,
-        usageFeatures: ['assistant'] as const,
-        monthlyUsage: null,
-        usageTruncated: false,
-      }
+      return demoSnapshot(data)
     },
     retry: false,
   })
   const mutation = useMutation({
     mutationFn: (command: Change) =>
-      demo
-        ? service.change(command).then((data) => ({
-            data,
-            currentUserId: actor,
-            usage: service.usage(data),
-            usageAvailable: true,
-            usageFeatures: ['assistant'] as const,
-            monthlyUsage: null,
-            usageTruncated: false,
-          }))
-        : adminApi.change(command),
+      demo ? service.change(command).then(demoSnapshot) : adminApi.change(command),
     onSuccess: (data) => client.setQueryData(queryKey, data),
   })
   return { query, mutation, demo }
 }
-export const AdminContext = createContext<{
-  data: AdminData
-  currentUserId: string
-  usage: AiUsageRecord[]
-  usageAvailable: boolean
-  usageFeatures: readonly 'assistant'[]
-  monthlyUsage: Record<string, number> | null
-  usageTruncated: boolean
-  live: boolean
-  save: (c: Change, done?: () => void) => void
-  busy: boolean
-  dismissError: () => void
-  error: string
-} | null>(null)
+export const AdminContext = createContext<
+  | (AdminSnapshot & {
+      live: boolean
+      save: (c: Change, done?: () => void) => void
+      busy: boolean
+      dismissError: () => void
+      error: string
+    })
+  | null
+>(null)
 export function useAdmin() {
   const value = useContext(AdminContext)
   if (!value) throw Error('Missing admin context')

@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { apiClient } from '@/shared/api/client'
 import {
   aiUsageRecordSchema,
@@ -25,6 +26,14 @@ export interface AdminSnapshot {
   usageTruncated: boolean
 }
 
+const usageEnvelope = z.object({
+  data: aiUsageRecordSchema.array(),
+  available: z.boolean().default(false),
+  features: usageFeaturesSchema.default([]),
+  monthly: monthlyUsageSchema.default([]),
+  truncated: z.boolean().default(false),
+})
+
 export const adminApi = {
   async me() {
     return read<{ userId: string; displayName: string; role: string }>('me')
@@ -50,23 +59,17 @@ export const adminApi = {
       logs: auditLogs.data,
       settings: settings.data,
     })
-    const usageResponse = usage as typeof usage & {
-      available?: boolean
-      features?: string[]
-      monthly?: { businessId: string; requestsUsed: number }[]
-      truncated?: boolean
-    }
-    const monthlyUsage = monthlyUsageSchema.parse(usageResponse.monthly ?? [])
+    const report = usageEnvelope.parse(usage)
     return {
       data,
       currentUserId: me.data.userId,
-      usage: aiUsageRecordSchema.array().parse(usage.data),
-      usageAvailable: usageResponse.available ?? false,
-      usageFeatures: usageFeaturesSchema.parse(usageResponse.features ?? []),
+      usage: report.data,
+      usageAvailable: report.available,
+      usageFeatures: report.features,
       monthlyUsage: Object.fromEntries(
-        monthlyUsage.map((period) => [period.businessId, period.requestsUsed]),
+        report.monthly.map((period) => [period.businessId, period.requestsUsed]),
       ),
-      usageTruncated: usageResponse.truncated ?? false,
+      usageTruncated: report.truncated,
     }
   },
   async change(command: Change): Promise<AdminSnapshot> {
