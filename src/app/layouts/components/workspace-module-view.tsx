@@ -144,6 +144,7 @@ export function WorkspaceModuleView({
           <SalesAssistantPage
             key={businessId}
             businessId={businessId}
+            canEdit={liveBusiness?.role === 'OWNER'}
             title={title}
             menuButton={menuButton}
           />

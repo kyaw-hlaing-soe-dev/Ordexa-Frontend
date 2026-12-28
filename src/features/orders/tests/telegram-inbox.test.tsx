@@ -7,6 +7,7 @@ import { server } from '../../../../tests/mocks/server'
 import { manualApi, type Receipt } from '../api/manual'
 import { TelegramInbox } from '../components/telegram-inbox'
 import { createInitialMockOrders } from '../api/mock-orders.data'
+import { formatMmk } from '@/shared/lib/currency'
 
 it('recognizes the existing intake marker without changing status or parsed details', async () => {
   const order = {
@@ -62,6 +63,9 @@ it.each(['en', 'my'])(
     expect(await screen.findByText(t('Confirmed', 'အတည်ပြုပြီး'))).toBeVisible()
     expect(screen.getByText(t('Pending review', 'စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ'))).toBeVisible()
     expect(screen.getByText('Saved Buyer 0 · 09987654321')).toBeVisible()
+    expect(
+      screen.getAllByText(t('Total', 'စုစုပေါင်း') + ' · ' + formatMmk(base.totalAmount))[0],
+    ).toBeVisible()
     expect(
       screen.getAllByText(base.items[0].productName + ' × ' + base.items[0].quantity)[0],
     ).toBeVisible()

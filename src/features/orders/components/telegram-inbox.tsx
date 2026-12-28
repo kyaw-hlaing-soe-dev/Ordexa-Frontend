@@ -5,6 +5,8 @@ import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 import { ToastBanner } from '@/shared/components/feedback/toast-banner'
 import { cn } from '@/shared/lib/utils'
+import { formatMmk } from '@/shared/lib/currency'
+import { LoadingState } from '@/shared/components/feedback/loading-state'
 import { telegramApi, type TelegramDraft } from '../api/telegram'
 import type { Product, Receipt } from '../api/manual'
 import { statusLabel } from '../utils/manual-status'
@@ -18,8 +20,12 @@ export function TelegramInbox({
   orders,
   products,
   viewOrder,
+  ordersLoading = false,
+  ordersError = false,
 }: {
   shop: string
+  ordersLoading?: boolean
+  ordersError?: boolean
   orders: Receipt[]
   products: Product[]
   viewOrder: (id: string) => void
@@ -49,8 +55,6 @@ export function TelegramInbox({
   })
   const data = inbox.data
   const recorded = orders.filter((order) => order.source === 'Telegram Bot')
-  if (!recorded.length && !data?.enabled && !data?.drafts.length && !data?.paired && !inbox.isError)
-    return null
   const draftCount = data?.drafts.length ?? 0
 
   return (
@@ -82,6 +86,24 @@ export function TelegramInbox({
 
       {open && (
         <div className="space-y-3 border-t border-border-card p-4">
+          {(inbox.isPending || ordersLoading) && (
+            <LoadingState label={t('Loading Telegram orders…', 'Telegram အော်ဒါများ ဖွင့်နေသည်…')} />
+          )}
+          {inbox.isError && (
+            <ToastBanner
+              kind="error"
+              message={t('Telegram drafts unavailable.', 'Telegram မူကြမ်းများ မရရှိပါ။')}
+            />
+          )}
+          {ordersError && (
+            <ToastBanner
+              kind="error"
+              message={t(
+                'Orders unavailable. Refresh shop data to retry.',
+                'အော်ဒါများ မရရှိပါ။ ဆိုင်အချက်အလက် ပြန်ဖွင့်ပါ။',
+              )}
+            />
+          )}
           {inbox.isError && (
             <Button type="button" variant="outline" size="sm" onClick={() => void inbox.refetch()}>
               {t('Retry', 'ပြန်စမ်းပါ')}
@@ -114,6 +136,9 @@ export function TelegramInbox({
                     </li>
                   ))}
                 </ul>
+                <p className="text-sm font-semibold tabular-nums">
+                  {t('Total', 'စုစုပေါင်း')} · {formatMmk(order.totalAmount)}
+                </p>
                 <Button
                   type="button"
                   size="sm"
@@ -124,7 +149,7 @@ export function TelegramInbox({
                 </Button>
               </div>
             ))}
-            {!recorded.length && (
+            {!recorded.length && !ordersLoading && !ordersError && (
               <p className="text-sm text-text-secondary">
                 {t('No recorded Telegram orders yet.', 'Telegram အော်ဒါ မရှိသေးပါ။')}
               </p>

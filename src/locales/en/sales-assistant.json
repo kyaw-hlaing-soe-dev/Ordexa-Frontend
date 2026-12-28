@@ -19,12 +19,11 @@
   "refresh": "Refresh settings",
   "checking": "Checking…",
   "verify": "Check connection",
-  "local": "Local polling · Keep the API running to receive messages.",
   "webhook": "Telegram sends messages to the configured webhook.",
   "verified": "Bot verified",
   "failed": "Could not verify the bot. Ask the server administrator to check the configuration and connection.",
-  "webhook_conflict": "This bot has a webhook. Use a separate bot for local polling.",
-  "no_webhook": "Set up the webhook or enable local polling.",
+  "webhook_conflict": "Bot transport conflict. Ask your administrator to check the connection.",
+  "no_webhook": "Webhook is not configured. Contact your administrator.",
   "link": "Link your Telegram account",
   "orders": "Open orders",
   "linkHelp": "Send the command to your bot in a private chat within five minutes.",
@@ -33,8 +32,8 @@
   "copyHelp": "Select and copy the text manually.",
   "guide": "How it works",
   "create": "Create a private bot with /newbot in",
-  "forward": "Forward the messages for one order and tap Done.",
-  "approve": "Review the draft in Orders and submit it for approval.",
+  "forward": "Open the bot, pair your account, and enter the customer and items.",
+  "approve": "Confirm in Telegram, then view the saved order in Orders. Incomplete drafts can be reviewed there.",
   "integration": {
     "title": "Telegram Integration",
     "businessId": "Business ID",
@@ -50,6 +49,20 @@
     "activityError": "Telegram activity unavailable",
     "noDrafts": "No pending Telegram drafts.",
     "draft": "Awaiting order review",
-    "refreshActivity": "Refresh activity"
-  }
+    "refreshActivity": "Refresh activity",
+    "health": "Bot / webhook health",
+    "webhook": "Webhook",
+    "polling": "Polling",
+    "healthHelp": "Health checks report the bot connection, not end-to-end order delivery.",
+    "generate": "Generate Shop Link",
+    "generating": "Generating shop link…",
+    "linkHelp": "Open this shop in the platform bot. Each staff member must pair their own account.",
+    "linkError": "Shop link unavailable. Check the connection and try again.",
+    "notPaired": "Your account is not linked",
+    "pendingUpdates": "Pending updates: {{count}}",
+    "openShop": "Generate and open your shop link."
+  },
+  "delivery_error": "Telegram reports a delivery error (possibly historical).",
+  "polling_starting": "Connection starting",
+  "polling_error": "Connection interrupted. Retry the health check."
 }

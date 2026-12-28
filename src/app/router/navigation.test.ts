@@ -25,11 +25,15 @@ it.each(['marketing-analyst', 'marketing-planner', 'performance'])(
   },
 )
 
-it.each(['members', 'sales-assistant'])('keeps %s owner only in live shops', (path) => {
+it.each(['members'])('keeps %s owner only in live shops', (path) => {
   expect(canOpenModule(path, 'STAFF')).toBe(false)
   expect(canOpenModule(path, 'MANAGER')).toBe(false)
   expect(canOpenModule(path, 'OWNER')).toBe(true)
   expect(canOpenModule(path)).toBe(true)
+})
+it('allows active staff and managers to access their Telegram connection', () => {
+  expect(canOpenModule('sales-assistant', 'STAFF')).toBe(true)
+  expect(canOpenModule('sales-assistant', 'MANAGER')).toBe(true)
 })
 it('lets staff choose their own interface language in settings', () => {
   expect(canOpenModule('settings', 'STAFF')).toBe(true)
