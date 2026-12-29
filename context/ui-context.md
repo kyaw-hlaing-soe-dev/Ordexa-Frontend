@@ -2,7 +2,7 @@
 
 ## Theme
 
-Use white surfaces and black typography. Ordexa uses light mode on every route, including when the device prefers dark mode. Ignore legacy landing-theme preferences. The public Odexa Seller Ops homepage uses black (#000000 / #111111), white and neutral grays per the finalized 24 December 2026 brief; its tokens are scoped to the landing page. Dashboard controls, navigation and focus rings use black, white and neutral grays. Keep dense screens readable during frequent tasks such as order processing, stock adjustments, and report review.
+Ordexa uses light mode on all routes. White cards and near-black actions sit on a neutral canvas. Use deep teal for selection, focus and charts. Keep the animated robot and its replay control on the landing page. Respect reduced motion. Seller pages use one PageHeader with the mobile menu trigger and page actions. Shop identity and account controls belong in the sidebar.
 
 Define shared tokens in `src/styles/globals.css` with Tailwind CSS v4 `@theme` support (and printable receipt rules in `src/styles/print.css`). Feature components use shared tokens such as `bg-[var(--color-surface)]`, `text-[var(--color-text-body)]`, `border-[var(--color-border-card)]`, and `text-[var(--color-brand)]` or Tailwind theme utilities (`bg-surface`, `text-text-body`, `border-border-card`, `text-brand`).
 
@@ -10,19 +10,19 @@ Define shared tokens in `src/styles/globals.css` with Tailwind CSS v4 `@theme` s
 | --- | --- | --- |
 | Workspace background | `--color-surface-subtle` | `#ffffff` |
 | Card and dialog surface | `--color-surface` | `#ffffff` |
-| Sidebar and auth backdrop | `--color-surface-shell` | `#f5f5f6` |
-| Table row hover | `--color-row-hover` | `#f1f0f7` |
-| Card and row border | `--color-border-card` | `#e3e3e7` |
-| Form control border | `--color-border-control` | `#888893` |
-| Primary text | `--color-text-body` | `#101012` |
-| Form labels | `--color-label` | `#202029` |
-| Secondary text | `--color-muted-text` | `#34343d` |
-| Brand and primary actions | `--color-brand` | `#5741de` |
-| Primary action hover | `--color-brand-hover` | `#4029ba` |
-| Active navigation tint | `--color-brand-soft` | `#efecff` |
-| Success | `--color-success` | `#087651` |
-| Warning | `--color-warning` | `#834300` |
-| Error and destructive actions | `--color-danger` | `#c1223d` |
+| Sidebar and auth backdrop | `--color-surface-shell` | `#f7f8f8` |
+| Table row hover | `--color-row-hover` | `#eff3f2` |
+| Card and row border | `--color-border-card` | `#d5dada` |
+| Form control border | `--color-border-control` | `#7b8794` |
+| Primary text | `--color-text-body` | `#252727` |
+| Form labels | `--color-label` | `#151616` |
+| Secondary text | `--color-muted-text` | `#505858` |
+| Brand and primary actions | `--color-brand` | `#151616` |
+| Primary action hover | `--color-brand-hover` | `#000000` |
+| Active navigation tint | `--color-brand-soft` | `#e9f6f3` |
+| Success | `--color-success` | `#166534` |
+| Warning | `--color-warning` | `#b45309` |
+| Error and destructive actions | `--color-danger` | `#b91c1c` |
 
 Use `text-on-brand` for solid brand and danger buttons. Keep printed receipts light.
 
@@ -32,8 +32,8 @@ Myanmar Unicode is the first-visit language. English is available through the ex
 
 | Role | Font stack | Usage |
 | --- | --- | --- |
-| Application UI | Roboto, Noto Sans Myanmar, system sans-serif | Use 14 px body text and 20 px page titles. Vite bundles the Latin and Myanmar variable fonts from Fontsource through the global stylesheet. |
-| Tables and forms | Same application font stack | Use approximately 13 px text and 1.45–1.5 line height. Allow longer labels to wrap and controls to grow. |
+| Application UI | Roboto, Noto Sans Myanmar, system sans-serif | Use 15 px body text and 26 px desktop page titles. Vite bundles the Latin and Myanmar variable fonts from Fontsource through the global stylesheet. |
+| Tables and forms | Same application font stack | Use 14–16 px text with extra line height for Myanmar. Allow longer labels to wrap and controls to grow. |
 | Financial and stock figures | Roboto with tabular numerals | Right-align amounts and quantities in tables. Display currency in MMK and use Asia/Yangon for business dates. |
 
 Body text uses weight 550, controls and labels use 600–650, and primary headings use 700. Allow a 1.8 line height for Myanmar text. The English landing page retains its Bebas Neue display face.
@@ -44,10 +44,10 @@ Test English and Myanmar Unicode labels at 375 px and at 1280 px or wider. Check
 
 | Context | Tailwind utility | Radius |
 | --- | --- | --- |
-| Sidebar links | `rounded-ds-sm` | 4 px |
-| Compact buttons, inputs, and status badges | `rounded-ds-md` | 6 px |
-| Alerts and Telegram message previews | `rounded-ds-base` | 8 px |
-| Cards and KPI tiles | `rounded-ds-lg` | 10 px |
+| Sidebar links | `rounded-ds-sm` | 6 px |
+| Compact buttons, inputs, and status badges | `rounded-ds-md` | 8 px |
+| Alerts and Telegram message previews | `rounded-ds-base` | 10 px |
+| Cards and KPI tiles | `rounded-ds-lg` | 12 px |
 | Dialogs and authentication cards | `rounded-ds-xl` | 12 px |
 
 ## Status Indicators
@@ -72,3 +72,7 @@ Use accessible names for controls, visible keyboard focus, and keyboard dismissa
 ## Icons
 
 Use Lucide React stroke icons. Use 14 px for compact actions, 16 px in forms and the navbar, and 20 px for navigation and KPI icons. Examples include `LayoutDashboard`, `ShoppingBag`, `Package`, `Receipt`, and `Bot`. Give icon-only buttons accessible labels.
+
+## Local redesign checks
+
+The local suite passed 133 unit tests and 40 Chrome checks. With ORDEXA_VISUAL_QA=1 the manual stack checks route identity, a single main heading and horizontal overflow in both languages at seven widths from 360 to 1920 px. Sales checks switch between net MMK and delivered order counts. The stack uses fixture authentication and Telegram responses. Live sign-in, real bot delivery and Safari remain unverified. The production build reports a large entry chunk. No TODO markers were found under src.

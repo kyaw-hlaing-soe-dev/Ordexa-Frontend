@@ -21,7 +21,7 @@ it('recognizes the existing intake marker without changing status or parsed deta
 })
 
 it.each(['en', 'my'])(
-  'shows saved orders first and keeps draft review secondary (%s)',
+  'opens pending drafts and preserves access to recorded orders (%s)',
   async (language) => {
     const draft = {
       id: 'draft-a',
@@ -73,6 +73,8 @@ it.each(['en', 'my'])(
     await user.click(screen.getAllByRole('button', { name: t('View order', 'အော်ဒါကြည့်ရန်') })[0])
     expect(viewOrder).toHaveBeenCalledWith('0')
     const summary = await screen.findByText(/\(1\)/)
+    expect(summary.closest('details')).toHaveAttribute('open')
+    await user.click(summary)
     expect(summary.closest('details')).not.toHaveAttribute('open')
     await user.click(summary)
     expect(screen.getByText('Draft Buyer · 09123456789')).toBeVisible()
