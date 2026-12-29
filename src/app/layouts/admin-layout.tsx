@@ -1,3 +1,4 @@
+import { useAppSession } from '../providers/session-context'
 import { LanguageSettings } from './components/language-settings'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams } from 'react-router'
@@ -38,6 +39,7 @@ const links = [
 ] as const
 
 export function AdminLayout({ children }: { children: ReactNode }) {
+  const { accountControls } = useAppSession()
   const { section = 'overview', id } = useParams()
   const { pathname } = useLocation()
   const demo = pathname === APP_PATHS.adminDemo || pathname.startsWith(APP_PATHS.adminDemo + '/')
@@ -162,9 +164,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </Dialog>
           }
           actions={
-            <Button variant="outline" size="sm" onClick={toggleLanguage}>
-              {lang === 'my' ? 'English' : 'မြန်မာ'}
-            </Button>
+            <>
+              {' '}
+              {accountControls}
+              <Button variant="outline" size="sm" onClick={toggleLanguage}>
+                {lang === 'my' ? 'English' : 'မြန်မာ'}
+              </Button>
+            </>
           }
         />
         <div className="mx-auto max-w-6xl space-y-6 p-panel [overflow-wrap:anywhere] md:p-6">

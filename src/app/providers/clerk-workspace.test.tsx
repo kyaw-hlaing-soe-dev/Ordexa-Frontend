@@ -159,6 +159,11 @@ describe('Clerk workspace', () => {
 
     expect(await screen.findByText('1,000 MMK')).toBeVisible()
     expect(authorizationHeaders).toContain('Bearer clerk-test-token')
+    expect(
+      screen.getByRole('button', { name: 'Switch organization' }).closest('aside'),
+    ).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Sign out' }).closest('aside')).toBeTruthy()
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
 
     const tenantCacheKey = ['businesses', 'private-data', 'orders'] as const
     queryClient.setQueryData(tenantCacheKey, ['private'])
@@ -198,6 +203,9 @@ describe('Clerk workspace', () => {
     )
 
     expect(await screen.findByTestId('clerk-create-organization')).toBeVisible()
+    expect(screen.getByRole('banner')).toContainElement(
+      screen.getByRole('button', { name: 'Sign out' }),
+    )
   })
 
   it('keeps demo routes public and provides keyless onboarding guidance', async () => {

@@ -1,7 +1,8 @@
-import { createContext, useContext } from 'react'
+import { type ReactNode, createContext, useContext } from 'react'
 import type { SessionData } from '@/features/auth'
 
 export interface SessionContextValue {
+  accountControls?: ReactNode
   session: SessionData | null
   isLoading: boolean
   activeBusinessId: string | null

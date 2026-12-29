@@ -14,6 +14,18 @@ try {
   )
   await page.goto('http://127.0.0.1:5195/onboarding')
   await page.waitForURL(/\/dashboard$/)
+  await expect(page.locator('aside').getByTestId('shop-switcher')).toBeVisible()
+  await expect(page.locator('aside').getByTestId('clerk-account')).toBeVisible()
+  await expect(
+    page.locator('body').getByTestId('clerk-account').filter({ visible: true }),
+  ).toHaveCount(1)
+  await expect(page.locator('main h1')).toHaveCount(1)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Workspace navigation' }).click()
+  await expect(page.getByRole('dialog').getByTestId('clerk-account')).toBeVisible()
+  await expect(page.getByRole('dialog').getByTestId('shop-switcher')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 1280, height: 900 })
   const prefix = page.url().replace(/dashboard$/, '')
   const { verifyOrder } = await import('./order.mjs')
   const res = await page.request.post(

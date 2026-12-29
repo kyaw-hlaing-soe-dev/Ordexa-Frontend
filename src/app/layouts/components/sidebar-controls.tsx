@@ -1,4 +1,5 @@
 import type { Language } from '@/shared/types/common.types'
+import { useAppSession } from '../../providers/session-context'
 import { UserMenu } from './user-menu'
 
 interface SidebarControlsProps {
@@ -6,10 +7,11 @@ interface SidebarControlsProps {
   onToggleLanguage: () => void
 }
 export function SidebarControls({ lang, onToggleLanguage }: SidebarControlsProps) {
+  const { accountControls } = useAppSession()
   return (
     <div className="w-[272px] max-md:w-full shrink-0 border-t border-border-card bg-surface px-3 py-3">
-      <div className="flex items-center gap-3">
-        <UserMenu />
+      <div className="flex flex-wrap items-center gap-2">
+        {accountControls ?? <UserMenu />}
         <button
           type="button"
           onClick={onToggleLanguage}

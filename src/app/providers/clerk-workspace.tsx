@@ -51,11 +51,25 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
       publishableKey={key}
       appearance={{
         variables: {
-          colorPrimary: '#111827',
-          colorForeground: '#111827',
+          colorPrimary: '#151616',
+          colorForeground: '#151616',
+          colorMutedForeground: '#505858',
+          colorRing: '#0f766e',
           colorDanger: '#b91c1c',
           borderRadius: '0.5rem',
           fontFamily: 'inherit',
+        },
+        elements: {
+          cardBox: 'w-full max-w-md rounded-ds-lg border border-border-card shadow-panel',
+          card: 'bg-surface px-5 py-6 sm:px-8',
+          headerTitle: 'text-2xl font-semibold tracking-tight text-text-primary',
+          headerSubtitle: 'text-sm text-text-secondary',
+          formFieldLabel: 'text-sm font-medium text-label',
+          formFieldInput: 'min-h-control rounded-ds-md border-border-control text-base',
+          formButtonPrimary:
+            'min-h-control rounded-ds-md bg-brand text-on-brand shadow-none hover:bg-brand-hover',
+          socialButtonsBlockButton: 'min-h-control rounded-ds-md border-border-card',
+          footerActionLink: 'text-suite hover:text-suite-hover underline-offset-4 hover:underline',
         },
       }}
       localization={lang === 'my' ? clerkMyanmar : undefined}
@@ -129,7 +143,7 @@ function Access({ children }: { children: ReactNode }) {
     )
   if (q.isPending) return <LoadingState label="Ordexa" />
   const controls = (
-    <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border-card bg-surface px-4 py-2">
+    <div className="flex max-w-full flex-wrap items-center gap-2 [&_.cl-organizationSwitcherTrigger]:max-w-44 [&_.cl-organizationPreviewMainIdentifier]:truncate">
       <OrganizationSwitcher
         hidePersonal
         afterSelectOrganizationUrl="/onboarding"
@@ -151,7 +165,7 @@ function Access({ children }: { children: ReactNode }) {
       </>
     )
   const workspaceControls = (
-    <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border-card bg-surface px-4 py-2">
+    <div className="flex max-w-full flex-wrap items-center gap-2 [&_.cl-organizationSwitcherTrigger]:max-w-44 [&_.cl-organizationPreviewMainIdentifier]:truncate">
       {orgId && (
         <OrganizationSwitcher
           hidePersonal
@@ -174,8 +188,7 @@ function Access({ children }: { children: ReactNode }) {
         )
       return (
         <>
-          {workspaceControls}
-          <AuthLayout>
+          <AuthLayout accountControls={workspaceControls}>
             <CreateOrganization afterCreateOrganizationUrl={APP_PATHS.onboarding} />
           </AuthLayout>
         </>
@@ -211,6 +224,7 @@ function Access({ children }: { children: ReactNode }) {
     <SessionContext.Provider
       key={account}
       value={{
+        accountControls: shop ? workspaceControls : controls,
         session: q.data,
         isLoading: false,
         activeBusinessId: shop?.id ?? null,
@@ -220,7 +234,6 @@ function Access({ children }: { children: ReactNode }) {
         },
       }}
     >
-      {shop ? workspaceControls : controls}
       {children}
     </SessionContext.Provider>
   )
