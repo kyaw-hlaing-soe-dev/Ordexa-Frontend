@@ -321,7 +321,7 @@ function Results({
       )}
 
       <section
-        className="grid grid-cols-2 gap-3 @5xl:grid-cols-4 @5xl:gap-4"
+        className="metric-strip grid-cols-2 @5xl:grid-cols-4"
         aria-label={t('metrics.ariaLabel')}
       >
         {fields.slice(0, 4).map(([label, value], i) => (

@@ -278,7 +278,7 @@ function DemoSales({ menuButton }: SalesOverviewPageProps) {
 
           <section
             aria-label={t('metrics.ariaLabel')}
-            className="grid grid-cols-2 gap-3 @4xl:grid-cols-4 @4xl:gap-panel"
+            className="metric-strip grid-cols-2 @4xl:grid-cols-4"
           >
             <StatCard
               label={t('metrics.totalSales')}

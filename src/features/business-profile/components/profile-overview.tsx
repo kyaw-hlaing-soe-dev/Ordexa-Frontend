@@ -1,7 +1,7 @@
 import { ExternalLink, Globe, Mail, MapPin, Phone, Store } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
-import { Badge } from '@/shared/components/ui/badge'
+
 import { contacts, platforms, socialUrl, type Profile } from '../schemas/business-profile.schema'
 import { BusinessIdentity } from './business-identity'
 
@@ -32,13 +32,7 @@ export function ProfileOverview({ profile }: { profile: Profile }) {
             {productNames.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-medium text-text-secondary">{t('products')}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {productNames.map((name) => (
-                    <Badge key={name} variant="neutral">
-                      {name}
-                    </Badge>
-                  ))}
-                </div>
+                <p className="text-body">{productNames.join(' · ')}</p>
               </div>
             )}
             {profile.description && (
@@ -96,7 +90,7 @@ export function ProfileOverview({ profile }: { profile: Profile }) {
                     <strong className="block capitalize text-text-primary">
                       {key === 'tiktok' ? 'TikTok' : key}
                     </strong>
-                    <span className="block truncate text-xs text-text-secondary">
+                    <span className="block wrap-anywhere text-sm text-text-secondary">
                       {profile[key]}
                     </span>
                   </span>

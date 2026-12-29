@@ -12,16 +12,12 @@ const en = {
   start: 'See the workflow',
   more: 'Sign in',
   audience: 'For online shops',
-  botSceneTitle: 'Your chats. One helpful bot.',
-  botSceneCaption: 'Forward messages, tap Done and review the draft in Orders.',
-  botScenePaste: 'Forward to Telegram',
-  botSceneReplay: 'Replay animation',
   workflow: 'From message to delivery',
   workflowIntro: 'You confirm the sale with your customer. Ordexa takes care of what comes next.',
   steps: [
     [
       'Forward the messages',
-      'Send messages for one order to your private bot. Tap Done when you have sent them all.',
+      'Tap Start order, then forward messages for one order to your private bot. Tap Done when you have sent them all.',
     ],
     [
       'Check the draft',
@@ -132,10 +128,6 @@ export const landingCopy: Record<Language, LandingCopy> = {
     start: 'အသုံးပြုပုံ ကြည့်ရန်',
     more: 'အကောင့်ဝင်ရန်',
     audience: 'လူမှုကွန်ရက်ဆိုင်ရှင်များအတွက် Seller Ops',
-    botSceneTitle: 'Chat များစွာအတွက် Bot တစ်ခုတည်း။',
-    botSceneCaption: 'စာများပို့ပြီး Done နှိပ်ပါ။ အော်ဒါများတွင် မူကြမ်းစစ်ပါ။',
-    botScenePaste: 'Telegram သို့ပို့ပါ',
-    botSceneReplay: 'Animation ပြန်ကြည့်ရန်',
     workflow: 'Chat မှ အိမ်တံခါးဝအထိ အဆင့် ၃ ဆင့်',
     workflowIntro: 'ဝယ်သူနှင့် အော်ဒါအတည်ပြုပြီးပါက ကျန်အဆင့်များကို Ordexa ဖြင့် စီမံပါ။',
     steps: [

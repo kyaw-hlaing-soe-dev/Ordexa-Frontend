@@ -65,7 +65,7 @@ export function BusinessProfilePage(props: Props) {
         }
       />
       <div className="p-panel md:p-6">
-        <div className="@container mx-auto max-w-5xl space-y-4">
+        <div className="@container mx-auto max-w-6xl space-y-4">
           {saved && (
             <ToastBanner
               kind="success"

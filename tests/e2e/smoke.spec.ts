@@ -50,7 +50,7 @@ test('uses Myanmar and light surfaces on first visit even with a legacy dark pre
   await expect(page.getByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeVisible()
   await expect(page.locator('.dashboard-layout main')).toHaveCSS(
     'background-color',
-    'rgb(246, 248, 250)',
+    'rgb(247, 248, 248)',
   )
 })
 
@@ -66,12 +66,6 @@ test('seller workflow fits both languages on mobile and desktop and respects red
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       await expect(page.locator('.closing-section h2')).toHaveCSS('color', 'rgb(255, 255, 255)')
       await expect(page.locator('.workflow-step')).toHaveCount(3)
-      await expect(page.locator('.order-status')).toHaveText([
-        'CONFIRMED',
-        'PACKING',
-        'OUT_FOR_DELIVERY',
-        'DELIVERED',
-      ])
       await expect(page.locator('.seller-landing')).not.toContainText(
         /\bPOS\b|\bPENDING\b|storefront|shopping cart/i,
       )
@@ -84,17 +78,20 @@ test('seller workflow fits both languages on mobile and desktop and respects red
       await expect(logo).toHaveCSS('height', '40px')
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await expect(logo).toHaveCSS('animation-name', 'none')
-      await expect(page.locator('.telegram-mascot-body')).toHaveCSS('animation-name', 'none')
-      await expect(page.locator('.order-packet-tiktok')).toHaveCSS('animation-name', 'none')
+      const advance = page.locator('.order-walkthrough button')
+      await advance.click()
+      await expect(page.locator('.quantity-options')).toBeVisible()
+      await expect(advance).toBeFocused()
       await page.emulateMedia({ reducedMotion: 'no-preference' })
-      await expect(logo).toHaveCSS('animation-name', 'odexa-reveal')
-      await page.locator('.order-scene-replay').click()
-      await expect(page.locator('.order-scene-replay')).toBeFocused()
-      await expect(page.locator('.telegram-mascot-body')).toHaveCSS('animation-name', 'mascot-hop')
-      await expect(page.locator('.order-packet-tiktok')).toHaveCSS(
-        'animation-name',
-        'intake-tiktok',
-      )
+      await advance.click()
+      await expect(page.locator('.order-status')).toHaveText([
+        'CONFIRMED',
+        'PACKING',
+        'OUT_FOR_DELIVERY',
+        'DELIVERED',
+      ])
+      await advance.click()
+      await expect(page.locator('.parsed-message')).toBeVisible()
       if (width === 375) {
         await page.locator('.menu-toggle').click()
         await expect(page.locator('#shop-navigation')).toBeVisible()

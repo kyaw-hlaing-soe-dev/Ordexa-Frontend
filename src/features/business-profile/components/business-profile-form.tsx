@@ -230,7 +230,7 @@ export function BusinessProfileForm({
         <form
           id="profile-form"
           noValidate
-          className="mx-auto max-w-5xl space-y-5 p-panel md:p-6"
+          className="mx-auto max-w-6xl space-y-5 p-panel md:p-6"
           onSubmit={submit}
         >
           {save.isError && (
@@ -238,8 +238,11 @@ export function BusinessProfileForm({
           )}
           {damaged && <ToastBanner kind="warning" message={t('invalid')} />}
 
-          <fieldset disabled={busy || isSubmitting} className="min-w-0 space-y-5 border-0 p-0">
-            <WorkspaceCard contentClassName="space-y-5 p-5 sm:p-6">
+          <fieldset
+            disabled={busy || isSubmitting}
+            className="grid min-w-0 gap-4 border-0 p-0 @container xl:grid-cols-2"
+          >
+            <WorkspaceCard className="xl:col-span-full" contentClassName="space-y-5 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-card pb-3">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
                   <Store size={17} className="text-[var(--color-suite)]" aria-hidden />
@@ -250,7 +253,7 @@ export function BusinessProfileForm({
 
               <LogoField onBusy={setBusy} />
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 @lg:grid-cols-2">
                 <Field name="name" />
                 <Controller
                   name="category"
@@ -299,7 +302,7 @@ export function BusinessProfileForm({
               <Field name="description" />
             </WorkspaceCard>
 
-            <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+            <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6 @container">
               <div className="flex items-center justify-between gap-2 border-b border-border-card pb-3">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
                   <Phone size={17} className="text-[var(--color-suite)]" aria-hidden />
@@ -307,14 +310,14 @@ export function BusinessProfileForm({
                 </h2>
                 <span className="text-xs font-medium text-text-secondary">{t('optional')}</span>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 @lg:grid-cols-2">
                 {contacts.map((key) => (
                   <Field key={key} name={key} />
                 ))}
               </div>
             </WorkspaceCard>
 
-            <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+            <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6 @container">
               <div className="flex items-center justify-between gap-2 border-b border-border-card pb-3">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
                   <Globe size={17} className="text-[var(--color-suite)]" aria-hidden />
@@ -322,7 +325,7 @@ export function BusinessProfileForm({
                 </h2>
                 <span className="text-xs font-medium text-text-secondary">{t('optional')}</span>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 @lg:grid-cols-2">
                 {platforms.map((key) => (
                   <Field key={key} name={key} />
                 ))}

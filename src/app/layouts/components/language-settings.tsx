@@ -7,14 +7,12 @@ export function LanguageSettings() {
 
   return (
     <section className="rounded-ds-lg border border-border-card bg-surface p-5 shadow-panel md:p-6">
-      <fieldset className="space-y-4">
-        <div className="space-y-1">
-          <legend className="text-base font-semibold text-text-primary">
-            {t('displayLanguage')}
-          </legend>
-          <p className="type-secondary">{t('languagePreferenceHint')}</p>
-        </div>
-        <div className="grid gap-3 sm:max-w-lg sm:grid-cols-2">
+      <fieldset className="min-w-0 space-y-3">
+        <legend className="float-left w-full text-base font-semibold text-text-primary">
+          {t('displayLanguage')}
+        </legend>
+        <p className="clear-both type-secondary">{t('languagePreferenceHint')}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
           {(
             [
               { code: 'my', label: 'မြန်မာ', hint: 'Myanmar Unicode' },

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import type { Language } from '@/shared/types/common.types'
 import { BrandMark } from '../components/brand-mark'
-import { TelegramOrderScene } from '../components/telegram-mascot'
+
 import { landingCopy, type LandingCopy } from '../data/landing-copy'
 import '../landing.css'
 
@@ -130,6 +130,7 @@ export function LandingPage({
   onToggleLanguage: () => void
 }) {
   const text = landingCopy[lang]
+  const [step, setStep] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => {
     document.title = text.pageTitle
@@ -205,7 +206,26 @@ export function LandingPage({
               Telegram <span>·</span> MMK <span>·</span> English / မြန်မာ
             </p>
           </div>
-          <TelegramOrderScene text={text} />
+          <figure className="order-walkthrough">
+            <div aria-live="polite">
+              <WorkflowPreview step={step} text={text} />
+            </div>
+            <figcaption className="mt-4 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm text-text-secondary">{text.mockLabel}</p>
+                <strong>{text.steps[step]?.[0]}</strong>
+              </div>
+              <button
+                type="button"
+                className="shop-action shrink-0"
+                onClick={() => setStep((step + 1) % text.steps.length)}
+                aria-label={text.steps[(step + 1) % text.steps.length]?.[0]}
+              >
+                {step + 1} / {text.steps.length}
+                <ArrowRight size={16} aria-hidden />
+              </button>
+            </figcaption>
+          </figure>
         </section>
         <section id="features" className="workflow-section">
           <div className="section-heading">
@@ -215,7 +235,6 @@ export function LandingPage({
           <div className="workflow-grid">
             {text.steps.map(([title, description], i) => (
               <article className="workflow-step" key={title}>
-                <WorkflowPreview step={i} text={text} />
                 <div className="step-copy">
                   <span className="step-number">0{i + 1}</span>
                   <div>

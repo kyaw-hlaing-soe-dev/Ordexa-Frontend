@@ -51,7 +51,7 @@ export function WorkspaceModuleView({
       return (
         <>
           <PageHeader title={title} actions={null} menuButton={menuButton} />
-          <div className="mx-auto max-w-5xl space-y-5 p-panel md:p-6">
+          <div className="mx-auto max-w-6xl space-y-4 p-panel md:p-6">
             <LanguageSettings />
             {liveBusiness && (
               <ShopSettings businessId={liveBusiness.id} canEdit={liveBusiness.role === 'OWNER'} />

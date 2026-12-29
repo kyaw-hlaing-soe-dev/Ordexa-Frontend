@@ -16,7 +16,7 @@ export function OrderOverviewCards({ overview }: { overview?: OrderOverviewMetri
   return (
     <section
       aria-label={t('overview.ariaLabel')}
-      className="grid grid-cols-2 gap-3 @4xl:grid-cols-4 @4xl:gap-4"
+      className="metric-strip grid-cols-2 @4xl:grid-cols-4"
     >
       {(['totalOrders', 'pendingOrders', 'inProgressOrders', 'revenue'] as const).map((key) => (
         <StatCard

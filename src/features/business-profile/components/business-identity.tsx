@@ -1,7 +1,7 @@
 import { Store } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
-import { Badge } from '@/shared/components/ui/badge'
+
 import type { Profile } from '../schemas/business-profile.schema'
 
 export function Logo({ name, logo }: Pick<Profile, 'name' | 'logo'>) {
@@ -25,12 +25,15 @@ export function BusinessIdentity({ profile }: { profile: Profile }) {
       <Logo {...profile} />
       <div className="min-w-0 flex-1 space-y-1.5 wrap-anywhere">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">
+          <h2 className="text-xl font-bold tracking-tight text-text-primary sm:text-xl">
             {profile.name}
           </h2>
-          <Badge variant="suite">{t(profile.category)}</Badge>
         </div>
-        {profile.city ? <p className="text-sm text-text-secondary">{profile.city}</p> : null}
+        {
+          <p className="text-sm text-text-secondary">
+            {[t(profile.category), profile.city].filter(Boolean).join(' · ')}
+          </p>
+        }
       </div>
     </WorkspaceCard>
   )

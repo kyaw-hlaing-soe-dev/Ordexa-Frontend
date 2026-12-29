@@ -199,7 +199,7 @@ export function Period() {
 export function Metrics({ items }: { items: [string, string | number][] }) {
   const { t, lang } = useCopy()
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="metric-strip grid-cols-2 sm:grid-cols-4">
       {items.map(([key, v]) => (
         <StatCard key={key} label={t(key)} value={v.toLocaleString(lang)} />
       ))}{' '}

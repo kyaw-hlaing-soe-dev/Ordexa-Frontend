@@ -1,19 +1,7 @@
 .seller-landing {
-  --color-brand: #111827;
-  --color-brand-hover: #030712;
-  --color-brand-soft: #eef2ff;
-  --color-brand-ink: #1e3a8a;
-  --color-suite: #2563eb;
-  --color-suite-hover: #1d4ed8;
-  --color-suite-soft: #eff6ff;
-  --color-on-brand: #ffffff;
-  --color-text-body: #1f2937;
-  --color-text-primary: #111827;
-  --color-muted-text: #526071;
-  --color-border-card: #e2e6ec;
-  --color-surface-shell: #f6f8fa;
+  --color-brand-ink: var(--color-suite-hover);
   background: #ffffff;
-  color: #1f2937;
+  color: var(--color-text-body);
 }
 
 .seller-landing :is(a, button, summary):focus-visible {
@@ -117,7 +105,7 @@
   gap: 8px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--color-brand-subtle);
   background: var(--color-suite-soft);
   color: var(--color-suite-hover);
   font-size: 13px;
@@ -257,7 +245,7 @@
   border-radius: var(--radius-ds-lg);
   overflow: hidden;
   min-height: 376px;
-  font-size: 12px;
+  font-size: 14px;
   box-shadow: var(--shadow-panel);
 }
 
@@ -520,7 +508,7 @@
 }
 
 .step-number {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   border: 1px solid var(--color-border-card);
   background: #ffffff;
@@ -704,337 +692,6 @@
   }
 }
 
-.telegram-order-scene {
-  min-width: 0;
-  margin: 0;
-}
-
-.order-scene-art {
-  position: relative;
-  aspect-ratio: 480 / 350;
-}
-
-.order-scene-paths {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.social-orbit-node {
-  position: absolute;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  transform: translate(-50%, -50%);
-  font-size: 11px;
-  font-weight: 650;
-  color: var(--color-text-primary);
-}
-
-.social-icon {
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  border: 3px solid #ffffff;
-  border-radius: 18px;
-  box-shadow: 0 8px 20px rgb(15 23 42 / 10%);
-}
-
-.social-orbit-tiktok {
-  left: 17.7%;
-  top: 25%;
-}
-
-.social-orbit-tiktok .social-icon {
-  background: #0f172a;
-  transform: rotate(-10deg);
-}
-
-.social-orbit-messenger {
-  left: 83%;
-  top: 28%;
-}
-
-.social-orbit-messenger .social-icon {
-  background: #5865f2;
-  transform: rotate(9deg);
-}
-
-.social-orbit-facebook {
-  left: 17.7%;
-  top: 76%;
-}
-
-.social-orbit-facebook .social-icon {
-  background: #1877f2;
-  transform: rotate(-7deg);
-}
-
-.order-scene-mascot {
-  position: absolute;
-  left: 50%;
-  top: 54%;
-  transform: translate(-50%, -50%);
-  width: 43%;
-  display: grid;
-  justify-items: center;
-}
-
-.order-scene-mascot > svg {
-  width: 100%;
-  margin: 0;
-  filter: drop-shadow(0 9px 8px #00000010);
-}
-
-.order-scene-mascot > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border: 1px solid var(--color-border-card);
-  border-radius: 30px;
-  background: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--color-text-primary);
-}
-
-.order-scene-mascot > span svg {
-  color: #229ed9;
-}
-
-.order-scene-paste {
-  position: absolute;
-  top: 6%;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  padding: 7px 12px;
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-radius: 30px;
-}
-
-.order-scene-paste svg {
-  flex-shrink: 0;
-}
-
-.order-scene-result {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 6px 12px 0;
-  padding: 16px;
-  border: 1px solid var(--color-border-card);
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: var(--shadow-raised);
-}
-
-.order-scene-result::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  height: 22px;
-  border-left: 2px dashed #93c5fd;
-}
-
-.order-scene-dashboard {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  background: var(--color-suite-soft);
-  color: var(--color-suite);
-  border-radius: 10px;
-}
-
-.order-scene-result > div {
-  min-width: 0;
-}
-
-.order-scene-result strong {
-  font-size: 13px;
-  color: var(--color-text-primary);
-}
-
-.order-scene-result p {
-  color: var(--color-muted-text);
-  font-size: 11px;
-  margin-top: 3px;
-}
-
-.order-scene-status {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--color-brand);
-  color: #ffffff;
-  white-space: normal;
-}
-
-.order-scene-status svg {
-  flex-shrink: 0;
-}
-
-.telegram-order-scene figcaption {
-  text-align: center;
-  margin: 22px auto 0;
-  max-width: 390px;
-}
-
-.telegram-order-scene figcaption > strong {
-  font-size: 15px;
-  color: var(--color-text-primary);
-}
-
-.telegram-order-scene figcaption p {
-  font-size: 12px;
-  color: var(--color-muted-text);
-  line-height: 1.8;
-  margin: 6px 12px 0;
-}
-
-.order-scene-replay {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-suite-hover);
-  margin-top: 6px;
-  padding: 6px 12px;
-  border-radius: 6px;
-}
-
-.order-scene-replay:hover {
-  background: var(--color-suite-soft);
-}
-
-.telegram-mascot-body {
-  transform-origin: 48px 78px;
-}
-
-.telegram-mascot-hand {
-  transform-origin: 62px 59px;
-}
-
-.order-packet {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .order-scene-art .telegram-mascot-body {
-    animation: mascot-hop 1.6s ease-in-out 3;
-  }
-  .order-scene-art .telegram-mascot-hand {
-    animation: mascot-wave 0.8s ease-in-out 6;
-  }
-  .order-packet-tiktok {
-    animation: intake-tiktok 4.8s ease-in-out both;
-  }
-  .order-packet-messenger {
-    animation: intake-messenger 4.8s ease-in-out both;
-  }
-  .order-packet-facebook {
-    animation: intake-facebook 4.8s ease-in-out both;
-  }
-}
-
-@keyframes mascot-hop {
-  25% {
-    transform: translate(-2px, -4px) rotate(-4deg);
-  }
-  60% {
-    transform: translate(2px, -2px) rotate(3deg);
-  }
-}
-
-@keyframes mascot-wave {
-  30% {
-    transform: rotate(-15deg);
-  }
-  70% {
-    transform: rotate(8deg);
-  }
-}
-
-@keyframes intake-tiktok {
-  0%,
-  8% {
-    transform: translate(85px, 80px);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  27% {
-    opacity: 1;
-  }
-  32%,
-  100% {
-    transform: translate(240px, 180px);
-    opacity: 0;
-  }
-}
-
-@keyframes intake-messenger {
-  0%,
-  32% {
-    transform: translate(398px, 90px);
-    opacity: 0;
-  }
-  36% {
-    opacity: 1;
-  }
-  53% {
-    opacity: 1;
-  }
-  58%,
-  100% {
-    transform: translate(240px, 180px);
-    opacity: 0;
-  }
-}
-
-@keyframes intake-facebook {
-  0%,
-  58% {
-    transform: translate(85px, 260px);
-    opacity: 0;
-  }
-  62% {
-    opacity: 1;
-  }
-  81% {
-    opacity: 1;
-  }
-  86%,
-  100% {
-    transform: translate(240px, 180px);
-    opacity: 0;
-  }
-}
-
 @media (max-width: 1050px) {
   .shop-hero {
     gap: 40px;
@@ -1127,59 +784,25 @@
   .landing-footer > div {
     width: 100%;
   }
-  .telegram-order-scene {
+  .order-walkthrough {
     width: 100%;
     max-width: 480px;
     margin: auto;
   }
 }
 
-@media (min-width: 801px) {
-  .workflow-step {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 2;
-  }
-  .step-copy {
-    padding-top: 0;
-  }
+.order-walkthrough {
+  min-width: 0;
 }
-
-@media (max-width: 400px) {
-  .social-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 16px;
-  }
-  .social-icon svg {
-    width: 27px;
-    height: 27px;
-  }
-  .social-orbit-node {
-    font-size: 10px;
-    gap: 5px;
-  }
-  .order-scene-paste {
-    font-size: 10px;
-    padding: 5px 9px;
-  }
-  .order-scene-mascot > span {
-    font-size: 10px;
-  }
-  .order-scene-result {
-    margin-inline: 0;
-    padding: 14px 10px;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .order-scene-dashboard {
-    width: 32px;
-    height: 32px;
-  }
-  .order-scene-result > div {
-    flex: 1;
-  }
-  .order-scene-status {
-    margin-left: 40px;
-  }
+.order-walkthrough .flow-preview {
+  background: white;
+  min-height: 350px;
+}
+.order-walkthrough .preview-bar {
+  background: var(--color-brand);
+  color: white;
+}
+.workflow-step {
+  border-top: 1px solid var(--color-border-card);
+  padding-top: 1rem;
 }

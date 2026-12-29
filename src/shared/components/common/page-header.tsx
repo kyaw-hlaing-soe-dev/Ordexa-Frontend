@@ -23,11 +23,7 @@ export function PageHeader({
   contentClassName,
 }: PageHeaderProps) {
   return (
-    <div
-      role="group"
-      aria-label={title}
-      className="@container border-b border-border-card bg-surface px-panel py-3.5 md:px-6 md:py-4"
-    >
+    <div role="group" aria-label={title} className="@container px-panel pt-panel md:px-6 md:pt-6">
       <div
         className={cn(
           'mx-auto flex max-w-6xl flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:justify-between @3xl:gap-5',

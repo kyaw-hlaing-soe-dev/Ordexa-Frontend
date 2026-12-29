@@ -90,12 +90,18 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
       )}
       {mutation.isError && <ToastBanner kind="error" message={t('settingsSaveError')} />}
 
-      <fieldset disabled={!canEdit || mutation.isPending} className="space-y-5 border-0 p-0">
-        {/* Payment methods */}
-        <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+      <fieldset
+        disabled={!canEdit || mutation.isPending}
+        className="grid min-w-0 gap-4 border-0 p-0 xl:grid-cols-2"
+      >
+        <WorkspaceCard
+          className="xl:col-span-full"
+          contentClassName="@container space-y-4 p-5 sm:p-6"
+        >
           <div className="flex items-center gap-2 border-b border-border-card pb-3">
             <CreditCard size={17} className="text-[var(--color-suite)]" aria-hidden />
             <h2 className="text-base font-semibold text-text-primary">{t('paymentMethods')}</h2>
+            <span className="ml-auto text-sm text-text-secondary">{t('keepMethod')}</span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {methods.map((method) => {
@@ -113,6 +119,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
                   <input
                     type="checkbox"
                     checked={checked}
+                    disabled={checked && draft.paymentMethods.length === 1}
                     onChange={() => toggleMethod(method)}
                     className="size-4 shrink-0 accent-[var(--color-suite)]"
                   />
@@ -130,7 +137,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
         </WorkspaceCard>
 
         {/* Delivery & fees */}
-        <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+        <WorkspaceCard contentClassName="@container space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2 border-b border-border-card pb-3">
             <Truck size={17} className="text-[var(--color-suite)]" aria-hidden />
             <h2 className="text-base font-semibold text-text-primary">{t('shopOperations')}</h2>
@@ -144,7 +151,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
             />
             <span>{t('deliveryEnabled')}</span>
           </label>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @md:grid-cols-2">
             <label className="block space-y-1.5 text-sm">
               <span className="font-medium text-label">{t('defaultDeliveryFee')} (MMK)</span>
               <Input
@@ -179,12 +186,12 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
         </WorkspaceCard>
 
         {/* Order number & regional defaults */}
-        <WorkspaceCard contentClassName="space-y-4 p-5 sm:p-6">
+        <WorkspaceCard contentClassName="@container space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2 border-b border-border-card pb-3">
             <Hash size={17} className="text-[var(--color-suite)]" aria-hidden />
             <h2 className="text-base font-semibold text-text-primary">{t('orderPrefix')}</h2>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+          <div className="grid gap-4 @md:grid-cols-2 @md:items-end">
             <label className="block space-y-1.5 text-sm">
               <span className="font-medium text-label">{t('orderPrefix')}</span>
               <Input
@@ -211,7 +218,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
       </fieldset>
 
       {canEdit && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 bg-surface-shell py-3">
           {isDirty && (
             <Button
               type="button"
@@ -222,10 +229,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
               {t('cancel')}
             </Button>
           )}
-          <Button
-            disabled={!isDirty || mutation.isPending}
-            onClick={() => void mutation.mutateAsync(draft)}
-          >
+          <Button disabled={!isDirty || mutation.isPending} onClick={() => mutation.mutate(draft)}>
             {t(mutation.isPending ? 'saving' : 'save')}
           </Button>
         </div>

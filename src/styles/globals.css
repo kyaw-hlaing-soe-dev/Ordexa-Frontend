@@ -41,38 +41,38 @@
   --shadow-raised: 0 4px 12px rgb(15 23 42 / 7%), 0 1px 3px rgb(15 23 42 / 5%);
   --font-sans: Roboto, 'Noto Sans Myanmar', 'Myanmar Sangam MN', system-ui, sans-serif;
 
-  /* Ordexa Black & White Foundation + Aesthetic Royal Cobalt Accent (Zero Green) */
+  /* Neutral surfaces, teal interactions and semantic feedback. */
   --color-surface: #ffffff;
   --color-surface-subtle: #ffffff;
-  --color-surface-shell: #f6f8fa;
-  --color-row-hover: #f2f4f8;
-  --color-border-card: #e2e6ec;
+  --color-surface-shell: #f7f8f8;
+  --color-row-hover: #eff3f2;
+  --color-border-card: #d5dada;
   --color-border-control: #7b8794;
-  --color-text-primary: #111827;
-  --color-text-body: #1f2937;
-  --color-text-secondary: #526071;
+  --color-text-primary: #151616;
+  --color-text-body: #252727;
+  --color-text-secondary: #505858;
   --color-disabled: #64748b;
-  --color-label: #111827;
-  --color-muted-text: #526071;
+  --color-label: #151616;
+  --color-muted-text: #505858;
   --color-placeholder: #5f6d7e;
 
-  --color-brand: #111827;
-  --color-brand-hover: #030712;
-  --color-brand-soft: #eef2ff;
-  --color-brand-subtle: #dbeafe;
-  --color-suite: #2563eb;
-  --color-suite-hover: #1d4ed8;
-  --color-suite-soft: #eff6ff;
+  --color-brand: #151616;
+  --color-brand-hover: #000000;
+  --color-brand-soft: #e9f6f3;
+  --color-brand-subtle: #ccfbf1;
+  --color-suite: #0f766e;
+  --color-suite-hover: #115e59;
+  --color-suite-soft: #e8f7f3;
 
-  --color-success: #1d4ed8;
-  --color-success-soft: #eff6ff;
+  --color-success: #166534;
+  --color-success-soft: #e8f7f3;
   --color-warning: #b45309;
   --color-warning-soft: #fffbeb;
   --color-danger: #b91c1c;
   --color-danger-soft: #fef2f2;
-  --color-info: #4338ca;
-  --color-info-soft: #eef2ff;
-  --color-purple: #526071;
+  --color-info: #22569b;
+  --color-info-soft: #ebf3ff;
+  --color-purple: #505858;
   --color-on-brand: #ffffff;
 
   --radius-ds-sm: 6px;
@@ -322,9 +322,10 @@
   border-start-end-radius: var(--radius-ds-md);
 }
 .workspace-table th {
+  border-bottom: 1px solid var(--color-border-card);
   background: var(--color-surface-shell);
   color: var(--color-text-secondary);
-  font-size: 0.78125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -402,5 +403,36 @@
     transition-duration: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+.metric-strip {
+  display: grid;
+  gap: 1px;
+  background: var(--color-border-card);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-ds-base);
+  overflow: hidden;
+}
+.metric-strip > * {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--color-surface);
+}
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-suite);
+  outline-offset: 3px;
+}
+:lang(my):is(label, th, h1, h2, h3) {
+  line-height: 1.8;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -215,7 +215,7 @@ export function CustomerProfile(props: Props & { id: string }) {
           {!c.addresses.length && t('No saved addresses', 'လိပ်စာ မရှိသေးပါ')}
         </div>
       </WorkspaceCard>
-      <div className="grid grid-cols-2 gap-3 @5xl:grid-cols-4">
+      <div className="metric-strip grid-cols-2 @5xl:grid-cols-4">
         {totals.map(([label, value]) => (
           <StatCard key={label} label={label} value={mmk(value)} />
         ))}

@@ -3,6 +3,7 @@
   "settingsLoading": "Loading shop settings…",
   "settingsError": "Could not load shop settings. Check your connection and try again.",
   "settingsSaveError": "Could not save shop settings. Please try again.",
+  "keepMethod": "Keep at least one selected.",
   "settingsSaved": "Shop settings saved.",
   "paymentMethods": "Payment methods",
   "bankTransfer": "Bank transfer",
