@@ -1,3 +1,5 @@
+import { useBlocker, useBeforeUnload } from 'react-router'
+import { ConfirmDialog } from '@/shared/components/feedback/confirm-dialog'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CreditCard, Globe, Hash, Truck } from 'lucide-react'
@@ -52,6 +54,11 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
     },
   })
 
+  const isDirty = localDraft !== null && JSON.stringify(localDraft) !== JSON.stringify(query.data)
+  const blocker = useBlocker(isDirty)
+  useBeforeUnload((event) => {
+    if (isDirty) event.preventDefault()
+  })
   if (query.isPending || warehouses.isPending) return <LoadingSkeleton rows={5} />
   if (query.isError || warehouses.isError || !draft)
     return (
@@ -68,8 +75,6 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
     setLocalDraft(next)
   }
 
-  const isDirty = localDraft !== null && JSON.stringify(localDraft) !== JSON.stringify(query.data)
-
   const toggleMethod = (method: (typeof methods)[number]) => {
     const paymentMethods = draft.paymentMethods.includes(method)
       ? draft.paymentMethods.filter((item) => item !== method)
@@ -77,10 +82,29 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
     if (paymentMethods.length) updateDraft({ ...draft, paymentMethods })
   }
 
-  const prefixPreview = `${draft.orderPrefix || 'ORD'}-2026-0001`
+  const invalidFee =
+    !Number.isSafeInteger(draft.defaultDeliveryFee) ||
+    draft.defaultDeliveryFee < 0 ||
+    draft.defaultDeliveryFee > 1_000_000_000
+  const invalidPrefix = !draft.orderPrefix
+  const prefixPreview = `${draft.orderPrefix || 'ORD'}-${new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Yangon' }).format(new Date())}-0001`
 
   return (
     <div className="space-y-5">
+      <ConfirmDialog
+        open={blocker.state === 'blocked'}
+        onOpenChange={(open) => {
+          if (!open && blocker.state === 'blocked') blocker.reset()
+        }}
+        title={t('discard')}
+        confirmLabel={t('leave')}
+        cancelLabel={t('stay')}
+        destructive
+        loading={mutation.isPending}
+        onConfirm={() => {
+          if (blocker.state === 'blocked') blocker.proceed()
+        }}
+      />
       {savedNotice && (
         <ToastBanner
           kind="success"
@@ -98,10 +122,12 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
           className="xl:col-span-full"
           contentClassName="@container space-y-4 p-5 sm:p-6"
         >
-          <div className="flex items-center gap-2 border-b border-border-card pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border-card pb-3">
             <CreditCard size={17} className="text-[var(--color-suite)]" aria-hidden />
             <h2 className="text-base font-semibold text-text-primary">{t('paymentMethods')}</h2>
-            <span className="ml-auto text-sm text-text-secondary">{t('keepMethod')}</span>
+            <span className="w-full text-sm text-text-secondary sm:ml-auto sm:w-auto">
+              {t('keepMethod')}
+            </span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {methods.map((method) => {
@@ -138,7 +164,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
 
         {/* Delivery & fees */}
         <WorkspaceCard contentClassName="@container space-y-4 p-5 sm:p-6">
-          <div className="flex items-center gap-2 border-b border-border-card pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border-card pb-3">
             <Truck size={17} className="text-[var(--color-suite)]" aria-hidden />
             <h2 className="text-base font-semibold text-text-primary">{t('shopOperations')}</h2>
           </div>
@@ -157,12 +183,20 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
               <Input
                 type="number"
                 min="0"
+                max="1000000000"
+                aria-invalid={invalidFee}
+                aria-describedby={invalidFee ? 'fee-error' : undefined}
                 step="1"
                 value={draft.defaultDeliveryFee}
                 onChange={(event) =>
                   updateDraft({ ...draft, defaultDeliveryFee: Number(event.target.value) })
                 }
               />
+              {invalidFee && (
+                <span id="fee-error" role="alert" className="block text-danger">
+                  {t('feeError')}
+                </span>
+              )}
             </label>
             <label className="block space-y-1.5 text-sm">
               <span className="font-medium text-label">{t('defaultWarehouse')}</span>
@@ -187,7 +221,7 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
 
         {/* Order number & regional defaults */}
         <WorkspaceCard contentClassName="@container space-y-4 p-5 sm:p-6">
-          <div className="flex items-center gap-2 border-b border-border-card pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border-card pb-3">
             <Hash size={17} className="text-[var(--color-suite)]" aria-hidden />
             <h2 className="text-base font-semibold text-text-primary">{t('orderPrefix')}</h2>
           </div>
@@ -197,6 +231,9 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
               <Input
                 className="uppercase"
                 maxLength={8}
+                required
+                aria-invalid={invalidPrefix}
+                aria-describedby={invalidPrefix ? 'prefix-error' : undefined}
                 value={draft.orderPrefix}
                 onChange={(event) =>
                   updateDraft({
@@ -205,6 +242,11 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
                   })
                 }
               />
+              {invalidPrefix && (
+                <span id="prefix-error" role="alert" className="block text-danger">
+                  {t('prefixError')}
+                </span>
+              )}
             </label>
             <div className="flex min-h-control items-center gap-2 rounded-ds-md border border-border-card bg-surface-shell px-3.5 text-sm text-text-secondary">
               <span className="font-mono font-semibold text-text-primary">{prefixPreview}</span>
@@ -229,7 +271,10 @@ export function ShopSettings({ businessId, canEdit }: { businessId: string; canE
               {t('cancel')}
             </Button>
           )}
-          <Button disabled={!isDirty || mutation.isPending} onClick={() => mutation.mutate(draft)}>
+          <Button
+            disabled={!isDirty || invalidFee || invalidPrefix || mutation.isPending}
+            onClick={() => mutation.mutate(draft)}
+          >
             {t(mutation.isPending ? 'saving' : 'save')}
           </Button>
         </div>

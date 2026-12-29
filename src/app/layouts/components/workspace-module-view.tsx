@@ -54,7 +54,11 @@ export function WorkspaceModuleView({
           <div className="mx-auto max-w-6xl space-y-4 p-panel md:p-6">
             <LanguageSettings />
             {liveBusiness && (
-              <ShopSettings businessId={liveBusiness.id} canEdit={liveBusiness.role === 'OWNER'} />
+              <ShopSettings
+                key={liveBusiness.id}
+                businessId={liveBusiness.id}
+                canEdit={liveBusiness.role === 'OWNER'}
+              />
             )}
           </div>
         </>

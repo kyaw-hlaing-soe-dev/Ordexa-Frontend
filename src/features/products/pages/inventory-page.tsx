@@ -129,6 +129,15 @@ export function InventoryPage({
                 <Warehouse size={16} aria-hidden />
                 {t('addLocation')}
               </Button>
+              {!demo && canEdit && warehouses.data?.length ? (
+                <>
+                  <StockTools
+                    shop={businessId}
+                    locations={warehouses.data}
+                    onSaved={() => setNotice(t('updated'))}
+                  />
+                </>
+              ) : null}
               <Button
                 className="grow sm:grow-0"
                 disabled={!canEdit}
@@ -142,15 +151,6 @@ export function InventoryPage({
         }
       />
       <div className="@container mx-auto flex w-full max-w-6xl flex-col gap-5 p-panel md:p-6">
-        {!demo && canEdit && warehouses.data?.length ? (
-          <div className="flex flex-wrap gap-2">
-            <StockTools
-              shop={businessId}
-              locations={warehouses.data}
-              onSaved={() => setNotice(t('updated'))}
-            />
-          </div>
-        ) : null}
         {demo && <p className="type-secondary">{t('demo')}</p>}
         {notice && <ToastBanner kind="success" message={notice} onDismiss={() => setNotice('')} />}
         {rows.isPending ? (

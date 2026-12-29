@@ -148,3 +148,18 @@ test('account menu exits the demo and platform routes deny access', async ({ pag
   await expect(page.getByRole('link', { name: 'Thazin Fashion' })).toHaveCount(0)
   await expect(page.getByRole('table')).toHaveCount(0)
 })
+
+test('compact navigation keeps its labels and a single page title', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto(base)
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await page.getByRole('link', { name: 'Businesses', exact: true }).click()
+  await expect(page.locator('main h1')).toHaveCount(1)
+  await expect(page.locator('main h1')).toHaveText('Businesses')
+  await page.reload()
+  await page.getByRole('button', { name: 'Expand sidebar' }).click()
+  await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+})

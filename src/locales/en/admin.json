@@ -11,6 +11,8 @@
   "management": "Management",
   "system": "System",
   "exit": "Exit admin",
+  "expandNav": "Expand sidebar",
+  "collapseNav": "Collapse sidebar",
   "menu": "Menu",
   "close": "Close",
   "search": "Search",

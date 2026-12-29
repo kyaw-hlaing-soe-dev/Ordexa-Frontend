@@ -1,3 +1,4 @@
+import { BusinessSwitcher } from './business-switcher'
 import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { canOpenModule, WORKSPACE_GROUPS } from '@/app/router/navigation'
@@ -32,9 +33,7 @@ export function AppSidebar({ role, businessId, lang, collapsed, onSelect }: AppS
           <strong className="block text-lg font-bold tracking-tight text-text-primary">
             Ordexa
           </strong>
-          <p className="text-caption leading-6 text-muted-text">
-            {lang === 'en' ? 'Sales Workspace' : 'အရောင်းလုပ်ငန်းခွင်'}
-          </p>
+          <BusinessSwitcher businessId={businessId} />
         </div>
       </div>
 

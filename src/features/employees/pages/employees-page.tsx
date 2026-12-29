@@ -40,13 +40,17 @@ export function EmployeesPage({
       <PageHeader
         title={title}
         menuButton={menuButton}
-        actions={<Button onClick={() => setInviteOpen(true)}>{t('inviteEmployee')}</Button>}
+        actions={
+          inviteOpen ? null : (
+            <Button onClick={() => setInviteOpen(true)}>{t('inviteEmployee')}</Button>
+          )
+        }
       />
       <div className="mx-auto max-w-6xl space-y-panel p-panel md:p-6">
         <p className="type-secondary">{t('ownerOnly')}</p>
         {inviteOpen && (
           <form
-            className="space-y-4 rounded-ds-lg border bg-surface shadow-panel p-5"
+            className="space-y-4 rounded-ds-lg border border-border-card bg-surface p-5"
             onSubmit={(event) => {
               event.preventDefault()
               inviteMutation.mutate(

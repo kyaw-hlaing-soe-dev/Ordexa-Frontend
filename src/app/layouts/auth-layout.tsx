@@ -9,7 +9,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-shell text-[var(--color-text-body)]">
-      <header className="flex items-center justify-between border-b border-border-card bg-surface px-6 py-3.5">
+      <header className="flex items-center justify-between mx-auto w-full max-w-6xl px-panel py-4 sm:px-6">
         <Link
           to={APP_PATHS.home}
           className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-text-primary"
@@ -21,12 +21,14 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           type="button"
           onClick={toggleLanguage}
           lang={lang === 'en' ? 'my' : 'en'}
-          className="min-h-9 rounded-ds-md border border-[var(--color-border-card)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-text-body transition-colors hover:bg-[var(--color-row-hover)]"
+          className="min-h-control rounded-ds-md border border-[var(--color-border-card)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-text-body transition-colors hover:bg-[var(--color-row-hover)]"
         >
           {lang === 'en' ? 'မြန်မာ' : 'English'}
         </button>
       </header>
-      <main className="flex flex-1 items-center justify-center p-4 sm:p-6">{children}</main>
+      <main className="flex flex-1 items-center justify-center px-panel pt-6 pb-20">
+        {children}
+      </main>
     </div>
   )
 }

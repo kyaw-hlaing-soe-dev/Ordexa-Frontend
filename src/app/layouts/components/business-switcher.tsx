@@ -1,4 +1,3 @@
-import { Store } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppSession } from '@/app/providers/session-context'
 import { appConfig } from '@/app/config/app.config'
@@ -15,12 +14,14 @@ export function BusinessSwitcher({ businessId }: BusinessSwitcherProps) {
     ? null
     : session?.businesses.find((item) => item.id === businessId)
 
-  const shopLabel = activeBusiness?.name ?? t('shop')
+  if (!activeBusiness) return null
+  const shopLabel = activeBusiness.name
 
   return (
-    <div className="flex items-center gap-2 font-semibold text-[var(--color-text-body)]">
-      <Store className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-      <span>{shopLabel}</span>
+    <div className="flex min-w-0 items-center gap-2 text-sm text-text-secondary">
+      <span className="max-w-32 truncate" title={shopLabel}>
+        {shopLabel}
+      </span>
       <small className="text-xs font-medium text-[var(--color-muted-text)]">
         {activeBusiness?.currency ?? t('currency')}
       </small>
