@@ -13,6 +13,7 @@ import {
   Truck,
 } from 'lucide-react'
 import type { Language } from '@/shared/types/common.types'
+import { TelegramOrderScene } from '../components/telegram-mascot'
 import { BrandMark } from '../components/brand-mark'
 
 import { landingCopy, type LandingCopy } from '../data/landing-copy'
@@ -206,45 +207,58 @@ export function LandingPage({
               Telegram <span>·</span> MMK <span>·</span> English / မြန်မာ
             </p>
           </div>
-          <figure className="order-walkthrough">
-            <div aria-live="polite">
-              <WorkflowPreview step={step} text={text} />
-            </div>
-            <figcaption className="mt-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm text-text-secondary">{text.mockLabel}</p>
-                <strong>{text.steps[step]?.[0]}</strong>
-              </div>
-              <button
-                type="button"
-                className="shop-action shrink-0"
-                onClick={() => setStep((step + 1) % text.steps.length)}
-                aria-label={text.steps[(step + 1) % text.steps.length]?.[0]}
-              >
-                {step + 1} / {text.steps.length}
-                <ArrowRight size={16} aria-hidden />
-              </button>
-            </figcaption>
-          </figure>
+          <TelegramOrderScene text={text} />{' '}
         </section>
         <section id="features" className="workflow-section">
           <div className="section-heading">
             <h2>{text.workflow}</h2>
             <p>{text.workflowIntro}</p>
           </div>
-          <div className="workflow-grid">
-            {text.steps.map(([title, description], i) => (
-              <article className="workflow-step" key={title}>
-                <div className="step-copy">
-                  <span className="step-number">0{i + 1}</span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
+          <div className="workflow-explorer">
+            {' '}
+            <div className="workflow-grid">
+              {text.steps.map(([title, description], i) => (
+                <article className="workflow-step" key={title} data-active={i === step}>
+                  <div className="step-copy">
+                    <span className="step-number">0{i + 1}</span>
+                    <div>
+                      <h3>
+                        <button
+                          type="button"
+                          aria-pressed={i === step}
+                          className="min-h-10 text-left hover:underline aria-pressed:text-suite"
+                          onClick={() => setStep(i)}
+                        >
+                          {title}
+                        </button>
+                      </h3>
+                      <p>{description}</p>
+                    </div>
                   </div>
+                </article>
+              ))}
+            </div>
+            <figure className="order-walkthrough">
+              <div aria-live="polite">
+                <WorkflowPreview step={step} text={text} />
+              </div>
+              <figcaption className="mt-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm text-text-secondary">{text.mockLabel}</p>
+                  <strong>{text.steps[step]?.[0]}</strong>
                 </div>
-              </article>
-            ))}
-          </div>
+                <button
+                  type="button"
+                  className="shop-action shrink-0"
+                  onClick={() => setStep((step + 1) % text.steps.length)}
+                  aria-label={text.steps[(step + 1) % text.steps.length]?.[0]}
+                >
+                  {step + 1} / {text.steps.length}
+                  <ArrowRight size={16} aria-hidden />
+                </button>
+              </figcaption>
+            </figure>
+          </div>{' '}
         </section>
         <section className="value-section">
           <h2>{text.heading}</h2>
