@@ -1,10 +1,9 @@
+import { WorkspaceSettings } from './workspace-settings'
 import { PageHeader } from '@/shared/components/common/page-header'
-import { LanguageSettings } from './language-settings'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BusinessProfilePage } from '@/features/business-profile'
 import { DashboardPage, ShopDashboard, WorkspaceModulePage } from '@/features/dashboard'
 import { EmployeesPage } from '@/features/employees'
-import { ShopSettings } from '@/features/business-profile'
 import { LoadingState } from '@/shared/components/feedback/loading-state'
 
 const ShopDirectory = lazy(async () => ({
@@ -49,19 +48,12 @@ export function WorkspaceModuleView({
   switch (module) {
     case 'settings':
       return (
-        <>
-          <PageHeader title={title} actions={null} menuButton={menuButton} />
-          <div className="mx-auto max-w-6xl space-y-4 p-panel md:p-6">
-            <LanguageSettings />
-            {liveBusiness && (
-              <ShopSettings
-                key={liveBusiness.id}
-                businessId={liveBusiness.id}
-                canEdit={liveBusiness.role === 'OWNER'}
-              />
-            )}
-          </div>
-        </>
+        <WorkspaceSettings
+          title={title}
+          lang={lang}
+          menuButton={menuButton}
+          liveBusiness={liveBusiness}
+        />
       )
 
     case 'dashboard':

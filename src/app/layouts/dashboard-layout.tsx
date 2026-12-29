@@ -9,7 +9,6 @@ import { useAppSession } from '@/app/providers/session-context'
 import { canOpenModule, findDestination } from '@/app/router/navigation'
 import { APP_PATHS } from '@/app/router/paths'
 import { AppSidebar } from './components/app-sidebar'
-import { SidebarControls } from './components/sidebar-controls'
 import { WorkspaceModuleView } from './components/workspace-module-view'
 
 const HEADER_MODULES = new Set([
@@ -26,7 +25,7 @@ const HEADER_MODULES = new Set([
 
 export function DashboardLayout() {
   const { businessId, module } = useParams()
-  const { lang, toggleLanguage } = useLanguage()
+  const { lang } = useLanguage()
   const { t } = useTranslation('common')
   const { key, search, hash } = useLocation()
 
@@ -95,7 +94,7 @@ export function DashboardLayout() {
       <aside className="group sticky top-0 z-10 hidden h-dvh w-[68px] self-start overflow-hidden border-r border-border-card bg-surface motion-safe:transition-[width] duration-200 hover:w-[272px] has-[:focus-visible]:w-[272px] [@media(hover:none)]:w-[272px] md:flex md:flex-col">
         <AppSidebar role={live?.role} collapsed businessId={businessId} lang={lang} />
         <button
-          className="mx-3 my-1 hidden min-h-10 items-center gap-3 rounded-ds-sm px-2.5 text-sm font-medium text-muted-text transition-colors hover:bg-row-hover hover:text-text-primary xl:flex"
+          className="mx-3 my-3 hidden min-h-10 items-center gap-3 rounded-ds-sm px-2.5 text-sm font-medium text-muted-text transition-colors hover:bg-row-hover hover:text-text-primary xl:flex"
           type="button"
           aria-expanded={!compact}
           aria-label={lang === 'en' ? 'Toggle sidebar' : 'ဘေးမီနူး အဖွင့်အပိတ်'}
@@ -109,7 +108,6 @@ export function DashboardLayout() {
             <span className="truncate">{lang === 'en' ? 'Collapse sidebar' : 'မီနူး ချုံ့မည်'}</span>
           )}
         </button>
-        <SidebarControls lang={lang} onToggleLanguage={toggleLanguage} />
       </aside>
 
       <dialog
@@ -145,7 +143,6 @@ export function DashboardLayout() {
           lang={lang}
           onSelect={() => drawerRef.current?.close?.()}
         />
-        <SidebarControls lang={lang} onToggleLanguage={toggleLanguage} />
       </dialog>
 
       <main className={hasPageHeader ? 'min-w-0 bg-surface-shell' : 'min-w-0 p-panel md:p-6'}>

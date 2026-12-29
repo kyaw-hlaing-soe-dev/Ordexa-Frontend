@@ -20,8 +20,9 @@ describe('DashboardLayout workspace navigation', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'ခြုံငုံသုံးသပ်ချက်' })).toBeInTheDocument()
 
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'English' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'ဆက်တင်များ' }))
+    await user.click(await screen.findByRole('radio', { name: /English/ }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
   })
 
   it('navigates between demo workspace modules with a collapsible desktop sidebar', async () => {

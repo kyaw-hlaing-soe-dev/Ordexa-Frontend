@@ -159,15 +159,12 @@ describe('Clerk workspace', () => {
 
     expect(await screen.findByText('1,000 MMK')).toBeVisible()
     expect(authorizationHeaders).toContain('Bearer clerk-test-token')
-    expect(
-      screen.getByRole('button', { name: 'Switch organization' }).closest('aside'),
-    ).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Sign out' }).closest('aside')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Switch organization' })).not.toBeInTheDocument()
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
 
     const tenantCacheKey = ['businesses', 'private-data', 'orders'] as const
     queryClient.setQueryData(tenantCacheKey, ['private'])
-    await user.click(screen.getByRole('button', { name: 'Switch organization' }))
+    clerkState.update({ orgId: 'org_2', orgSlug: 'another-shop' })
     expect(await screen.findByText(/No Ordexa shop is linked to another-shop yet/)).toBeVisible()
     await waitFor(() => expect(queryClient.getQueryData(tenantCacheKey)).toBeUndefined())
     expect(

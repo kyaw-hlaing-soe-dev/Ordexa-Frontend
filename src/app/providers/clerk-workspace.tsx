@@ -6,7 +6,6 @@ import {
   SignIn,
   SignUp,
   CreateOrganization,
-  OrganizationSwitcher,
   UserButton,
   useAuth,
   useClerk,
@@ -51,10 +50,10 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
       publishableKey={key}
       appearance={{
         variables: {
-          colorPrimary: '#151616',
-          colorForeground: '#151616',
-          colorMutedForeground: '#505858',
-          colorRing: '#0f766e',
+          colorPrimary: '#111827',
+          colorForeground: '#111827',
+          colorMutedForeground: '#526071',
+          colorRing: '#2563eb',
           colorDanger: '#b91c1c',
           borderRadius: '0.5rem',
           fontFamily: 'inherit',
@@ -70,6 +69,12 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
             'min-h-control rounded-ds-md bg-brand text-on-brand shadow-none hover:bg-brand-hover',
           socialButtonsBlockButton: 'min-h-control rounded-ds-md border-border-card',
           footerActionLink: 'text-suite hover:text-suite-hover underline-offset-4 hover:underline',
+          organizationSwitcherRootBox: 'min-w-0 max-w-full flex-1',
+          organizationSwitcherTrigger:
+            'w-full max-w-full justify-between gap-2 rounded-ds-md border border-border-card bg-surface px-2.5 py-1.5 text-sm font-medium text-text-primary hover:bg-surface-shell',
+          organizationPreviewMainIdentifier: 'truncate text-sm font-medium text-text-primary',
+          userButtonBox: 'shrink-0',
+          userButtonTrigger: 'rounded-full focus-visible:ring-2 focus-visible:ring-[var(--color-suite)]',
         },
       }}
       localization={lang === 'my' ? clerkMyanmar : undefined}
@@ -143,12 +148,7 @@ function Access({ children }: { children: ReactNode }) {
     )
   if (q.isPending) return <LoadingState label="Ordexa" />
   const controls = (
-    <div className="flex max-w-full flex-wrap items-center gap-2 [&_.cl-organizationSwitcherTrigger]:max-w-44 [&_.cl-organizationPreviewMainIdentifier]:truncate">
-      <OrganizationSwitcher
-        hidePersonal
-        afterSelectOrganizationUrl="/onboarding"
-        afterCreateOrganizationUrl="/onboarding"
-      />
+    <div className="flex items-center gap-2">
       <UserButton />
     </div>
   )
@@ -165,14 +165,7 @@ function Access({ children }: { children: ReactNode }) {
       </>
     )
   const workspaceControls = (
-    <div className="flex max-w-full flex-wrap items-center gap-2 [&_.cl-organizationSwitcherTrigger]:max-w-44 [&_.cl-organizationPreviewMainIdentifier]:truncate">
-      {orgId && (
-        <OrganizationSwitcher
-          hidePersonal
-          afterSelectOrganizationUrl="/onboarding"
-          afterCreateOrganizationUrl="/onboarding"
-        />
-      )}
+    <div className="flex items-center gap-2">
       <UserButton />
     </div>
   )
