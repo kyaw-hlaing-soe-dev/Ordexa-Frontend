@@ -85,6 +85,10 @@ try {
     await expect(page.locator('main dd').first()).toHaveText('75,000 MMK')
     await expect(page.locator('main')).toContainText('Cotton shirt')
     if (lang === 'en') {
+      const metric = page.getByLabel('Chart metric')
+      await metric.selectOption('orders')
+      await expect(page.getByRole('img', { name: 'Delivered orders' })).toBeVisible()
+      await metric.selectOption('sales')
       for (const interval of ['Weekly', 'Monthly', 'Daily']) {
         await page.getByRole('button', { name: interval, exact: true }).click()
         await expect(page.getByRole('button', { name: interval, exact: true })).toHaveAttribute(
@@ -136,11 +140,43 @@ try {
   await expect(staff.getByLabel(/^Phone/)).toHaveValue('09112233445')
   await expect(staff.getByLabel(/^Delivery address/)).toHaveValue('Yangon')
   await expect(staff.locator('form strong[aria-live]')).toContainText('50,000')
+  await staff.getByRole('checkbox', { name: /Keep 1/ }).check()
   await staff.getByRole('checkbox', { name: /I checked/ }).check()
   await staff.getByRole('button', { name: 'Submit for approval' }).click()
   await expect(staff.locator('.manual-orders fieldset').first()).toContainText('Telegram buyer')
   await inbox.click()
   await expect(staff.getByText('Drafts & pairing (0)')).toBeVisible()
+  if (process.env.ORDEXA_VISUAL_QA) {
+    for (const lang of ['en', 'my']) {
+      await page.evaluate((value) => localStorage.setItem('landing-language', value), lang)
+      for (const route of [
+        'dashboard',
+        'profile',
+        'settings',
+        'products',
+        'members',
+        'sales-assistant',
+        'orders',
+        'customers',
+      ]) {
+        await page.goto(prefix + route)
+        await page.locator('main h1').first().waitFor()
+        await page.waitForTimeout(450)
+        await expect(page.locator('main h1')).toHaveCount(1)
+        for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
+          await page.setViewportSize({ width, height: 920 })
+          await page.evaluate(() => document.fonts.ready)
+          await page.waitForTimeout(100)
+          if ([360, 1280].includes(width))
+            await page.screenshot({ path: '/private/tmp/' + route + '-' + lang + width + '.png' })
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            route + lang + width,
+          ).toBe(true)
+        }
+      }
+    }
+  }
 } finally {
   await browser.close()
 }

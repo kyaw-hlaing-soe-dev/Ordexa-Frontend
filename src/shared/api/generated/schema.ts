@@ -3176,6 +3176,7 @@ export interface operations {
                             daily: {
                                 date: string;
                                 sales: string;
+                                orders: number;
                             }[];
                             products: {
                                 id: string;
@@ -3280,6 +3281,7 @@ export interface operations {
                             daily: {
                                 date: string;
                                 sales: string;
+                                orders: number;
                             }[];
                             products: {
                                 id: string;

@@ -26,7 +26,7 @@ export function PageHeader({
     <div role="group" aria-label={title} className="@container px-panel pt-panel md:px-6 md:pt-6">
       <div
         className={cn(
-          'mx-auto flex max-w-6xl flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:justify-between @3xl:gap-5',
+          'mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 @3xl:gap-5',
           contentClassName,
         )}
       >
@@ -49,7 +49,7 @@ export function PageHeader({
           </div>
         </div>
         {actions ? (
-          <div className="flex min-h-control items-center justify-between flex-wrap gap-2 @3xl:justify-end @3xl:gap-3">
+          <div className="flex max-w-full items-center justify-between flex-wrap gap-2 @3xl:justify-end @3xl:gap-3">
             {actions}
           </div>
         ) : null}

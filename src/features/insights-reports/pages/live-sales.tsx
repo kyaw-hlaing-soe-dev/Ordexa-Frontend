@@ -299,6 +299,7 @@ function Results({
   const fields = metrics(r, l)
   const kinds = labels(l)
   const series = new Map(r.daily.map((d) => [d.date, d.sales]))
+  const orders = new Map(r.daily.map((d) => [d.date, d.orders]))
   const points = []
   for (let time = Date.parse(filter.from); time <= Date.parse(filter.to); time += 86400000) {
     const date = new Date(time).toISOString().slice(0, 10)
@@ -321,7 +322,7 @@ function Results({
       )}
 
       <section
-        className="metric-strip grid-cols-2 @5xl:grid-cols-4"
+        className="metric-strip grid-cols-2 @4xl:grid-cols-4"
         aria-label={t('metrics.ariaLabel')}
       >
         {fields.slice(0, 4).map(([label, value], i) => (
@@ -356,7 +357,14 @@ function Results({
             </p>
           )}
           {canChart ? (
-            <SalesTrendChart chartData={points}>
+            <SalesTrendChart
+              chartData={points}
+              orderData={
+                r.daily.every((day) => Number.isSafeInteger(day.orders))
+                  ? points.map(({ date }) => ({ date, sales: orders.get(date) ?? 0 }))
+                  : undefined
+              }
+            >
               <PeriodComparison
                 shop={shop}
                 search={filter.search}

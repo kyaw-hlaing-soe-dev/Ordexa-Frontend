@@ -49,6 +49,9 @@
     "productsSold": "Products Sold"
   },
   "chart": {
+    "metric": "Chart metric",
+    "orders": "Delivered orders",
+    "noOrders": "No deliveries in this date range",
     "title": "Sales Trend",
     "description": "Daily completed sales for the selected dates.",
     "salesLabel": "Sales",
