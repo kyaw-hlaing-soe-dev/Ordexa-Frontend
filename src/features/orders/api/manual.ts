@@ -14,6 +14,7 @@ export type ManualShopSettings = {
 }
 export type Quote = { discount: number; amount: number; fee: number; units: Record<string, number> }
 export type Receipt = Order & {
+  images?: { id: string }[]
   version: number
   legacy: boolean
   events: {
@@ -70,6 +71,8 @@ export function manualApi(shop: string) {
     settings: () => get<ManualShopSettings>(root + '/profile/settings'),
     contact: async (phone: string, customerId?: string) =>
       (await apiClient.post<{ data: Contact }>(base + '/contact', { phone, customerId })).data,
+    image: (id: string, image: string) =>
+      get<string>(base + '/' + encodeURIComponent(id) + '/images/' + encodeURIComponent(image)),
     evidence: (id: string, event: string) => get<string>(base + '/' + id + '/evidence/' + event),
     create: (body: unknown) => write<Receipt>('', body),
     act: (o: Receipt, action: string, fields: object) =>

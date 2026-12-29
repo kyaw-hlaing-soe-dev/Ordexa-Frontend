@@ -32,8 +32,8 @@
   "copyHelp": "Select and copy the text manually.",
   "guide": "How it works",
   "create": "Create a private bot with /newbot in",
-  "forward": "Open the bot, pair your account, and enter the customer and items.",
-  "approve": "Confirm in Telegram, then view the saved order in Orders. Incomplete drafts can be reviewed there.",
+  "forward": "Enter an order step by step in Telegram, or tap Start order, forward messages and photos for one buyer, then tap Done.",
+  "approve": "Open Orders → Telegram Inbox. Review the draft, choose photos to keep and submit for approval.",
   "integration": {
     "title": "Telegram Integration",
     "businessId": "Business ID",

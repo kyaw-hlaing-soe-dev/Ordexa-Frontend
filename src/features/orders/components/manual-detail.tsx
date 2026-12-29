@@ -1,3 +1,4 @@
+import { OrderPhotos } from './order-photos'
 import { MapPin, Phone, Package, Truck, History, ReceiptText } from 'lucide-react'
 import { useState } from 'react'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
@@ -601,6 +602,7 @@ export function ManualDetail({
           ))}
         </ol>
       </details>
+      {!staff && <OrderPhotos shop={o.businessId} parent={o.id} t={t} images={o.images} />}
     </WorkspaceCard>
   )
 }

@@ -1,3 +1,4 @@
+import { OrderPhotos } from './order-photos'
 import { useState } from 'react'
 import { Plus, Search, Trash2 } from 'lucide-react'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
@@ -29,6 +30,7 @@ export function ManualEntry({
   draft?: TelegramDraft
   submit: (body: object) => void
 }) {
+  const [kept, setKept] = useState<string[]>([])
   const [suggestions] = useState(() => readTelegram(draft?.messages ?? [], products))
   const {
     phone,
@@ -70,6 +72,7 @@ export function ManualEntry({
           if (busy || (!selected && !newBuyer && !(await lookup()))) return
           submit({
             telegramDraftId: draft?.id,
+            telegramImageIds: kept.length ? kept : undefined,
             customerId: selected?.id ?? null,
             customerVersion: selected?.version,
             addressIndex: index < 0 ? undefined : index,
@@ -93,7 +96,7 @@ export function ManualEntry({
           <h2 className="text-lg font-bold tracking-tight text-text-primary">
             {draft ? 'Telegram · #' + draft.id.slice(0, 8) : t('New order', 'အော်ဒါအသစ်')}
           </h2>
-          {draft && <Badge variant="suite">Telegram Draft</Badge>}
+          {draft && <Badge variant="suite">{t('Draft', 'မူကြမ်း')}</Badge>}
         </div>
 
         {draft && (
@@ -108,6 +111,13 @@ export function ManualEntry({
                 </p>
               ))}
             </div>
+            <OrderPhotos
+              shop={shop}
+              t={t}
+              parent={draft.id}
+              images={draft.images}
+              selection={{ ids: kept, change: setKept }}
+            />
             {(!suggestions.phone || !suggestions.name || !suggestions.address) && (
               <p className="font-medium text-warning">
                 {t('Complete the missing customer details.', 'ဝယ်သူအချက်အလက် ဖြည့်ပါ။')}

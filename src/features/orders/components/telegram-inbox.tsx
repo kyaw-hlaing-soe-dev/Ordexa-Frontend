@@ -71,7 +71,9 @@ export function TelegramInbox({
           </span>
           <span>{t('Telegram Inbox', 'Telegram စာဝင်ပုံး')}</span>
           <Badge variant={draftCount > 0 ? 'suite' : 'neutral'}>
-            {recorded.length} {t('orders', 'အော်ဒါများ')}
+            {draftCount
+              ? draftCount + ' ' + t('to review', 'စစ်ရန်')
+              : recorded.length + ' ' + t('orders', 'အော်ဒါများ')}
           </Badge>
         </span>
         <ChevronDown
@@ -157,12 +159,15 @@ export function TelegramInbox({
           </div>
           <details className="space-y-3 rounded-ds-md border border-border-card p-3">
             <summary className="cursor-pointer text-sm font-medium">
-              {t('Incomplete drafts & pairing', 'မပြည့်စုံသော မူကြမ်းများနှင့် ချိတ်ဆက်မှု')} ({draftCount})
+              {t('Drafts & pairing', 'မူကြမ်းများနှင့် ချိတ်ဆက်မှု')} ({draftCount})
             </summary>
             {data?.paired ? (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-ds-md border border-border-card bg-surface-shell px-3.5 py-2.5">
                 <p className="text-sm text-text-body">
-                  {t('Forward messages to your bot and tap Done.', 'Bot သို့ စာပို့ပြီး Done နှိပ်ပါ။')}
+                  {t(
+                    'Start order → Forward messages and photos → Done',
+                    'Start order နှိပ်ပြီး စာနှင့်ပုံများ ပို့ပါ။ ပြီးလျှင် Done နှိပ်ပါ။',
+                  )}
                 </p>
                 <Button
                   type="button"
@@ -210,7 +215,7 @@ export function TelegramInbox({
                     <strong className="text-sm font-semibold text-text-primary">
                       #{d.id.slice(0, 8)}
                     </strong>
-                    <Badge variant="warning">{t('Incomplete draft', 'မပြည့်စုံသော မူကြမ်း')}</Badge>
+                    <Badge variant="warning">{t('Review draft', 'မူကြမ်း')}</Badge>
                     <p className="text-sm break-words">
                       {parsed.name || t('Customer missing', 'ဝယ်သူအမည် မရှိပါ')} ·{' '}
                       {parsed.phone || t('Phone missing', 'ဖုန်း မရှိပါ')}

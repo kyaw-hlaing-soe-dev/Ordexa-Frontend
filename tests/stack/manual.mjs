@@ -130,7 +130,7 @@ try {
   await staff.goto(prefix + 'orders')
   const inbox = staff.getByRole('button', { name: /Telegram Inbox/ })
   await expect(inbox).toHaveAttribute('aria-expanded', 'true')
-  await staff.getByText('Incomplete drafts & pairing (1)').click()
+  await staff.getByText('Drafts & pairing (1)').click()
   await staff.getByRole('button', { name: 'Review', exact: true }).click()
   await expect(staff.getByLabel('Customer name')).toHaveValue('Telegram buyer')
   await expect(staff.getByLabel(/^Phone/)).toHaveValue('09112233445')
@@ -140,7 +140,7 @@ try {
   await staff.getByRole('button', { name: 'Submit for approval' }).click()
   await expect(staff.locator('.manual-orders fieldset').first()).toContainText('Telegram buyer')
   await inbox.click()
-  await expect(staff.getByText('Incomplete drafts & pairing (0)')).toBeVisible()
+  await expect(staff.getByText('Drafts & pairing (0)')).toBeVisible()
 } finally {
   await browser.close()
 }
