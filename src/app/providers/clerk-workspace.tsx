@@ -74,7 +74,8 @@ export default function ClerkWorkspace({ children }: { children: ReactNode }) {
             'w-full max-w-full justify-between gap-2 rounded-ds-md border border-border-card bg-surface px-2.5 py-1.5 text-sm font-medium text-text-primary hover:bg-surface-shell',
           organizationPreviewMainIdentifier: 'truncate text-sm font-medium text-text-primary',
           userButtonBox: 'shrink-0',
-          userButtonTrigger: 'rounded-full focus-visible:ring-2 focus-visible:ring-[var(--color-suite)]',
+          userButtonTrigger:
+            'rounded-full focus-visible:ring-2 focus-visible:ring-[var(--color-suite)]',
         },
       }}
       localization={lang === 'my' ? clerkMyanmar : undefined}

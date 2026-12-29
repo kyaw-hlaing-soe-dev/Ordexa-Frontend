@@ -1,11 +1,5 @@
 import { useSearchParams } from 'react-router'
-import {
-  ArrowLeftRight,
-  Globe,
-  ShieldCheck,
-  Store,
-  UserRound,
-} from 'lucide-react'
+import { ArrowLeftRight, Globe, ShieldCheck, Store, UserRound } from 'lucide-react'
 import { PageHeader } from '@/shared/components/common/page-header'
 import { WorkspaceCard } from '@/shared/components/common/workspace-card'
 import { Badge } from '@/shared/components/ui/badge'
@@ -41,8 +35,7 @@ export function WorkspaceSettings({
   const [params, setParams] = useSearchParams()
   const { accountControls, session, switchBusiness } = useAppSession()
   const requested = params.get('tab')
-  const tab: SettingsTab =
-    requested === 'account' || requested === 'shop' ? requested : 'language'
+  const tab: SettingsTab = requested === 'account' || requested === 'shop' ? requested : 'language'
 
   const selectTab = (next: SettingsTab) => {
     const updated = new URLSearchParams(params)

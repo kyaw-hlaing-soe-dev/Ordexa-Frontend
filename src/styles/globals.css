@@ -396,7 +396,9 @@
   }
 }
 @media (min-width: 48rem) and (hover: hover) {
-  .dashboard-layout[data-compact='true'] > aside:not(:hover):not(:has(:focus-visible)) .clerk-org-row {
+  .dashboard-layout[data-compact='true']
+    > aside:not(:hover):not(:has(:focus-visible))
+    .clerk-org-row {
     opacity: 0;
     pointer-events: none;
   }
