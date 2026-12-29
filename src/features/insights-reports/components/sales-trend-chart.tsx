@@ -107,9 +107,7 @@ export function SalesTrendChart({
       {data.length ? (
         <>
           {data.every((row) => row.sales === 0) && (
-            <p className="type-secondary">
-              {t(orders ? 'chart.noOrders' : 'chart.emptyTitle')}
-            </p>
+            <p className="type-secondary">{t(orders ? 'chart.noOrders' : 'chart.emptyTitle')}</p>
           )}
           <p className="sr-only">{orders ? metricLabel : t('chart.accessibleSummary')}</p>
           <div

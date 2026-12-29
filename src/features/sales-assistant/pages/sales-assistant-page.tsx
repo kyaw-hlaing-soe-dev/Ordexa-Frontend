@@ -108,10 +108,158 @@ function ShopTelegramPage({ businessId: shop, title, menuButton, canEdit = false
           />
         }
       />
-      <div className="mx-auto grid max-w-5xl items-start gap-5 p-panel md:p-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-6xl items-start gap-5 p-panel md:p-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <WorkspaceCard contentClassName="space-y-5 p-4 sm:p-6">
+          <div className="flex items-center gap-3">
+            <div className="rounded-ds-lg border border-[var(--color-suite)]/20 bg-[var(--color-suite-soft)] p-3 text-[var(--color-suite)]">
+              <Send aria-hidden size={20} />
+            </div>
+            <h2 className="type-card font-semibold">{t('connect')}</h2>
+          </div>
+          {demo ? (
+            <p className="type-secondary">{t('demo')}</p>
+          ) : config.isPending ? (
+            <LoadingState label={t('loading')} />
+          ) : config.isError ? (
+            <ErrorState
+              title={t('integration.error')}
+              description={t('retryHelp')}
+              retryLabel={t('retry')}
+              onRetry={() => void config.refetch()}
+            />
+          ) : !data ? (
+            <p className="type-secondary">{t('integration.empty')}</p>
+          ) : (
+            <>
+              {!data.credentialsConfigured && (
+                <div className="space-y-3">
+                  <p className="text-sm text-text-body">{t('server')}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      disabled={config.isFetching}
+                      onClick={() => {
+                        setCheck(undefined)
+                        void config.refetch()
+                      }}
+                    >
+                      {t('refresh')}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {data.credentialsConfigured && (
+                <div className="space-y-3">
+                  <p className="type-secondary">{t('integration.healthHelp')}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant={check?.state === 'verified' ? 'outline' : 'default'}
+                      disabled={checking}
+                      onClick={() => verify()}
+                    >
+                      {t(checking ? 'checking' : 'verify')}
+                    </Button>
+                    {canEdit && (
+                      <Button
+                        variant={enabled ? 'outline' : 'default'}
+                        disabled={
+                          update.isPending || checking || (!enabled && check?.state !== 'verified')
+                        }
+                        onClick={() => update.mutate(!enabled)}
+                      >
+                        {t(enabled ? 'disable' : 'enable')}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+              {check && (
+                <p
+                  role="status"
+                  className={
+                    check.state === 'verified'
+                      ? 'font-medium text-[var(--color-suite-hover)]'
+                      : 'font-medium text-danger'
+                  }
+                >
+                  {t(check.state)}{' '}
+                  {check.username && (
+                    <a
+                      className="font-semibold underline underline-offset-4"
+                      href={'https://t.me/' + check.username}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      @{check.username}
+                    </a>
+                  )}
+                </p>
+              )}
+              {update.isError && <ToastBanner kind="error" message={t('saveError')} />}
+              {enabled && (
+                <div className="space-y-3 border-t border-border-card pt-5">
+                  <h3 className="flex items-center gap-2 font-semibold text-text-primary">
+                    {paired ? (
+                      <CircleCheck className="text-[var(--color-suite)]" size={20} />
+                    ) : (
+                      <Link2 size={20} className="text-muted-text" />
+                    )}
+                    {t(paired ? 'paired' : 'link')}
+                  </h3>
+                  {inbox.isError ? (
+                    <Button variant="outline" onClick={() => void inbox.refetch()}>
+                      {t('retry')}
+                    </Button>
+                  ) : paired ? (
+                    <Button asChild>
+                      <a href={orders}>
+                        {t('orders')}
+                        <ArrowRight size={16} />
+                      </a>
+                    </Button>
+                  ) : (
+                    <>
+                      <p className="type-secondary">{t('linkHelp')}</p>
+                      <Button
+                        disabled={pair.isPending || inbox.isPending}
+                        onClick={() => pair.mutate()}
+                      >
+                        {t(pair.data ? 'renew' : 'pair')}
+                      </Button>
+                      {pair.data && (
+                        <div className="space-y-2 rounded-ds-lg border border-[var(--color-suite)]/25 bg-[var(--color-suite-soft)] p-3.5">
+                          <code className="block break-all font-mono text-sm font-semibold text-text-primary select-all">
+                            /pair {pair.data.code}
+                          </code>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => copy('/pair ' + pair.data.code)}
+                          >
+                            <Copy size={15} />
+                            {t(copied === '/pair ' + pair.data.code ? 'copied' : 'copy')}
+                          </Button>
+                        </div>
+                      )}
+                      {pair.isError && <ToastBanner kind="error" message={t('saveError')} />}
+                    </>
+                  )}
+                </div>
+              )}
+              {copied === 'failed' && <ToastBanner kind="error" message={t('copyHelp')} />}
+            </>
+          )}
+        </WorkspaceCard>
+        <WorkspaceCard contentClassName="space-y-4 p-4 sm:p-6">
+          <h2 className="type-card font-semibold text-text-primary">{t('guide')}</h2>
+          <ol className="list-decimal space-y-4 pl-5 marker:font-bold marker:text-[var(--color-suite)] [&>li]:pl-1 [&>li+li]:border-t [&>li+li]:border-border-card [&>li+li]:pt-4">
+            <li>{t('integration.openShop')}</li>
+            <li>{t('forward')}</li>
+            <li>{t('approve')}</li>
+          </ol>
+        </WorkspaceCard>
         <WorkspaceCard contentClassName="space-y-4 p-4 sm:p-6" className="lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="type-section">{t('integration.title')}</h2>
+            <h2 className="type-card font-semibold">{t('integration.title')}</h2>
             <div role="status" aria-live="polite">
               <StatusBadge
                 tone={
@@ -259,154 +407,6 @@ function ShopTelegramPage({ businessId: shop, title, menuButton, canEdit = false
               </Button>
             )}
           </div>
-        </WorkspaceCard>
-        <WorkspaceCard contentClassName="space-y-5 p-4 sm:p-6">
-          <div className="flex items-center gap-3">
-            <div className="rounded-ds-lg border border-[var(--color-suite)]/20 bg-[var(--color-suite-soft)] p-3 text-[var(--color-suite)]">
-              <Send aria-hidden size={20} />
-            </div>
-            <h2 className="type-section">{t('connect')}</h2>
-          </div>
-          {demo ? (
-            <p className="type-secondary">{t('demo')}</p>
-          ) : config.isPending ? (
-            <LoadingState label={t('loading')} />
-          ) : config.isError ? (
-            <ErrorState
-              title={t('integration.error')}
-              description={t('retryHelp')}
-              retryLabel={t('retry')}
-              onRetry={() => void config.refetch()}
-            />
-          ) : !data ? (
-            <p className="type-secondary">{t('integration.empty')}</p>
-          ) : (
-            <>
-              {!data.credentialsConfigured && (
-                <div className="space-y-3">
-                  <p className="text-sm text-text-body">{t('server')}</p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      disabled={config.isFetching}
-                      onClick={() => {
-                        setCheck(undefined)
-                        void config.refetch()
-                      }}
-                    >
-                      {t('refresh')}
-                    </Button>
-                  </div>
-                </div>
-              )}
-              {data.credentialsConfigured && (
-                <div className="space-y-3">
-                  <p className="type-secondary">{t('integration.healthHelp')}</p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant={check?.state === 'verified' ? 'outline' : 'default'}
-                      disabled={checking}
-                      onClick={() => verify()}
-                    >
-                      {t(checking ? 'checking' : 'verify')}
-                    </Button>
-                    {canEdit && (
-                      <Button
-                        variant={enabled ? 'outline' : 'default'}
-                        disabled={
-                          update.isPending || checking || (!enabled && check?.state !== 'verified')
-                        }
-                        onClick={() => update.mutate(!enabled)}
-                      >
-                        {t(enabled ? 'disable' : 'enable')}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
-              {check && (
-                <p
-                  role="status"
-                  className={
-                    check.state === 'verified'
-                      ? 'font-medium text-[var(--color-suite-hover)]'
-                      : 'font-medium text-danger'
-                  }
-                >
-                  {t(check.state)}{' '}
-                  {check.username && (
-                    <a
-                      className="font-semibold underline underline-offset-4"
-                      href={'https://t.me/' + check.username}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      @{check.username}
-                    </a>
-                  )}
-                </p>
-              )}
-              {update.isError && <ToastBanner kind="error" message={t('saveError')} />}
-              {enabled && (
-                <div className="space-y-3 border-t border-border-card pt-5">
-                  <h3 className="flex items-center gap-2 font-semibold text-text-primary">
-                    {paired ? (
-                      <CircleCheck className="text-[var(--color-suite)]" size={20} />
-                    ) : (
-                      <Link2 size={20} className="text-muted-text" />
-                    )}
-                    {t(paired ? 'paired' : 'link')}
-                  </h3>
-                  {inbox.isError ? (
-                    <Button variant="outline" onClick={() => void inbox.refetch()}>
-                      {t('retry')}
-                    </Button>
-                  ) : paired ? (
-                    <Button asChild>
-                      <a href={orders}>
-                        {t('orders')}
-                        <ArrowRight size={16} />
-                      </a>
-                    </Button>
-                  ) : (
-                    <>
-                      <p className="type-secondary">{t('linkHelp')}</p>
-                      <Button
-                        disabled={pair.isPending || inbox.isPending}
-                        onClick={() => pair.mutate()}
-                      >
-                        {t(pair.data ? 'renew' : 'pair')}
-                      </Button>
-                      {pair.data && (
-                        <div className="space-y-2 rounded-ds-lg border border-[var(--color-suite)]/25 bg-[var(--color-suite-soft)] p-3.5">
-                          <code className="block break-all font-mono text-sm font-semibold text-text-primary select-all">
-                            /pair {pair.data.code}
-                          </code>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => copy('/pair ' + pair.data.code)}
-                          >
-                            <Copy size={15} />
-                            {t(copied === '/pair ' + pair.data.code ? 'copied' : 'copy')}
-                          </Button>
-                        </div>
-                      )}
-                      {pair.isError && <ToastBanner kind="error" message={t('saveError')} />}
-                    </>
-                  )}
-                </div>
-              )}
-              {copied === 'failed' && <ToastBanner kind="error" message={t('copyHelp')} />}
-            </>
-          )}
-        </WorkspaceCard>
-        <WorkspaceCard contentClassName="space-y-4 p-4 sm:p-6">
-          <h2 className="type-card font-semibold text-text-primary">{t('guide')}</h2>
-          <ol className="list-decimal space-y-4 pl-5 marker:font-bold marker:text-[var(--color-suite)] [&>li]:pl-1 [&>li+li]:border-t [&>li+li]:border-border-card [&>li+li]:pt-4">
-            <li>{t('integration.openShop')}</li>
-            <li>{t('forward')}</li>
-            <li>{t('approve')}</li>
-          </ol>
         </WorkspaceCard>
       </div>
     </>

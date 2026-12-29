@@ -33,12 +33,12 @@ export function TelegramInbox({
   review: (draft: TelegramDraft) => void
 }) {
   const api = telegramApi(shop)
-  const [open, setOpen] = useState(true)
+  const [expanded, setOpen] = useState<boolean>()
   const [pending, setPending] = useState('')
   const inbox = useQuery({
     queryKey: ['businesses', shop, 'telegram'],
     queryFn: api.inbox,
-    refetchInterval: open ? 5000 : 30000,
+    refetchInterval: expanded === false ? 30000 : 5000,
     retry: false,
   })
   const pair = useMutation({ mutationFn: api.pair })
@@ -56,6 +56,7 @@ export function TelegramInbox({
   const data = inbox.data
   const recorded = orders.filter((order) => order.source === 'Telegram Bot')
   const draftCount = data?.drafts.length ?? 0
+  const open = expanded ?? (draftCount > 0 || inbox.isError)
 
   return (
     <div className="rounded-ds-lg border border-border-card bg-surface shadow-panel">
@@ -111,53 +112,10 @@ export function TelegramInbox({
               {t('Retry', 'ပြန်စမ်းပါ')}
             </Button>
           )}
-          <div className="space-y-3" aria-label={t('Telegram orders', 'Telegram အော်ဒါများ')}>
-            {recorded.map((order) => (
-              <div key={order.id} className="space-y-2 rounded-ds-md border border-border-card p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong>#{order.orderNumber}</strong>
-                  <Badge
-                    variant={
-                      order.orderStatus === 'Confirmed'
-                        ? 'info'
-                        : order.orderStatus === 'Pending'
-                          ? 'warning'
-                          : 'neutral'
-                    }
-                  >
-                    {statusLabel(t, order.orderStatus)}
-                  </Badge>
-                </div>
-                <p className="text-sm break-words">
-                  {order.customerName} · {order.phone}
-                </p>
-                <ul className="text-sm">
-                  {order.items.map((item) => (
-                    <li key={item.id}>
-                      {item.productName} × {item.quantity}
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-sm font-semibold tabular-nums">
-                  {t('Total', 'စုစုပေါင်း')} · {formatMmk(order.totalAmount)}
-                </p>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => viewOrder(order.id)}
-                >
-                  {t('View order', 'အော်ဒါကြည့်ရန်')}
-                </Button>
-              </div>
-            ))}
-            {!recorded.length && !ordersLoading && !ordersError && (
-              <p className="text-sm text-text-secondary">
-                {t('No recorded Telegram orders yet.', 'Telegram အော်ဒါ မရှိသေးပါ။')}
-              </p>
-            )}
-          </div>
-          <details className="space-y-3 rounded-ds-md border border-border-card p-3">
+          <details
+            open={draftCount > 0}
+            className="space-y-3 rounded-ds-md border border-border-card p-3"
+          >
             <summary className="cursor-pointer text-sm font-medium">
               {t('Drafts & pairing', 'မူကြမ်းများနှင့် ချိတ်ဆက်မှု')} ({draftCount})
             </summary>
@@ -286,8 +244,56 @@ export function TelegramInbox({
                 </div>
               </div>
             )}
-          </details>
-
+          </details>{' '}
+          <div
+            className="grid max-h-64 gap-3 overflow-auto sm:grid-cols-2 xl:grid-cols-3"
+            aria-label={t('Telegram orders', 'Telegram အော်ဒါများ')}
+          >
+            {recorded.map((order) => (
+              <div key={order.id} className="space-y-2 rounded-ds-md border border-border-card p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong>#{order.orderNumber}</strong>
+                  <Badge
+                    variant={
+                      order.orderStatus === 'Confirmed'
+                        ? 'info'
+                        : order.orderStatus === 'Pending'
+                          ? 'warning'
+                          : 'neutral'
+                    }
+                  >
+                    {statusLabel(t, order.orderStatus)}
+                  </Badge>
+                </div>
+                <p className="text-sm break-words">
+                  {order.customerName} · {order.phone}
+                </p>
+                <ul className="text-sm">
+                  {order.items.map((item) => (
+                    <li key={item.id}>
+                      {item.productName} × {item.quantity}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm font-semibold tabular-nums">
+                  {t('Total', 'စုစုပေါင်း')} · {formatMmk(order.totalAmount)}
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => viewOrder(order.id)}
+                >
+                  {t('View order', 'အော်ဒါကြည့်ရန်')}
+                </Button>
+              </div>
+            ))}
+            {!recorded.length && !ordersLoading && !ordersError && (
+              <p className="text-sm text-text-secondary">
+                {t('No recorded Telegram orders yet.', 'Telegram အော်ဒါ မရှိသေးပါ။')}
+              </p>
+            )}
+          </div>
           {(pair.isError || remove.isError) && (
             <ToastBanner
               kind="error"
